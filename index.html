@@ -286,9 +286,6 @@ header h1{margin:0;font-size:19px;letter-spacing:.03em}.mb{min-width:44px;paddin
 #shwrap .legend-btn{min-height:32px;padding:0 10px;border-radius:999px;border:1px solid var(--border);background:var(--panel2);color:var(--text);font-size:12px;font-weight:700;flex-shrink:0}
 #shwrap .big-time{font-size:36px;line-height:1;font-weight:900;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 #shwrap .big-time small{font-size:16px;font-weight:700;color:var(--muted)}
-#shwrap .phase{
-  font-size:12px;font-weight:800;letter-spacing:.06em;padding:6px 9px;border-radius:999px;background:var(--accent-bg);color:var(--accent2);border:1px solid var(--border)
-}
 #shwrap input[type="range"]{width:100%;min-height:36px;accent-color:var(--accent);cursor:pointer}
 #shwrap .btn{
   min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-weight:700;font-size:13.5px;display:inline-flex;align-items:center;gap:6px;
@@ -319,11 +316,9 @@ header h1{margin:0;font-size:19px;letter-spacing:.03em}.mb{min-width:44px;paddin
 #shwrap .tb-sun{display:flex;align-items:baseline;gap:12px;margin-left:auto;font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap}
 #shwrap .tb-sun label{margin-right:4px;font-size:11px}
 #shwrap .tb-sun strong{font-size:14px;color:var(--text);font-variant-numeric:tabular-nums}
-#shwrap .tb-sunsub{font-size:11.5px}
 #shwrap .tb-side{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #shwrap .play-btn{min-width:106px;justify-content:center}
 @media(max-width:719px){#shwrap .tb-sun{margin-left:0;gap:8px}
-#shwrap .tb-sunsub{display:none}
 #shwrap .tb-side{margin-left:auto}
 #shwrap .play-btn{min-width:94px;min-height:38px;padding:0 10px}}
 #shwrap .gear-btn{
@@ -381,7 +376,7 @@ header h1{margin:0;font-size:19px;letter-spacing:.03em}.mb{min-width:44px;paddin
 #shwrap .btn-sm{min-height:30px;padding:0 12px;font-size:12.5px}
 
 /* ---- Shadow-map live view (integrated prototype) ---- */
-#shwrap{position:fixed;left:0;right:0;top:0;bottom:calc(56px + env(safe-area-inset-bottom,0px));z-index:4;background:#e8e2d6}
+#shwrap{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 48px);bottom:calc(56px + env(safe-area-inset-bottom,0px));z-index:4;background:#e8e2d6}
 #shmap{position:absolute;inset:0;z-index:0}
 #shtop{position:absolute;top:10px;right:10px;z-index:1002;display:flex;gap:8px}
 #shtop .gear-btn{background:var(--panel)}
@@ -395,6 +390,12 @@ header h1{margin:0;font-size:19px;letter-spacing:.03em}.mb{min-width:44px;paddin
 #shwrap .ts-actions{display:flex;gap:8px;margin-top:10px}
 #shwrap .ts-actions .btn{flex:1}
 #shwrap .ts-actions .btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+/* Compact playback controls (user request): smaller play / speed buttons
+   so the bottom bar stays out of the way on phones. These come after the
+   scoped prototype CSS, so they win at equal specificity. */
+#shwrap .play-btn{min-width:72px;min-height:34px;padding:0 10px;font-size:13px}
+#shwrap .seg button{min-height:30px;padding:0 11px;font-size:12.5px}
+#shwrap .now-btn{min-height:34px;padding:0 12px;font-size:12.5px}
 
 </style>
 </head>
@@ -450,11 +451,9 @@ header h1{margin:0;font-size:19px;letter-spacing:.03em}.mb{min-width:44px;paddin
     <div class="tb-sun" aria-label="太陽の位置">
       <span><label>太陽高度</label><strong id="statAlt">—</strong></span>
       <span><label>太陽方位</label><strong id="statAz">—</strong></span>
-      <span class="tb-sunsub" id="statAltSub">—</span>
     </div>
     <div class="tb-clock">
       <div class="big-time"><span id="timeText">--:--:--</span> <small>JST</small></div>
-      <span class="phase" id="phaseLabel"></span>
     </div>
     <div class="tb-row">
       <button class="btn primary play-btn" id="btnPlay" type="button">▶ 再生</button>
@@ -2979,6 +2978,12 @@ var MAP_STYLE={
   ]
 };
 var SRC='openmaptiles';
+var OSM_TILE_HOSTS=[
+  {name:'OpenStreetMap', url:'https://tile.openstreetmap.org/{z}/{x}/{y}.png'},
+  {name:'OpenStreetMap（ドイツ版）', url:'https://tile.openstreetmap.de/{z}/{x}/{y}.png'},
+  {name:'OpenStreetMap（HOT版）', url:'https://a.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png'}
+];
+var osmTileIdx=0, osmTileErrs=0, osmTileErrAt=0;
 var WOOD_H=7; // assumed height (m) for a small woodland patch
 var VEG_MAX_LEN=45;      // vegetation shadows never stretch past this (m)
 var VEG_MAX_AREA=120000; // m^2 - woodland larger than this counts as mountain forest
@@ -3045,14 +3050,7 @@ function updateSunUI(info){
   var altDeg=info.altDeg, azDeg=info.azDeg;
   $sh('timeText').textContent=fmtTime(state.minutes);
   $sh('statAlt').textContent= altDeg.toFixed(1)+'°';
-  $sh('statAltSub').textContent= altDeg<=-6 ? '地平線の下 · 夜' : (altDeg<=0?'地平線の下 · 薄明': altDeg<10?'低く、影が長い': altDeg<30?'やや低い':'高い · 影が短い');
   $sh('statAz').textContent= azDeg.toFixed(0)+'° '+compass(azDeg);
-  var phase=$sh('phaseLabel');
-  if(altDeg<=-6){ phase.textContent='夜 · 全体が影の中'; }
-  else if(altDeg<=0){ phase.textContent='薄明 · 影が全体に広がる'; }
-  else if(altDeg<3){ phase.textContent='日の出／日の入り · 長い影'; }
-  else if(altDeg<15){ phase.textContent='朝／夕 · 長い影'; }
-  else { phase.textContent='昼 · 影あり'; }
   nightFactor=nightFactorFor(altDeg);
   applyNightCover();
 }
@@ -3231,10 +3229,10 @@ function updateStatus(info){
     return;
   }
   if(info.altDeg<=0){
-    setStatus('<strong>'+escHtml(areaLabel)+'</strong> · 建物 '+lastCounts.b+'棟 · 樹林 '+lastCounts.w+'か所（ベクタータイル）<br>いまは'+(info.altDeg<=-6?'夜':'薄明')+'（太陽高度 '+info.altDeg.toFixed(1)+'°）で、影が全体を覆っています。日の出の時刻へ動かすと影が退き、建物や樹林の影が現れます。');
+    setStatus('<strong>'+escHtml(areaLabel)+'</strong> · 建物 '+lastCounts.b+'棟 · 樹林 '+lastCounts.w+'か所（ベクタータイル）<br>太陽高度 '+info.altDeg.toFixed(1)+'°');
     return;
   }
-  setStatus('<strong>'+escHtml(areaLabel)+'</strong> · 建物 '+lastCounts.b+'棟 · 樹林 '+lastCounts.w+'か所（ベクタータイル / OpenStreetMap）<br>影はタイルの高さと太陽高度から計算した推定です。樹林の影は林の大きさに合わせて弱めにし、大きな山林（山地）は短く淡い影を落とします。3D表示では建物がタイルの高さぶん立ち上がります。');
+  setStatus('<strong>'+escHtml(areaLabel)+'</strong> · 建物 '+lastCounts.b+'棟 · 樹林 '+lastCounts.w+'か所（ベクタータイル / OpenStreetMap）');
 }
 function setStatus(html){ $sh('status').innerHTML=html; }
 function setLoading(on){ $sh('loadbar').classList.toggle('show', on); }
@@ -3268,15 +3266,30 @@ function initMap(){
     return;
   }
   map.addControl(new maplibregl.NavigationControl({visualizePitch:true}), 'top-left');
-  map.addControl(new maplibregl.AttributionControl({compact:true}), 'bottom-right');
+  map.addControl(new maplibregl.AttributionControl({compact:true}), 'bottom-left');
   map.on('error', function(e){
     // Only style/vector-source failures are fatal here; a single OSM
     // raster tile failing must not raise the warning.
     if(e && e.error && !layersReady && (!e.sourceId || e.sourceId===SRC)){
       setStatus('<span class="warn">地図タイルを読み込めませんでした。</span> 通信環境をご確認のうえ、再読み込みしてください。太陽位置の計算はそのまま使えます。');
     }
+    if(e && e.error && e.tile && e.sourceId==='osm'){
+      var nowT=Date.now();
+      if(nowT-osmTileErrAt>20000) osmTileErrs=0;
+      osmTileErrAt=nowT; osmTileErrs++;
+      if(osmTileErrs>=4){
+        if(osmTileIdx<OSM_TILE_HOSTS.length-1){
+          osmTileIdx++; osmTileErrs=0;
+          try{ var os=map.getSource('osm'); if(os && os.setTiles) os.setTiles([OSM_TILE_HOSTS[osmTileIdx].url]); }catch(err){}
+          setStatus('<span class="warn">地図タイルの取得に失敗しています。別のタイル提供元（'+OSM_TILE_HOSTS[osmTileIdx].name+'）に切り替えています…</span>');
+        } else {
+          setStatus('<span class="warn">地図タイルを読み込めませんでした。</span> 通信環境をご確認のうえ、再読み込みしてください。太陽位置の計算はそのまま使えます。');
+          showToast('地図タイルを読み込めませんでした');
+        }
+      }
+    }
   });
-  map.on('load', function(){ if(typeof addTrainLayers==='function') addTrainLayers();
+  map.on('load', function(){ try{ if(typeof addTrainLayers==='function') addTrainLayers(); }catch(err){ setStatus('<span class="warn">列車レイヤーの初期化に失敗しました。</span> 地図はそのまま使えます。'); }
     var styleLayers=map.getStyle().layers || [];
     var firstSymbol=null;
     for(var i=0;i<styleLayers.length;i++){ if(styleLayers[i].type==='symbol'){ firstSymbol=styleLayers[i].id; break; } }
@@ -21766,6 +21779,7 @@ function trainLoop(){
     if(trainSec >= 86400) trainSec -= 86400;
     var mins = Math.floor(trainSec/60);
     if(mins !== state.minutes){ state.minutes = mins; renderAll(); }
+    if(typeof shPushTimeToApp==='function') shPushTimeToApp(trainSec);
   } else {
     var want = state.minutes*60;
     if(Math.abs(want - trainSec) > 1.5 && Math.abs(want+86400 - trainSec) > 1.5) trainSec = want;
@@ -22068,12 +22082,17 @@ function showMap(mode){
 }
 function shOpen(){
   shActive = true;
+  shFitTop();
   shSyncFromApp();
   if(!shInited){
     shInited = true;
     try{ initMap(); }catch(e){}
   }
   if(typeof map!=='undefined' && map){ try{ map.resize(); }catch(e){} }
+  // The container only gains its final size after the class change is
+  // laid out; resize once more on the next frame so the canvas is never
+  // stuck at the pre-layout size.
+  requestAnimationFrame(function(){ if(typeof map!=='undefined' && map){ try{ map.resize(); }catch(e){} } });
   if(!shPlayedOnce){
     shPlayedOnce = true;
     var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -22086,6 +22105,36 @@ function shSyncFromApp(){
   var sec = ((t % 86400) + 86400) % 86400;
   try{ trainSec = sec; state.minutes = Math.floor(sec/60); }catch(e){}
   try{ if(typeof renderAll==='function') renderAll(); }catch(e){}
+}
+// Playback pushes the shadow clock back into the app's time setting
+// (#tin and T), so the side time selection advances while playing.
+// Mirrors the app's own #tin handler (5s quantization, clamp to the
+// service day, live off). Called every frame from the train loop while
+// playing; pushes at most once per second.
+var shLastPushSec = -1;
+function shPushTimeToApp(sec){
+  try{
+    if(typeof M === 'undefined' || !M) return;
+    var s = Math.floor(sec);
+    if(s === shLastPushSec) return;
+    shLastPushSec = s;
+    var t = Math.floor(sec/5)*5;
+    if(t < M.lo && t+86400 <= M.hi) t += 86400;
+    T = Math.min(Math.max(t, M.lo), M.hi);
+    live = false;
+    var ti = document.getElementById('tin');
+    if(ti && document.activeElement !== ti && typeof fmt === 'function') ti.value = fmt(T, true);
+  }catch(e){}
+}
+// Keep the shadow view below the app header (its height varies by
+// device): measure the header and set #shwrap's top on open/resize.
+function shFitTop(){
+  try{
+    var hd = document.getElementById('hd');
+    var hh = hd ? hd.offsetHeight : 0;
+    var shw = document.getElementById('shwrap');
+    if(shw) shw.style.top = 'calc(env(safe-area-inset-top,0px) + ' + (hh>0?hh:48) + 'px)';
+  }catch(e){}
 }
 // The app's date decides the dia: when applyDate runs while the shadow
 // view is open, re-sync the shadow dia + clock from the app.
@@ -22104,6 +22153,7 @@ document.addEventListener('DOMContentLoaded', function(){
   if(back) back.addEventListener('click', function(){ showMap('schem'); });
   var tin = document.getElementById('tin');
   if(tin) tin.addEventListener('change', function(){ if(shActive) shSyncFromApp(); });
+  window.addEventListener('resize', function(){ if(shActive) shFitTop(); });
   shUpdateBtn();
 });
 
