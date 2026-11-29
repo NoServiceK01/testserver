@@ -372,12 +372,10 @@ header h1{margin:0;font-size:19px;letter-spacing:.03em}.mb{min-width:44px;paddin
 /* ---- Shadow-map live view (integrated prototype) ---- */
 #shwrap{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 48px);bottom:calc(56px + env(safe-area-inset-bottom,0px));z-index:4;background:#e8e2d6}
 #shmap{position:absolute;inset:0;z-index:0}
-#shtop{position:absolute;top:10px;right:10px;z-index:1002;display:flex;flex-direction:column;gap:8px}
+#shtop{position:fixed;top:calc(env(safe-area-inset-top,0px) + 58px);right:10px;z-index:7;display:flex;flex-direction:column;gap:8px}
 #shtop .gear-btn{background:var(--panel)}
 #shbottom{position:absolute;left:10px;bottom:10px;z-index:1001;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.15);max-width:calc(100vw - 190px);display:flex;flex-direction:column;gap:6px}
 #shbottom .tb-sun{margin-left:0;flex-wrap:wrap;white-space:normal;gap:2px 12px}
-#shbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:6px}
-#shbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #shback svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #shwrap .ts-actions{display:flex;gap:8px;margin-top:10px}
 #shwrap .ts-actions .btn{flex:1}
@@ -386,11 +384,35 @@ header h1{margin:0;font-size:19px;letter-spacing:.03em}.mb{min-width:44px;paddin
    shadow bottom bar, so the bottom bar cannot crowd the date panel on
    phones. Compact, for the 150px panel. These come after the app's own
    CSS, so they win at equal specificity. */
-#mctl .shplay{display:flex;flex-direction:column;gap:3px}
-#mctl .play-btn{width:100%;min-height:34px;display:flex;align-items:center;justify-content:center;gap:6px}
+#mctl .shplay{display:flex;flex-direction:column;gap:6px}
+#mctl .play-btn{width:100%;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px}
 #mctl #btnPlay svg{width:14px;height:14px;flex:none}
 #mctl #speedSeg{width:100%}
-#mctl #speedSeg button{min-height:30px;font-size:12px;padding:0 2px}
+#mctl #speedSeg button{min-height:44px;font-size:13px;padding:0 4px}
+/* Train label above the cars: operation + formation, like the
+   schematic live view (operation pill above the train, formation
+   with it). The formation face icon sits in front of the text when
+   the operation's posted formation is registered with an icon.
+   The followed train's top pill gets an accent ring so the follow
+   stays visible while the bubble is closed. */
+#shwrap .tlabel-top{position:absolute;left:0;bottom:12px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;font-size:9.5px;font-weight:800;line-height:1;padding:2.5px 5px;border-radius:999px;background:var(--ink);color:var(--panel);border:1px solid var(--ink);white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums}
+#shwrap .tlabel-top img.tface{width:16px;height:22px;object-fit:cover;border-radius:2px;flex:none}
+#shwrap .tmark.nolabel .tlabel-top{display:none}
+#shwrap .tmark.follow .tlabel-top{border-color:var(--accent);box-shadow:0 0 0 1.5px var(--accent)}
+/* Compact train bubble (MapLibre popup): bold header, short rows,
+   two buttons — the passing-timetable pin-popup pattern. Small on
+   phones and never wider than the viewport. */
+#shwrap .sh-train-pop .maplibregl-popup-content{background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:14px;padding:10px 12px 12px;box-shadow:0 10px 30px rgba(0,0,0,.18);font-size:13px;line-height:1.45}
+#shwrap .sh-train-pop .maplibregl-popup-close-button{width:32px;height:32px;font-size:18px;line-height:32px;color:var(--muted);border-radius:8px}
+#shwrap .sh-train-pop .maplibregl-popup-tip{border-top-color:var(--panel);border-bottom-color:var(--panel)}
+#shwrap .sh-pop-title{font-size:14px;font-weight:800;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-right:20px}
+#shwrap .sh-pop-title .sh-pop-dest{font-size:12px;font-weight:600;color:var(--muted)}
+#shwrap .sh-pop-rows{margin:8px 0;display:grid;gap:3px;font-size:12.5px}
+#shwrap .sh-pop-rows b{color:var(--muted);font-weight:700;margin-right:4px}
+#shwrap .sh-pop-actions{display:flex;gap:8px;margin-top:8px}
+#shwrap .sh-pop-actions .btn{flex:1;min-height:38px}
+#shwrap .sh-pop-actions .btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+@media (max-width:480px){#shwrap .sh-train-pop .maplibregl-popup-content{max-width:calc(100vw - 32px)!important}}
 /* The attribution "i" (MapLibre compact control, bottom-left) sits
    directly above the sun readouts (#shbottom), not above the old
    (removed) bottom time bar: --tbh's 118/150px fallbacks are far too
@@ -445,14 +467,15 @@ body.sh-open #svc{z-index:6}
   <div class="row" style="justify-content:flex-end"><button id="pcx">キャンセル</button><button id="pb" class="pri">投稿</button></div>
 </div></div>
 <nav id="bnav" class="hide" aria-label="表示の切り替え"><button id="nr" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>運用一覧</button><button id="nm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.6-6-10a6 6 0 1 1 12 0c0 4.4-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>在線位置</button><button id="nt"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>時刻表</button><button id="nd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21 8 5l5 12 8-14"/><path d="M3 8h18M3 15h18" opacity=".4"/></svg>ダイヤグラム</button><button id="nf"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="14" rx="3"/><path d="M9 21l1.5-4M15 21l-1.5-4M9 10h6M9.5 14h.01M14.5 14h.01"/></svg>編成表</button></nav>
-<div id="mctl" class="hide"><button id="shbtn" type="button" title="影マップで見る" aria-label="影マップで見る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg><span>影マップ</span></button><button id="lmb" type="button"></button><button id="rtb" type="button" aria-pressed="true">リアルタイム</button><div class="mdt"><div id="mdia"></div><input id="mdate" type="date" aria-label="日付"><input id="tin" type="time" step="5" aria-label="時刻"><div class="shplay hide" id="shplay"><button class="btn primary play-btn" id="btnPlay" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg> 再生</button><div class="seg" role="group" aria-label="列車の再生速度" id="speedSeg"><button type="button" data-speed="1">×1</button><button type="button" data-speed="10" class="active">×10</button><button type="button" data-speed="30">×30</button><button type="button" data-speed="60">×60</button></div></div></div></div>
+<div id="mctl" class="hide"><button id="lmb" type="button"></button><button id="rtb" type="button" aria-pressed="true">リアルタイム</button><div class="mdt"><div id="mdia"></div><input id="mdate" type="date" aria-label="日付"><input id="tin" type="time" step="5" aria-label="時刻"><div class="shplay hide" id="shplay"><button class="btn primary play-btn" id="btnPlay" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg> 再生</button><div class="seg" role="group" aria-label="列車の再生速度" id="speedSeg"><button type="button" data-speed="1">×1</button><button type="button" data-speed="10" class="active">×10</button><button type="button" data-speed="30">×30</button><button type="button" data-speed="60">×60</button></div></div></div></div>
+<div id="shtop" class="hide">
+  <button id="shback" class="gear-btn" type="button" title="在線位置（路線図）に戻る" aria-label="在線位置に戻る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></button>
+  <button id="btnSettings" class="gear-btn" type="button" aria-label="設定" title="影・表示の設定" aria-expanded="false" aria-controls="shadowSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
+</div>
+
 <div id="shwrap" class="hide">
   <div id="shmap" aria-label="影マップ（列車の在線位置）"></div>
   <div id="nightshade" aria-hidden="true"></div>
-  <div id="shtop">
-    <button id="shback" class="gear-btn" type="button" title="在線位置（路線図）に戻る" aria-label="在線位置に戻る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></button>
-    <button id="btnSettings" class="gear-btn" type="button" aria-label="設定" title="影・表示の設定" aria-expanded="false" aria-controls="shadowSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
-  </div>
   <div id="shbottom">
     <div class="tb-sun" aria-label="太陽の位置">
       <span><label>太陽高度</label><strong id="statAlt">—</strong></span>
@@ -480,25 +503,18 @@ body.sh-open #svc{z-index:6}
         <button type="button" data-mode="3d">3D</button>
       </div>
     </div>
+    <div class="subcontrols" style="border-top:1px dashed var(--border)">
+      <span>列車のラベル</span>
+      <div class="seg" role="group" aria-label="列車のラベル" id="labelSeg">
+        <button type="button" data-label="no" class="active">列番</button>
+        <button type="button" data-label="dest">行先</button>
+      </div>
+    </div>
     <div class="settings-status">
       <div class="loadbar" id="loadbar"><i></i></div>
       <div class="status" id="status">地図を読み込んでいます…</div>
     </div>
   </aside>
-  <section id="trainSheet" class="train-sheet hide" aria-label="列車の詳細">
-    <div class="ts-head">
-      <div>
-        <h2 id="tsTitle">列車</h2>
-        <div class="ts-dest" id="tsDest"></div>
-      </div>
-      <button class="legend-btn" id="tsClose" type="button">閉じる</button>
-    </div>
-    <dl class="ts-grid" id="tsGrid"></dl>
-    <div class="ts-actions">
-      <button id="tsFollow" class="btn" type="button">列車を追跡する</button>
-      <button id="tsTimetable" class="btn primary" type="button">列車時刻表を見る</button>
-    </div>
-  </section>
   <section id="ttSheet" class="train-sheet hide" aria-label="列車時刻表">
     <div class="ts-head">
       <div>
@@ -929,7 +945,7 @@ function renderOp(){
 function scrollOpHi(){const r=opHi!=null&&document.querySelector('#ov tr.now');if(r&&r.scrollIntoView)r.scrollIntoView({block:'center'})} // 光っている列車の行までスクロールする
 function showView(v,i){
   if(v==='tt'&&(i==='st'||i==='pt'))ttMode=i; // 時刻表は、駅時刻表/通過時刻表のどちらで開くかを指定できる
-  for(const el of VIEWS)show(el,false);show('#gm',false);sh=null;selIds=new Set();show('#bnav',true);view=v;if(v!=='map'&&typeof shActive!=='undefined')shActive=false;
+  for(const el of VIEWS)show(el,false);show('#gm',false);sh=null;selIds=new Set();show('#bnav',true);view=v;if(v!=='map'&&typeof shActive!=='undefined'){shActive=false;var _st=document.getElementById('shtop');if(_st)_st.style.display='none';}
   applyDate();placeDbar(v);show('#svc',v!=='adm');renderSvc();setHH();
   if(v==='map'){show('#mctl',true);lastHtml=null;if(typeof showMap==='function')showMap(mapMode);else{show('#mn',true);goLive()}}
   else if(v==='op'){curOp=i;show('#ov',true);renderOp();scrollTo(0,0)}
@@ -3364,6 +3380,7 @@ var PLAY_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7
 var PAUSE_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/></svg>';
 function stopPlay(){
   state.playing=false; clearInterval(state.timer); state.timer=null;
+  if(typeof live!=='undefined' && live){ live=false; if(typeof syncMctl==='function') syncMctl(); }
   $sh('btnPlay').innerHTML=PLAY_ICON+' 再生'; $sh('btnPlay').classList.remove('active');
 }
 function startPlay(){
@@ -21530,7 +21547,7 @@ function addTrainLayers(){
       if(fs && fs.length){
         var tr = diaTrains[fs[0].properties.i];
         if(tr) selectTrain(tr, true);
-      }
+      } else closeTrainPop();
     }catch(err){ /* layer not ready */ }
   });
   map.on('dragstart', function(){ if(followTr) setFollow(null); });
@@ -21581,6 +21598,8 @@ function makeMarker(tr){
   var lab = document.createElement('div'); lab.className='tlabel';
   lab.textContent = tr.n || ((TRAINDATA.types[tr.t]||{}).ab || '');
   el.appendChild(lab);
+  var labTop = document.createElement('div'); labTop.className='tlabel-top';
+  el.appendChild(labTop);
   el.addEventListener('click', function(ev){ ev.stopPropagation(); selectTrain(tr, true); });
   hit.addEventListener('click', function(ev){ ev.stopPropagation(); selectTrain(tr, true); });
   var mk = new maplibregl.Marker({element:el, anchor:'center'}).setLngLat([130.4, 33.59]).addTo(map);
@@ -21613,10 +21632,14 @@ function carFeature(vp, D, col, tidx, sel, fixedO){
 function updateTrains(){
   if(!map || !trainsOnMap) return;
   if(!trainsVisible){
+    closeTrainPop();
     if(markers.size){ markers.forEach(function(rec){ rec.mk.remove(); }); markers.clear(); }
     if(carSrc && lastCarKey!=='empty'){ lastCarKey='empty'; carSrc.setData({type:'FeatureCollection', features:[]}); }
     return;
   }
+  var postsChanged = (typeof postsSig!=='undefined' && postsSig!==shPostsSig);
+  if(postsChanged) shPostsSig = postsSig;
+  if(typeof labelMode!=='undefined' && labelMode!==shLabelMode){ shLabelMode = labelMode; markers.forEach(function(rec){ rec.lab = null; }); }
   var showLabels = map.getZoom() >= 12.3;
   var seen = new Set();
   var dn=0, up=0;
@@ -21640,11 +21663,36 @@ function updateTrains(){
     // The label follows the displayed train: at a turnaround
     // terminus it flips to the next working's number on arrival.
     var dtr = dispTrain(tr, st);
-    var lab = dtr.n || ((TRAINDATA.types[dtr.t]||{}).ab || '');
+    // Main pill below the cars: train number, or the destination when
+    // the label switch is set to 行先 (shared with the schematic live
+    // view; destination names are at most 5 characters like there).
+    var lab = (typeof labelMode!=='undefined' && labelMode==='dest')
+      ? [...deshStName(dtr)].slice(0,5).join('')
+      : (dtr.n || ((TRAINDATA.types[dtr.t]||{}).ab || ''));
     if(rec.lab !== lab){
       rec.lab = lab;
       var labEl = rec.el.querySelector ? rec.el.querySelector('.tlabel') : null;
       if(labEl) labEl.textContent = lab;
+    }
+    // The label above the cars: operation + formation, like the
+    // schematic live view (operation pill above, formation with it).
+    // The formation face sits in front of the text when the
+    // operation's posted formation is registered with an icon;
+    // without one, text only. The face is resolved only when the
+    // displayed train flips or the posts change (it scans the
+    // operation list), not on every frame.
+    var opNm = dtr.on || '';
+    var topTxt = (opNm ? opNm + ' · ' : '') + carsFor(dtr) + '両';
+    if(rec.labDtr !== dtr || postsChanged){ rec.labDtr = dtr; rec.faceUrl = shFaceFor(tr); }
+    var topKey = topTxt + '|' + (rec.faceUrl || '');
+    if(rec.labTop !== topKey){
+      rec.labTop = topKey;
+      var topEl = rec.el.querySelector ? rec.el.querySelector('.tlabel-top') : null;
+      if(topEl){
+        while(topEl.firstChild) topEl.removeChild(topEl.firstChild);
+        if(rec.faceUrl){ var fim = document.createElement('img'); fim.className='tface'; fim.src = rec.faceUrl; fim.alt=''; topEl.appendChild(fim); }
+        var tsp = document.createElement('span'); tsp.textContent = topTxt; topEl.appendChild(tsp);
+      }
     }
     // Markers outside the current view are clipped by the map anyway; hide
     // them outright so off-screen trains don't linger as unreachable buttons.
@@ -21652,6 +21700,9 @@ function updateTrains(){
     rec.el.style.display = inView ? '' : 'none';
     rec.el.classList.toggle('nolabel', !showLabels);
     rec.el.classList.toggle('sel', tr===selTrain);
+    rec.el.classList.toggle('follow', tr===followTr);
+    // The open bubble rides on its train.
+    if(trainPop && selTrain===tr) trainPop.setLngLat([cPt.lng, cPt.lat]);
     // One polygon per car, each centred on the track at its own distance
     // behind the train's front, so the formation bends with the track.
     // The colour follows the displayed train, like the label above:
@@ -21666,16 +21717,16 @@ function updateTrains(){
     }
   }
   markers.forEach(function(rec, tr){
-    if(!seen.has(tr)){ rec.mk.remove(); markers.delete(tr); }
+    if(!seen.has(tr)){ if(tr===selTrain) closeTrainPop(); rec.mk.remove(); markers.delete(tr); }
   });
   if(carSrc){
     var key = trainSec.toFixed(2) + '|' + feats.length + '|' + (selTrain ? diaTrains.indexOf(selTrain) : -1);
     if(key !== lastCarKey){ lastCarKey = key; carSrc.setData({type:'FeatureCollection', features:feats}); }
   }
   var now = performance.now();
-  if(selTrain && now - lastDetailAt > 600){
+  if(selTrain && trainPop && now - lastDetailAt > 600){
     lastDetailAt = now;
-    fillDetail(selTrain, false);
+    fillBubble(selTrain);
   }
 }
 
@@ -21724,43 +21775,142 @@ function posText(tr){
   var P2 = effPts(tr), from = P2[pos.seg], to = P2[pos.seg+1];
   return shStName(from.s) + ' → ' + shStName(to.s) + ' 間を走行中（' + shStName(to.s) + ' ' + svcFmt(to.a, true) + '着）';
 }
-function fillDetail(tr, open){
-  // Identity fields describe the displayed train (the next working
-  // once a turnaround train has arrived); 現在位置 describes the
-  // physical set.
+// ---------- Compact train bubble (replaces the detail sheet) ----------
+// One MapLibre popup, reused for every train. It rides on its train
+// (re-positioned every frame in updateTrains) and refreshes its rows
+// while open. Closing it (x button, tapping empty map, Escape) clears
+// the selection but never the follow.
+var trainPop = null;
+var shPostsSig = '';    // last seen formation-posts signature (face refresh)
+var shLabelMode = null; // last seen app labelMode (label refresh)
+function shFaceFor(tr){
+  // The formation face: the operation's currently posted formation,
+  // but only when that formation is registered in the formation table
+  // WITH an icon. No post, no registration, or no icon -> no face
+  // (nothing is shown instead of a placeholder).
+  try{
+    if(typeof fmOf!=='function' || typeof fmReg!=='function' || typeof cur==='undefined') return null;
+    var dtr = dispTrain(tr);
+    if(!dtr || !dtr.n) return null;
+    // Match the app train by (number + first departure): the app
+    // train's t0 is the first stop's arrival time in seconds, the
+    // TRAINDATA train's first stop's arrival is stops[0][1] (the
+    // departure, stops[0][2], when the file has only a departure).
+    var t0 = dtr.stops.length ? dtr.stops[0][1] : null;
+    if(t0==null && dtr.stops.length) t0 = dtr.stops[0][2];
+    var at = null;
+    for(var i=0;i<cur.length;i++){ var c=cur[i]; if(c.name===dtr.n && t0!=null && c.t0===t0){ at=c; break; } }
+    if(!at){
+      // Fall back to a number-only match when the number is unique in the dia.
+      var hits = [];
+      for(var j=0;j<cur.length;j++){ if(cur[j].name===dtr.n) hits.push(cur[j]); }
+      if(hits.length===1) at = hits[0];
+    }
+    if(!at || !at.op) return null;
+    var fo = fmOf(at.op.key);
+    if(!fo || !fo.f) return null;
+    var reg = fmReg(fo.f);
+    if(!reg || !reg.icon) return null;
+    return reg.icon;
+  }catch(e){ return null; }
+}
+function fillBubble(tr){
+  if(!trainPop || !selTrain || selTrain!==tr) return;
   var dtr = dispTrain(tr);
   var P = effPts(dtr), ty = TRAINDATA.types[dtr.t] || {};
   var col = typeCol(dtr);
-  $sh('tsTitle').innerHTML = '<span class="ts-type" style="background:' + col + ';color:' + (dtr.t===4 ? '#111' : '#fff') + '">' + escHtml(ty.ab || '') + '</span>' + escHtml(dtr.n || '（無番）');
-  $sh('tsDest').textContent = (dtr.d===0 ? '下り' : '上り') + ' · ' + orgName(dtr) + ' → ' + deshStName(dtr) + ' 行';
-  var cars = carsFor(dtr);
-  var carsHtml = '<span class="ts-cars" style="--tc:' + col + '">';
-  for(var i=0;i<cars;i++) carsHtml += '<i></i>';
-  carsHtml += '</span>' + cars + '両（' + carsNote(dtr) + '）';
-  var rows = '';
-  rows += '<dt>列車番号</dt><dd><b>' + escHtml(dtr.n || '（無番）') + '</b></dd>';
-  rows += '<dt>種別</dt><dd>' + escHtml(ty.name || '') + '</dd>';
-  rows += '<dt>行先</dt><dd>' + escHtml(deshStName(dtr)) + '（' + escHtml(orgName(dtr)) + ' ' + svcFmt(P[0].d, true) + '発 → ' + svcFmt(P[P.length-1].a, true) + '着）</dd>';
-  rows += '<dt>運用</dt><dd><b>' + escHtml(dtr.on || '—') + '</b>' + (dtr.o && dtr.o!==dtr.on ? '（' + escHtml(dtr.o) + '）' : '') + (dtr.pv || dtr.nx ? '　<span style="color:var(--muted)">' + (dtr.pv ? '前 ' + escHtml(dtr.pv) : '') + (dtr.pv && dtr.nx ? ' · ' : '') + (dtr.nx ? '次 ' + escHtml(dtr.nx) : '') + '</span>' : '') + '</dd>';
-  rows += '<dt>編成</dt><dd>' + carsHtml + '</dd>';
-  rows += '<dt>現在位置</dt><dd><span class="tt-live">' + escHtml(posText(tr)) + '</span></dd>';
-  $sh('tsGrid').innerHTML = rows;
-  var fb = $sh('tsFollow');
-  if(fb){ fb.textContent = (followTr===tr) ? '追跡中（タップで解除）' : '列車を追跡する'; fb.classList.toggle('active', followTr===tr); }
-  if(open) $sh('trainSheet').classList.remove('hide');
+  var box = document.createElement('div');
+  box.className = 'sh-pop';
+  var title = document.createElement('div');
+  title.className = 'sh-pop-title';
+  var badge = document.createElement('span');
+  badge.className = 'ts-type';
+  badge.style.background = col;
+  badge.style.color = (dtr.t===4 ? '#111' : '#fff');
+  badge.textContent = ty.ab || '';
+  title.appendChild(badge);
+  var nm = document.createElement('b');
+  nm.textContent = dtr.n || '（無番）';
+  title.appendChild(nm);
+  var dst = document.createElement('span');
+  dst.className = 'sh-pop-dest';
+  dst.textContent = (dtr.d===0 ? '下り' : '上り') + ' · ' + orgName(dtr) + ' → ' + deshStName(dtr) + ' 行';
+  title.appendChild(dst);
+  box.appendChild(title);
+  var rows = document.createElement('div');
+  rows.className = 'sh-pop-rows';
+  function addRow(k, v){
+    var r = document.createElement('div');
+    var b = document.createElement('b'); b.textContent = k; r.appendChild(b);
+    var s = document.createElement('span'); s.textContent = v; r.appendChild(s);
+    rows.appendChild(r);
+  }
+  var opTxt = (dtr.on || '—') + ((dtr.pv || dtr.nx) ? '（' + (dtr.pv ? '前 ' + dtr.pv : '') + ((dtr.pv && dtr.nx) ? ' · ' : '') + (dtr.nx ? '次 ' + dtr.nx : '') + '）' : '');
+  addRow('運用', opTxt);
+  addRow('編成', carsFor(dtr) + '両（' + carsNote(dtr) + '）');
+  addRow('現在位置', posText(tr));
+  box.appendChild(rows);
+  var acts = document.createElement('div');
+  acts.className = 'sh-pop-actions';
+  var fb = document.createElement('button');
+  fb.type = 'button'; fb.className = 'btn'; fb.id = 'shPopFollow';
+  fb.textContent = (followTr===tr) ? '追跡中（タップで解除）' : '追跡する';
+  if(followTr===tr) fb.classList.add('active');
+  fb.addEventListener('click', function(){ toggleFollow(); });
+  acts.appendChild(fb);
+  var db = document.createElement('button');
+  db.type = 'button'; db.className = 'btn primary';
+  db.textContent = '詳細';
+  db.addEventListener('click', function(){ var t2 = selTrain; closeTrainPop(); if(t2) openTimetable(dispTrain(t2)); });
+  acts.appendChild(db);
+  box.appendChild(acts);
+  trainPop.setDOMContent(box);
+}
+function openTrainPop(tr){
+  if(!map) return;
+  selTrain = tr;
+  if(!trainPop){
+    trainPop = new maplibregl.Popup({closeButton:true, closeOnClick:false, maxWidth:'280px', className:'sh-train-pop', anchor:'bottom', offset:12});
+    trainPop.on('close', function(){
+      selTrain = null;
+      markers.forEach(function(rec){ rec.el.classList.remove('sel'); });
+    });
+  }
+  var st = posNow(tr);
+  if(st){
+    var cPt = pathPoint(st.vp, st.C);
+    trainPop.setLngLat([cPt.lng, cPt.lat]);
+  }
+  fillBubble(tr);
+  if(!trainPop.isOpen()) trainPop.addTo(map);
+}
+function closeTrainPop(){
+  if(trainPop){ try{ trainPop.remove(); }catch(e){} }
+  selTrain = null;
+  markers.forEach(function(rec){ rec.el.classList.remove('sel'); });
+}
+// Label switch (gear settings, shared with the schematic live view's
+// labelMode): 列番 or 行先. The shadow labels re-render from the
+// labelMode value itself in updateTrains, so either control (the gear
+// segment or the live panel's 表示 button) keeps both views in sync.
+function syncLabelSeg(){
+  if(typeof labelMode==='undefined') return;
+  document.querySelectorAll('#labelSeg [data-label]').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-label')===labelMode); });
+}
+function shSetLabelMode(m){
+  if(typeof labelMode==='undefined') return;
+  if(labelMode!==m && typeof toggleLabel==='function') toggleLabel();
+  syncLabelSeg();
 }
 function selectTrain(tr, open){
-  if(followTr && followTr!==tr) setFollow(null);
+  if(followTr && followTr!==tr) setFollow(tr);
   selTrain = tr;
-  fillDetail(tr, open);
+  if(open) openTrainPop(tr); else if(trainPop && trainPop.isOpen()) fillBubble(tr);
   markers.forEach(function(rec, t){ rec.el.classList.toggle('sel', t===tr); });
 }
-// Train follow (追跡): while following, the map centres on the train
-// every frame. Cancelled by dragging the map, by tapping another train,
-// by closing the sheet, or when the followed train disappears.
 function setFollow(tr){
   followTr = tr || null;
-  var fb = $sh('tsFollow');
+  var fb = document.getElementById('shPopFollow');
   if(fb && selTrain){ fb.textContent = (followTr===selTrain) ? '追跡中（タップで解除）' : '列車を追跡する'; fb.classList.toggle('active', followTr===selTrain); }
 }
 function toggleFollow(){
@@ -21832,7 +21982,7 @@ function setDia(name){
   diaTrains = TRAINDATA.dias[name] || [];
   selTrain = null;
   followTr = null;
-  $sh('trainSheet').classList.add('hide');
+  closeTrainPop();
   $sh('ttSheet').classList.add('hide');
   markers.forEach(function(rec){ rec.mk.remove(); });
   markers.clear();
@@ -21850,11 +22000,24 @@ function trainLoop(){
   var dt = Math.min(0.25, (nowMs - trainLoop.last)/1000);
   trainLoop.last = nowMs;
   if(state.playing){
-    trainSec += dt * trainSpeed;
-    if(trainSec >= 86400) trainSec -= 86400;
-    var mins = Math.floor(trainSec/60);
-    if(mins !== state.minutes){ state.minutes = mins; renderAll(); }
-    if(typeof shPushTimeToApp==='function') shPushTimeToApp(trainSec);
+    var liveNow = false;
+    try{ liveNow = (typeof live!=='undefined' && live && typeof selDate!=='undefined' && typeof svcDate==='function' && selDate===svcDate() && typeof nowSvc==='function'); }catch(e){}
+    if(liveNow){
+      var nt = Math.floor(nowSvc().T/5)*5;
+      if(nt>=86400) nt-=86400;
+      if(nt!==trainSec){
+        trainSec = nt;
+        var minsL = Math.floor(trainSec/60);
+        if(minsL !== state.minutes){ state.minutes = minsL; renderAll(); }
+      }
+      if(typeof shPushTimeToApp==='function') shPushTimeToApp(trainSec);
+    } else {
+      trainSec += dt * trainSpeed;
+      if(trainSec >= 86400) trainSec -= 86400;
+      var mins = Math.floor(trainSec/60);
+      if(mins !== state.minutes){ state.minutes = mins; renderAll(); }
+      if(typeof shPushTimeToApp==='function') shPushTimeToApp(trainSec);
+    }
   } else {
     var want = state.minutes*60;
     if(Math.abs(want - trainSec) > 1.5 && Math.abs(want+86400 - trainSec) > 1.5) trainSec = want;
@@ -22091,6 +22254,9 @@ if(window.SAVED_LAYOUT && loadLayoutData(window.SAVED_LAYOUT)) applyLayout();
 document.addEventListener('DOMContentLoaded', function(){
   document.querySelectorAll('#speedSeg [data-speed]').forEach(function(b){
     b.addEventListener('click', function(){
+      // Choosing a playback speed is a manual time action: leave
+      // realtime mode (the リアルタイム button brings it back).
+      if(typeof live!=='undefined' && live){ live = false; if(typeof syncMctl==='function') syncMctl(); }
       trainSpeed = +b.getAttribute('data-speed');
       document.querySelectorAll('#speedSeg [data-speed]').forEach(function(x){ x.classList.toggle('active', x===b); });
     });
@@ -22099,11 +22265,13 @@ document.addEventListener('DOMContentLoaded', function(){
   if(ct) ct.addEventListener('change', function(){ trainsVisible = ct.checked; updateTrains(); });
   var cx = $sh('chkXray');
   if(cx) cx.addEventListener('change', function(){ xrayOn = cx.checked; lastXrayKey = ''; syncXray(); });
-  $sh('tsClose').addEventListener('click', function(){ $sh('trainSheet').classList.add('hide'); selTrain = null; setFollow(null); markers.forEach(function(rec){ rec.el.classList.remove('sel'); }); });
+  document.querySelectorAll('#labelSeg [data-label]').forEach(function(b){
+    b.addEventListener('click', function(){ shSetLabelMode(b.getAttribute('data-label')); });
+  });
+  var _bs = $sh('btnSettings');
+  if(_bs) _bs.addEventListener('click', function(){ setTimeout(function(){ if(typeof syncLabelSeg==='function') syncLabelSeg(); }, 0); });
   $sh('ttClose').addEventListener('click', function(){ $sh('ttSheet').classList.add('hide'); });
-  $sh('tsTimetable').addEventListener('click', function(){ if(selTrain) openTimetable(dispTrain(selTrain)); });
-  $sh('tsFollow').addEventListener('click', function(){ toggleFollow(); });
-  document.addEventListener('keydown', function(e){ if(e.key==='Escape'){ $sh('trainSheet').classList.add('hide'); $sh('ttSheet').classList.add('hide'); } });
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape'){ closeTrainPop(); $sh('ttSheet').classList.add('hide'); } });
   try{ updateSunUI(sunInfo()); }catch(e){}
   setTimeout(function(){ try{ updateSunUI(sunInfo()); }catch(e){} }, 1200);
   setTimeout(function(){ try{ updateSunUI(sunInfo()); }catch(e){} }, 3500);
@@ -22128,14 +22296,28 @@ function shAvailable(){
     return true;
   }catch(e){ return false; }
 }
-// The view toggle is one button at a time: #shbtn (train icon, in the
-// live-position panel) is visible only in the schematic view; #shback
-// (pin icon, above the gear) lives in the shadow view. Each icon shows
-// the destination view.
+// The view switch is ONE button, top-right, in both live views:
+// #shtop sits outside #shwrap so it is not hidden with the map.
+// #shback shows the destination (pin = back to the schematic live
+// position while in the shadow view; map mark = to the shadow map
+// while in the schematic view). The gear sits under it and only
+// shows in the shadow view (its settings live there).
+var SH_PIN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
+var SH_MAP_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>';
 function shUpdateBtn(){
-  var b = document.getElementById('shbtn');
-  if(!b) return;
-  b.style.display = (shAvailable() && mapMode!=='shadow') ? '' : 'none';
+  var top = document.getElementById('shtop');
+  if(!top) return;
+  if(!shAvailable()){ top.style.display = 'none'; return; }
+  top.style.display = '';
+  var back = document.getElementById('shback');
+  if(back){
+    var toShadow = mapMode!=='shadow';
+    back.innerHTML = toShadow ? SH_MAP_SVG : SH_PIN_SVG;
+    back.title = toShadow ? '影マップで見る' : '在線位置（路線図）に戻る';
+    back.setAttribute('aria-label', toShadow ? '影マップで見る' : '在線位置に戻る');
+  }
+  var gear = document.getElementById('btnSettings');
+  if(gear) gear.style.display = mapMode==='shadow' ? '' : 'none';
 }
 function showMap(mode){
   if(mode==='shadow' && !shAvailable()) mode = 'schem';
@@ -22161,6 +22343,7 @@ function showMap(mode){
   }
   try{ if(typeof saveLast==='function') saveLast(); }catch(e){}
 }
+var shPostsLoadedOnce = false; // today's formation posts, for the face icons
 function shOpen(){
   shActive = true;
   shFitTop();
@@ -22170,6 +22353,19 @@ function shOpen(){
     try{ initMap(); }catch(e){}
   }
   shFitAttrib();
+  if(typeof syncLabelSeg==='function'){ try{ syncLabelSeg(); }catch(e){} }
+  // Formation faces need today's formation posts; fetch them once per
+  // page load when the shadow view first opens (the app's 60s interval
+  // and date changes keep them fresh after that; updateTrains notices
+  // the posts signature changing and re-resolves the faces).
+  if(!shPostsLoadedOnce){
+    shPostsLoadedOnce = true;
+    try{
+      if(typeof loadPosts==='function'){
+        loadPosts().then(function(){ if(shActive && typeof updateTrains==='function'){ try{ updateTrains(); }catch(e){} } }).catch(function(){});
+      }
+    }catch(e){}
+  }
   if(typeof map!=='undefined' && map){ try{ map.resize(); }catch(e){} }
   // The container only gains its final size after the class change is
   // laid out; resize once more on the next frame so the canvas is never
@@ -22191,8 +22387,11 @@ function shSyncFromApp(){
 // Playback pushes the shadow clock back into the app's time setting
 // (#tin and T), so the side time selection advances while playing.
 // Mirrors the app's own #tin handler (5s quantization, clamp to the
-// service day, live off). Called every frame from the train loop while
-// playing; pushes at most once per second.
+// service day). Called every frame from the train loop while playing;
+// pushes at most once per second. Realtime stays realtime: live is
+// only cleared when the pushed time is NOT (about) the current real
+// time on today's date — the old unconditional live=false undid a
+// リアルタイム tap within one frame while the shadow view was playing.
 var shLastPushSec = -1;
 function shPushTimeToApp(sec){
   try{
@@ -22203,26 +22402,34 @@ function shPushTimeToApp(sec){
     var t = Math.floor(sec/5)*5;
     if(t < M.lo && t+86400 <= M.hi) t += 86400;
     T = Math.min(Math.max(t, M.lo), M.hi);
-    live = false;
+    var stayLive = false;
+    try{
+      if(typeof live!=='undefined' && live && typeof selDate!=='undefined' && typeof svcDate==='function' && selDate===svcDate() && typeof nowSvc==='function'){
+        stayLive = Math.abs(t - Math.floor(nowSvc().T/5)*5) <= 10;
+      }
+    }catch(e){}
+    if(!stayLive && typeof live!=='undefined'){ live = false; if(typeof syncMctl==='function') syncMctl(); }
     var ti = document.getElementById('tin');
     if(ti && document.activeElement !== ti && typeof fmt === 'function') ti.value = fmt(T, true);
   }catch(e){}
 }
 // Keep the shadow view below the app header (its height varies by
 // device): measure the header and set #shwrap's top on open/resize.
-// In the shadow view the service-notice banner (#svc) also shows above
-// the map, so its height is added too.
+// The service-notice banner (#svc) shows in the map view in both
+// modes, so its height is added too. #shtop (the unified view-switch
+// button, outside #shwrap) is positioned from the same top so it sits
+// 10px below the banner in both views.
 function shFitTop(){
   try{
     var hd = document.getElementById('hd');
     var hh = hd ? hd.offsetHeight : 0;
     var top = hh>0 ? hh : 48;
-    if(mapMode==='shadow'){
-      var svc = document.getElementById('svc');
-      if(svc && !svc.classList.contains('hide')) top += svc.offsetHeight || 0;
-    }
+    var svc = document.getElementById('svc');
+    if(svc && !svc.classList.contains('hide')) top += svc.offsetHeight || 0;
     var shw = document.getElementById('shwrap');
     if(shw) shw.style.top = 'calc(env(safe-area-inset-top,0px) + ' + top + 'px)';
+    var sht = document.getElementById('shtop');
+    if(sht) sht.style.top = 'calc(env(safe-area-inset-top,0px) + ' + (top + 10) + 'px)';
   }catch(e){}
 }
 // The attribution "i" (MapLibre compact control, bottom-left) sits
@@ -22246,23 +22453,36 @@ if(typeof applyDate==='function'){
   };
 }
 // renderSvc re-renders the service-notice banner; its height can change
-// (a notice wraps to two lines), so re-fit the shadow view's top then.
+// (a notice wraps to two lines), so re-fit the map view's top then
+// (both live views: #shtop hangs below the banner in either mode).
 if(typeof renderSvc==='function'){
   var _renderSvc = renderSvc;
   renderSvc = function(){
     var r = _renderSvc.apply(null, arguments);
-    if(shActive){ try{ shFitTop(); }catch(e){} }
+    if(typeof view!=='undefined' && view==='map'){ try{ shFitTop(); }catch(e){} }
+    return r;
+  };
+}
+// goLive (the app's リアルタイム button) while the shadow view is open:
+// resume the shadow playback so the train loop's live branch runs —
+// otherwise the clock stays frozen at the paused time and the tap
+// looks like it did nothing. (goLive itself sets live=true and T=now;
+// the applyDate wrapper above re-syncs the shadow clock from that.)
+if(typeof goLive==='function'){
+  var _goLive = goLive;
+  goLive = function(){
+    var r = _goLive.apply(null, arguments);
+    if(shActive){ try{ startPlay(); }catch(e){} }
     return r;
   };
 }
 document.addEventListener('DOMContentLoaded', function(){
-  var b = document.getElementById('shbtn');
-  if(b) b.addEventListener('click', function(){ showMap('shadow'); });
   var back = document.getElementById('shback');
-  if(back) back.addEventListener('click', function(){ showMap('schem'); });
+  if(back) back.addEventListener('click', function(){ showMap(mapMode==='shadow' ? 'schem' : 'shadow'); });
   var tin = document.getElementById('tin');
   if(tin) tin.addEventListener('change', function(){ if(shActive) shSyncFromApp(); });
-  window.addEventListener('resize', function(){ if(shActive){ shFitTop(); shFitAttrib(); } });
+  window.addEventListener('resize', function(){ if(typeof view!=='undefined' && view==='map'){ shFitTop(); if(shActive) shFitAttrib(); } });
+  if(typeof syncLabelSeg==='function'){ try{ syncLabelSeg(); }catch(e){} }
   shUpdateBtn();
 });
 
