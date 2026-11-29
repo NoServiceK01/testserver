@@ -54,8 +54,6 @@ svg{flex:none}
 #shp svg{width:26px;height:30px;display:block}
 .nm{font-size:17px;font-weight:700;fill:var(--ink)}
 .nm.sub{font-size:15px}
-#info{position:fixed;left:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom,0px));background:var(--band);border-top:1px solid var(--rule);padding:8px 14px;z-index:5}
-#info .wrap{min-height:30px}
 .ln{margin-bottom:4px}
 .mute{color:var(--mute)}
 .hide{display:none!important}
@@ -219,7 +217,6 @@ header h1{margin:0;font-size:19px;letter-spacing:.03em}.mb{min-width:44px;paddin
 #mctl button[aria-pressed="true"]{background:var(--acc);color:var(--accf);border-color:var(--acc)}
 .mdt{display:flex;flex-direction:column;gap:3px;padding:6px;background:var(--panel);border:1px solid var(--rule);border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .mdt input{min-height:30px;font-size:13px;padding:0 6px}
-#info{padding-right:172px}
 .gb2{gap:10px;background:#fff;color:#1f1f1f;border:1px solid #dadce0}.gb2 svg{width:18px;height:18px;flex:none}
 #svc{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hh,54px));z-index:4}
 .svb{width:100%;display:flex;align-items:center;gap:8px;justify-content:flex-start;text-align:left;min-height:38px;border:0;border-radius:0;padding:6px 14px;font-size:13px}
@@ -390,10 +387,22 @@ header h1{margin:0;font-size:19px;letter-spacing:.03em}.mb{min-width:44px;paddin
    phones. Compact, for the 150px panel. These come after the app's own
    CSS, so they win at equal specificity. */
 #mctl .shplay{display:flex;flex-direction:column;gap:3px}
-#mctl .play-btn{width:100%;min-height:34px}
+#mctl .play-btn{width:100%;min-height:34px;display:flex;align-items:center;justify-content:center;gap:6px}
+#mctl #btnPlay svg{width:14px;height:14px;flex:none}
 #mctl #speedSeg{width:100%}
 #mctl #speedSeg button{min-height:30px;font-size:12px;padding:0 2px}
-#mctl .now-btn{width:100%;min-height:34px}
+/* The attribution "i" (MapLibre compact control, bottom-left) sits
+   directly above the sun readouts (#shbottom), not above the old
+   (removed) bottom time bar: --tbh's 118/150px fallbacks are far too
+   high now that #shbottom is only the sun line. shFitAttrib() measures
+   #shbottom's real height and sets the exact margin at runtime; these
+   are the fallback values (one-line sun bar on desktop, two lines on
+   phones). */
+#shwrap .maplibregl-ctrl-bottom-left{margin-bottom:48px}
+@media (max-width:719px){#shwrap .maplibregl-ctrl-bottom-left{margin-bottom:66px}}
+/* In the shadow view the service-notice banner (#svc) floats above the
+   map (its height is added to #shwrap's top by shFitTop). */
+body.sh-open #svc{z-index:6}
 
 </style>
 </head>
@@ -436,8 +445,7 @@ header h1{margin:0;font-size:19px;letter-spacing:.03em}.mb{min-width:44px;paddin
   <div class="row" style="justify-content:flex-end"><button id="pcx">キャンセル</button><button id="pb" class="pri">投稿</button></div>
 </div></div>
 <nav id="bnav" class="hide" aria-label="表示の切り替え"><button id="nr" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>運用一覧</button><button id="nm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.6-6-10a6 6 0 1 1 12 0c0 4.4-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>在線位置</button><button id="nt"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>時刻表</button><button id="nd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21 8 5l5 12 8-14"/><path d="M3 8h18M3 15h18" opacity=".4"/></svg>ダイヤグラム</button><button id="nf"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="14" rx="3"/><path d="M9 21l1.5-4M15 21l-1.5-4M9 10h6M9.5 14h.01M14.5 14h.01"/></svg>編成表</button></nav>
-<div id="mctl" class="hide"><button id="shbtn" type="button" title="影マップで見る" aria-label="影マップで見る"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="14" rx="3"/><path d="M6 10h12"/><circle cx="9.5" cy="13.5" r=".6" fill="currentColor" stroke="none"/><circle cx="14.5" cy="13.5" r=".6" fill="currentColor" stroke="none"/><path d="M9 21l-1.5 1.5M15 21l1.5 1.5"/></svg><span>影マップ</span></button><button id="lmb" type="button"></button><button id="rtb" type="button" aria-pressed="true">リアルタイム</button><div class="mdt"><div id="mdia"></div><input id="mdate" type="date" aria-label="日付"><input id="tin" type="time" step="5" aria-label="時刻"><div class="shplay hide" id="shplay"><button class="btn primary play-btn" id="btnPlay" type="button">▶ 再生</button><div class="seg" role="group" aria-label="列車の再生速度" id="speedSeg"><button type="button" data-speed="1">×1</button><button type="button" data-speed="10" class="active">×10</button><button type="button" data-speed="30">×30</button><button type="button" data-speed="60">×60</button></div><button class="now-btn" id="btnNow" type="button">今の時刻</button></div></div></div>
-<div id="info" class="hide"><div class="wrap"><div id="inf"></div></div></div>
+<div id="mctl" class="hide"><button id="shbtn" type="button" title="影マップで見る" aria-label="影マップで見る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg><span>影マップ</span></button><button id="lmb" type="button"></button><button id="rtb" type="button" aria-pressed="true">リアルタイム</button><div class="mdt"><div id="mdia"></div><input id="mdate" type="date" aria-label="日付"><input id="tin" type="time" step="5" aria-label="時刻"><div class="shplay hide" id="shplay"><button class="btn primary play-btn" id="btnPlay" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg> 再生</button><div class="seg" role="group" aria-label="列車の再生速度" id="speedSeg"><button type="button" data-speed="1">×1</button><button type="button" data-speed="10" class="active">×10</button><button type="button" data-speed="30">×30</button><button type="button" data-speed="60">×60</button></div></div></div></div>
 <div id="shwrap" class="hide">
   <div id="shmap" aria-label="影マップ（列車の在線位置）"></div>
   <div id="nightshade" aria-hidden="true"></div>
@@ -503,6 +511,7 @@ header h1{margin:0;font-size:19px;letter-spacing:.03em}.mb{min-width:44px;paddin
   </section>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </div>
+
 <script>
 const $=s=>document.querySelector(s);
 let LX=[170,330];const X=l=>LX[l]??LX[LX.length-1], Y=r=>60+r*176, BC=["#d98c00","#2f8fd0","#a14fb8"];
@@ -852,7 +861,7 @@ let liveT5=-1; // リアルタイムで、最後に表示した「5秒」
 setInterval(()=>{if(M&&live&&!$('#mn').classList.contains('hide')){const m=Math.floor(nowSvc().T/5)*5;if(m!==liveT5){liveT5=m;T=(m>=M.lo&&m<=M.hi)?m:M.lo;draw()}}},1000); // 在線位置は5秒ごとに更新する(5秒が変わったときだけ描き直す)
 
 // ---- 運用一覧・運用の一覧・編成の投稿 ----
-const VIEWS=['#mctl','#mn','#info','#shwrap','#rs','#tv','#sv','#pv','#dg','#fv','#adm','#ov','#bnav','#sheet','#dbar','#pop','#svc'];
+const VIEWS=['#mctl','#mn','#shwrap','#rs','#tv','#sv','#pv','#dg','#fv','#adm','#ov','#bnav','#sheet','#dbar','#pop','#svc'];
 let posts=[],postErr=false,me=null,lineFile='',curOp=0,postsSig='',postsDirty=false,rosterQ=''; // 運用一覧の検索(列車番号・運用名・編成)
 let opHi=null; // 運用の流れで光らせる列車の id(列車時刻表のシートから来たときだけ)
 const kitenS=()=>M&&M.kiten?M.kiten:14400;
@@ -922,7 +931,7 @@ function showView(v,i){
   if(v==='tt'&&(i==='st'||i==='pt'))ttMode=i; // 時刻表は、駅時刻表/通過時刻表のどちらで開くかを指定できる
   for(const el of VIEWS)show(el,false);show('#gm',false);sh=null;selIds=new Set();show('#bnav',true);view=v;if(v!=='map'&&typeof shActive!=='undefined')shActive=false;
   applyDate();placeDbar(v);show('#svc',v!=='adm');renderSvc();setHH();
-  if(v==='map'){show('#mctl',true);lastHtml=null;if(typeof showMap==='function')showMap(mapMode);else{for(const el of ['#mn','#info'])show(el,true);goLive()}}
+  if(v==='map'){show('#mctl',true);lastHtml=null;if(typeof showMap==='function')showMap(mapMode);else{show('#mn',true);goLive()}}
   else if(v==='op'){curOp=i;show('#ov',true);renderOp();scrollTo(0,0)}
   else if(v==='tt'){show('#tv',true);showTt(ttMode)}
   else if(v==='dg'){show('#dg',true);renderDg();scrollTo(0,0)}
@@ -3351,13 +3360,15 @@ function syncFromNow(){
   if(window.__trainSetSec) window.__trainSetSec(state.minutes*60);
   renderAll();
 }
+var PLAY_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg>';
+var PAUSE_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/></svg>';
 function stopPlay(){
   state.playing=false; clearInterval(state.timer); state.timer=null;
-  $sh('btnPlay').textContent='▶ 再生'; $sh('btnPlay').classList.remove('active');
+  $sh('btnPlay').innerHTML=PLAY_ICON+' 再生'; $sh('btnPlay').classList.remove('active');
 }
 function startPlay(){
   state.playing=true;
-  $sh('btnPlay').textContent='⏸ 一時停止'; $sh('btnPlay').classList.add('active');
+  $sh('btnPlay').innerHTML=PAUSE_ICON+' 一時停止'; $sh('btnPlay').classList.add('active');
   state.timer=setInterval(function(){}, 1000); // clock is driven smoothly by the train layer
 }
 function setMode(m){
@@ -3388,7 +3399,6 @@ document.addEventListener('DOMContentLoaded', function(){
   });
 
 
-  $sh('btnNow').addEventListener('click', syncFromNow);
   $sh('btnPlay').addEventListener('click', function(){ state.playing? stopPlay(): startPlay(); });
   $sh('chkShadow').addEventListener('change', function(e){
     state.showShadow=e.target.checked;
@@ -19317,6 +19327,87 @@ function syncPlatBadges(){
 // `along` metres along the line from the station point, `off` metres
 // sideways (the same frame platOffset returns). Null when the
 // platform has not been placed on a track.
+var stationTangentCache = {}, stationTangentVer = -1;
+function stationTangent(s){
+  // Memoised per network version: the tangent depends only on the
+  // station's incident edges, and the centring pass asks for it for
+  // every stop of every train.
+  if(stationTangentVer !== netVer){ stationTangentCache = {}; stationTangentVer = netVer; }
+  if(s in stationTangentCache) return stationTangentCache[s];
+  var r = stationTangentRaw(s);
+  stationTangentCache[s] = r;
+  return r;
+}
+function stationTangentRaw(s){
+  var nid = nodeByStation[s];
+  if(nid==null || !ED.net) return null;
+  var N = ED.net.nodes[nid];
+  var inc = incidentEdges(nid), us = [];
+  var kx = 111320*Math.cos(N.lat*Math.PI/180);
+  for(var i2=0;i2<inc.length;i2++){
+    var E = ED.net.edges[inc[i2]];
+    if(!E || E.xover || !E.cum || E.total<=0) continue;
+    var d = (E.a===nid) ? Math.min(20, E.total) : Math.max(0, E.total - Math.min(20, E.total));
+    var pp = rawPathPoint(E, d);
+    var vx = (pp.lng - N.lng)*kx, vy = (pp.lat - N.lat)*111320;
+    var L = Math.hypot(vx, vy);
+    if(L<1) continue;
+    us.push({ux:vx/L, uy:vy/L, E:E});
+  }
+  if(!us.length) return null;
+  var tx, ty;
+  if(us.length>=2){
+    // The most opposite pair of directions = the two sides of the
+    // through track (a station on a double-track stretch has four
+    // incident lane edges, two pointing each way).
+    var bk = 1, bd = Infinity;
+    for(var k2=1;k2<us.length;k2++){ var dt = us[0].ux*us[k2].ux + us[0].uy*us[k2].uy; if(dt<bd){ bd = dt; bk = k2; } }
+    if(bd < 0.3){
+      tx = us[0].ux - us[bk].ux; ty = us[0].uy - us[bk].uy;
+      var L2 = Math.hypot(tx, ty);
+      if(L2<0.05){ tx = us[0].ux; ty = us[0].uy; }
+      else { tx/=L2; ty/=L2; }
+    } else { tx = us[0].ux; ty = us[0].uy; }
+  } else { tx = us[0].ux; ty = us[0].uy; }
+  // Orient into the Kudari frame via the first edge's frame sign.
+  var E0 = us[0].E, f = edgeFrame(E0);
+  var abx = (E0.a===nid) ? us[0].ux : -us[0].ux, aby = (E0.a===nid) ? us[0].uy : -us[0].uy;
+  if(tx*(abx*f) + ty*(aby*f) < 0){ tx = -tx; ty = -ty; }
+  return [tx, ty];
+}
+function nearestPointOnEdge(eid, ll){
+  var E = ED.net.edges[eid]; if(!E) return null;
+  var kx = 111320*Math.cos(ll[0]*Math.PI/180), ky = 111320;
+  var px = ll[1]*kx, py = ll[0]*ky, pts = E.pts, best = null;
+  for(var i=0;i+1<pts.length;i++){
+    var ax = pts[i][1]*kx, ay = pts[i][0]*ky, bx = pts[i+1][1]*kx, by = pts[i+1][0]*ky;
+    var dx = bx-ax, dy = by-ay, L2 = dx*dx + dy*dy || 1;
+    var tt = ((px-ax)*dx + (py-ay)*dy)/L2; tt = Math.max(0, Math.min(1, tt));
+    var qx = ax+dx*tt, qy = ay+dy*tt, d = Math.sqrt((px-qx)*(px-qx) + (py-qy)*(py-qy));
+    if(!best || d<best.d){
+      var pt = [+(qy/ky).toFixed(6), +(qx/kx).toFixed(6)];
+      best = {e:eid, i:i, d:d, pt:pt, along:(E.cum ? E.cum[i] : 0) + shHavM(pts[i], pt)};
+    }
+  }
+  return best;
+}
+function nearestEdgePoint(ll){
+  if(!ED.net) return null;
+  var best = null;
+  for(var eid in ED.net.edges){
+    if(ED.net.edges[eid].xover) continue;   // a crossover diagonal is not a place to connect or place a station
+    var r = nearestPointOnEdge(eid, ll);
+    if(r && (!best || r.d<best.d)) best = r;
+  }
+  return best;
+}
+function addNetEdge(a, b, pts, single, lane){
+  var id = 'e' + (ED.net.nextE++);
+  var E = {id:id, a:a, b:b, pts:pts.map(function(p){ return [p[0], p[1]]; }), single:!!single};
+  if(lane!=null) E.lane = lane;
+  ED.net.edges[id] = E;
+  return id;
+}
 function platPosInfo(s, tk){
   if(typeof ED==='undefined' || !ED || !ED.platPos) return null;
   var P = ED.platPos[s] && ED.platPos[s][tk];
@@ -22022,7 +22113,7 @@ document.addEventListener('DOMContentLoaded', function(){
 </script>
 <script>
 // ---------- Shadow-map live view (glue) ----------
-// Switches the live-position view between the schematic map (#mn/#info)
+// Switches the live-position view between the schematic map (#mn)
 // and the shadow-map train view (#shwrap). Remembers the last-opened one.
 var shActive = false;    // the shadow view is open and its clock runs
 var shInited = false;    // initMap has run
@@ -22051,17 +22142,21 @@ function showMap(mode){
   mapMode = mode;
   try{ localStorage.setItem('fkMapMode', mode); }catch(e){}
   if(mode==='shadow'){
-    show('#mn', false); show('#info', false);
+    show('#mn', false);
     show('#shwrap', true);
     show('#shplay', true);
+    // The service-notice banner (#svc) floats above the map; shFitTop
+    // leaves room for it below the header.
+    try{ document.body.classList.add('sh-open'); }catch(e){}
     shUpdateBtn();
     shOpen();
   } else {
     shActive = false;
+    try{ document.body.classList.remove('sh-open'); }catch(e){}
     show('#shwrap', false);
     show('#shplay', false);
     shUpdateBtn();
-    show('#mn', true); show('#info', true);
+    show('#mn', true);
     goLive();
   }
   try{ if(typeof saveLast==='function') saveLast(); }catch(e){}
@@ -22074,11 +22169,12 @@ function shOpen(){
     shInited = true;
     try{ initMap(); }catch(e){}
   }
+  shFitAttrib();
   if(typeof map!=='undefined' && map){ try{ map.resize(); }catch(e){} }
   // The container only gains its final size after the class change is
   // laid out; resize once more on the next frame so the canvas is never
   // stuck at the pre-layout size.
-  requestAnimationFrame(function(){ if(typeof map!=='undefined' && map){ try{ map.resize(); }catch(e){} } });
+  requestAnimationFrame(function(){ if(typeof map!=='undefined' && map){ try{ map.resize(); }catch(e){} } shFitAttrib(); });
   if(!shPlayedOnce){
     shPlayedOnce = true;
     var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -22114,12 +22210,29 @@ function shPushTimeToApp(sec){
 }
 // Keep the shadow view below the app header (its height varies by
 // device): measure the header and set #shwrap's top on open/resize.
+// In the shadow view the service-notice banner (#svc) also shows above
+// the map, so its height is added too.
 function shFitTop(){
   try{
     var hd = document.getElementById('hd');
     var hh = hd ? hd.offsetHeight : 0;
+    var top = hh>0 ? hh : 48;
+    if(mapMode==='shadow'){
+      var svc = document.getElementById('svc');
+      if(svc && !svc.classList.contains('hide')) top += svc.offsetHeight || 0;
+    }
     var shw = document.getElementById('shwrap');
-    if(shw) shw.style.top = 'calc(env(safe-area-inset-top,0px) + ' + (hh>0?hh:48) + 'px)';
+    if(shw) shw.style.top = 'calc(env(safe-area-inset-top,0px) + ' + top + 'px)';
+  }catch(e){}
+}
+// The attribution "i" (MapLibre compact control, bottom-left) sits
+// directly above the sun readouts: measure #shbottom's real height
+// (it wraps to two lines on phones) instead of the stale --tbh value.
+function shFitAttrib(){
+  try{
+    var bb = document.getElementById('shbottom');
+    var ctl = document.querySelector('#shwrap .maplibregl-ctrl-bottom-left');
+    if(bb && ctl) ctl.style.marginBottom = (bb.offsetHeight + 8) + 'px';
   }catch(e){}
 }
 // The app's date decides the dia: when applyDate runs while the shadow
@@ -22132,6 +22245,16 @@ if(typeof applyDate==='function'){
     return r;
   };
 }
+// renderSvc re-renders the service-notice banner; its height can change
+// (a notice wraps to two lines), so re-fit the shadow view's top then.
+if(typeof renderSvc==='function'){
+  var _renderSvc = renderSvc;
+  renderSvc = function(){
+    var r = _renderSvc.apply(null, arguments);
+    if(shActive){ try{ shFitTop(); }catch(e){} }
+    return r;
+  };
+}
 document.addEventListener('DOMContentLoaded', function(){
   var b = document.getElementById('shbtn');
   if(b) b.addEventListener('click', function(){ showMap('shadow'); });
@@ -22139,7 +22262,7 @@ document.addEventListener('DOMContentLoaded', function(){
   if(back) back.addEventListener('click', function(){ showMap('schem'); });
   var tin = document.getElementById('tin');
   if(tin) tin.addEventListener('change', function(){ if(shActive) shSyncFromApp(); });
-  window.addEventListener('resize', function(){ if(shActive) shFitTop(); });
+  window.addEventListener('resize', function(){ if(shActive){ shFitTop(); shFitAttrib(); } });
   shUpdateBtn();
 });
 
