@@ -387,8 +387,7 @@ header h1{margin:0;font-size:19px;letter-spacing:.03em}.mb{min-width:44px;paddin
 #mctl .shplay{display:flex;flex-direction:column;gap:6px}
 #mctl .play-btn{width:100%;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px}
 #mctl #btnPlay svg{width:14px;height:14px;flex:none}
-#mctl #speedSeg{width:100%}
-#mctl #speedSeg button{min-height:44px;font-size:13px;padding:0 4px}
+#mctl #speedSel{width:100%;min-height:44px;font-size:13px;padding:0 8px}
 /* Train label above the cars: operation + formation, like the
    schematic live view (operation pill above the train, formation
    with it). The formation face icon sits in front of the text when
@@ -467,7 +466,7 @@ body.sh-open #svc{z-index:6}
   <div class="row" style="justify-content:flex-end"><button id="pcx">キャンセル</button><button id="pb" class="pri">投稿</button></div>
 </div></div>
 <nav id="bnav" class="hide" aria-label="表示の切り替え"><button id="nr" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>運用一覧</button><button id="nm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.6-6-10a6 6 0 1 1 12 0c0 4.4-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>在線位置</button><button id="nt"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>時刻表</button><button id="nd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21 8 5l5 12 8-14"/><path d="M3 8h18M3 15h18" opacity=".4"/></svg>ダイヤグラム</button><button id="nf"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="14" rx="3"/><path d="M9 21l1.5-4M15 21l-1.5-4M9 10h6M9.5 14h.01M14.5 14h.01"/></svg>編成表</button></nav>
-<div id="mctl" class="hide"><button id="lmb" type="button"></button><button id="rtb" type="button" aria-pressed="true">リアルタイム</button><div class="mdt"><div id="mdia"></div><input id="mdate" type="date" aria-label="日付"><input id="tin" type="time" step="5" aria-label="時刻"><div class="shplay hide" id="shplay"><button class="btn primary play-btn" id="btnPlay" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg> 再生</button><div class="seg" role="group" aria-label="列車の再生速度" id="speedSeg"><button type="button" data-speed="1">×1</button><button type="button" data-speed="10" class="active">×10</button><button type="button" data-speed="30">×30</button><button type="button" data-speed="60">×60</button></div></div></div></div>
+<div id="mctl" class="hide"><button id="lmb" type="button"></button><button id="rtb" type="button" aria-pressed="true">リアルタイム</button><div class="mdt"><div id="mdia"></div><input id="mdate" type="date" aria-label="日付"><input id="tin" type="time" step="5" aria-label="時刻"><div class="shplay hide" id="shplay"><button class="btn primary play-btn" id="btnPlay" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg> 再生</button><select id="speedSel" aria-label="列車の再生速度"><option value="1">×1</option><option value="10" selected>×10</option><option value="30">×30</option><option value="60">×60</option></select></div></div></div>
 <div id="shtop" class="hide">
   <button id="shback" class="gear-btn" type="button" title="在線位置（路線図）に戻る" aria-label="在線位置に戻る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></button>
   <button id="btnSettings" class="gear-btn" type="button" aria-label="設定" title="影・表示の設定" aria-expanded="false" aria-controls="shadowSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
@@ -19084,6 +19083,13 @@ var MAJOR_ST = ['福岡空港','博多','天神','中洲川端','西新','姪浜
 
 var trainSec = 0;          // simulation clock, seconds of the day (wall time)
 var trainSpeed = 10;       // playback speed multiplier
+// Keep the speed dropdown in sync with the multiplier: the dropdown
+// is the only place the speed is picked, and goLive resets it to ×1.
+function shSetSpeed(v){
+  trainSpeed = v;
+  var ssel = document.getElementById('speedSel');
+  if(ssel) ssel.value = String(v);
+}
 var curDiaName = '';
 var diaTrains = [];        // trains of the current dia (with _pts cached)
 var markers = new Map();   // train object -> {mk, rot, el}
@@ -21783,6 +21789,33 @@ function posText(tr){
 var trainPop = null;
 var shPostsSig = '';    // last seen formation-posts signature (face refresh)
 var shLabelMode = null; // last seen app labelMode (label refresh)
+// Map a TRAINDATA train to the app's current-dia train. The roster,
+// station timetable and operation table all open the app train by its
+// index in cur (openSheet({type:'tr', ids:[i]})), so the bubble's 詳細
+// and the face helper share this match: (number + first departure);
+// fall back to a unique number-only match, and for unnumbered
+// (deadhead) trains to (first station + first departure).
+function shAppTrainFor(dtr){
+  try{
+    if(!dtr || typeof cur==='undefined' || !cur) return null;
+    var t0 = (dtr.stops && dtr.stops.length) ? dtr.stops[0][1] : null;
+    if(t0==null && dtr.stops && dtr.stops.length) t0 = dtr.stops[0][2];
+    var s0 = (dtr.stops && dtr.stops.length) ? dtr.stops[0][0] : null;
+    if(dtr.n){
+      for(var i=0;i<cur.length;i++){ var c=cur[i]; if(c.name===dtr.n && t0!=null && c.t0===t0) return c; }
+      var hits = [];
+      for(var j=0;j<cur.length;j++){ if(cur[j].name===dtr.n) hits.push(cur[j]); }
+      if(hits.length===1) return hits[0];
+      return null;
+    }
+    if(t0!=null && s0!=null){
+      var h2 = [];
+      for(var k=0;k<cur.length;k++){ var c2=cur[k]; if(c2.t0===t0 && c2.route && c2.route[c2.fs] && c2.route[c2.fs].s===s0) h2.push(c2); }
+      if(h2.length===1) return h2[0];
+    }
+    return null;
+  }catch(e){ return null; }
+}
 function shFaceFor(tr){
   // The formation face: the operation's currently posted formation,
   // but only when that formation is registered in the formation table
@@ -21796,16 +21829,7 @@ function shFaceFor(tr){
     // train's t0 is the first stop's arrival time in seconds, the
     // TRAINDATA train's first stop's arrival is stops[0][1] (the
     // departure, stops[0][2], when the file has only a departure).
-    var t0 = dtr.stops.length ? dtr.stops[0][1] : null;
-    if(t0==null && dtr.stops.length) t0 = dtr.stops[0][2];
-    var at = null;
-    for(var i=0;i<cur.length;i++){ var c=cur[i]; if(c.name===dtr.n && t0!=null && c.t0===t0){ at=c; break; } }
-    if(!at){
-      // Fall back to a number-only match when the number is unique in the dia.
-      var hits = [];
-      for(var j=0;j<cur.length;j++){ if(cur[j].name===dtr.n) hits.push(cur[j]); }
-      if(hits.length===1) at = hits[0];
-    }
+    var at = shAppTrainFor(dtr);
     if(!at || !at.op) return null;
     var fo = fmOf(at.op.key);
     if(!fo || !fo.f) return null;
@@ -21861,7 +21885,7 @@ function fillBubble(tr){
   var db = document.createElement('button');
   db.type = 'button'; db.className = 'btn primary';
   db.textContent = '詳細';
-  db.addEventListener('click', function(){ var t2 = selTrain; closeTrainPop(); if(t2) openTimetable(dispTrain(t2)); });
+  db.addEventListener('click', function(){ var t2 = selTrain; closeTrainPop(); if(t2) shOpenTrainSheet(t2); });
   acts.appendChild(db);
   box.appendChild(acts);
   trainPop.setDOMContent(box);
@@ -21888,6 +21912,23 @@ function closeTrainPop(){
   if(trainPop){ try{ trainPop.remove(); }catch(e){} }
   selTrain = null;
   markers.forEach(function(rec){ rec.el.classList.remove('sel'); });
+}
+// The bubble's 詳細 opens the SAME train timetable the operation
+// table opens: the app's train sheet (openSheet type 'tr', the train
+// by its index in cur — exactly what tapping a train in the operation
+// detail, the roster, or a station timetable does). The shadow view's
+// own #ttSheet (openTimetable) is only the fallback when the train
+// cannot be matched to an app train. The app sheet floats above the
+// map (#sheet z-index 8 > #shwrap 4), so it shows over the shadow view.
+function shOpenTrainSheet(tr){
+  var dtr = dispTrain(tr);
+  var at = shAppTrainFor(dtr);
+  if(at && typeof openSheet==='function' && typeof cur!=='undefined' && cur){
+    var idx = cur.indexOf(at);
+    if(idx>=0){ openSheet({type:'tr', ids:[idx], act:0}); return true; }
+  }
+  openTimetable(dtr);
+  return false;
 }
 // Label switch (gear settings, shared with the schematic live view's
 // labelMode): 列番 or 行先. The shadow labels re-render from the
@@ -21992,6 +22033,24 @@ function setDia(name){
 }
 window.__trainSetSec = function(sec){ trainSec = sec; lastMinuteShown = -1; };
 
+// Smooth realtime advance (used by the live branch in trainLoop):
+// the service clock (nowSvc) only ticks once a second, so snapping
+// trainSec to it makes trains jump. Advance by real elapsed time
+// (dt) instead, gently pulled toward real now so drift (tab
+// throttling, a slow frame) heals without a jump; snap only when
+// far off (backgrounded tab, date change). The 5s quantization stays
+// in shPushTimeToApp for the side time display — only the train
+// positions run on the smooth clock.
+function shLiveSec(dt){
+  var tgt = nowSvc().T;
+  if(tgt>=86400) tgt-=86400;
+  var diff = tgt - trainSec;
+  if(diff>43200) diff-=86400; else if(diff<-43200) diff+=86400;
+  if(Math.abs(diff) > 2) return tgt;
+  var s = trainSec + dt * (1 + Math.max(-0.5, Math.min(0.5, diff)));
+  if(s>=86400) s-=86400;
+  return s;
+}
 function trainLoop(){
   requestAnimationFrame(trainLoop);
   if(typeof shActive !== 'undefined' && !shActive) return;
@@ -22003,13 +22062,9 @@ function trainLoop(){
     var liveNow = false;
     try{ liveNow = (typeof live!=='undefined' && live && typeof selDate!=='undefined' && typeof svcDate==='function' && selDate===svcDate() && typeof nowSvc==='function'); }catch(e){}
     if(liveNow){
-      var nt = Math.floor(nowSvc().T/5)*5;
-      if(nt>=86400) nt-=86400;
-      if(nt!==trainSec){
-        trainSec = nt;
-        var minsL = Math.floor(trainSec/60);
-        if(minsL !== state.minutes){ state.minutes = minsL; renderAll(); }
-      }
+      trainSec = shLiveSec(dt);
+      var minsL = Math.floor(trainSec/60);
+      if(minsL !== state.minutes){ state.minutes = minsL; renderAll(); }
       if(typeof shPushTimeToApp==='function') shPushTimeToApp(trainSec);
     } else {
       trainSec += dt * trainSpeed;
@@ -22252,15 +22307,17 @@ if(window.SAVED_LAYOUT && loadLayoutData(window.SAVED_LAYOUT)) applyLayout();
 // this only wires the shadow-view controls once and starts the loop
 // (guarded by shActive, so it idles until the view opens).
 document.addEventListener('DOMContentLoaded', function(){
-  document.querySelectorAll('#speedSeg [data-speed]').forEach(function(b){
-    b.addEventListener('click', function(){
-      // Choosing a playback speed is a manual time action: leave
-      // realtime mode (the リアルタイム button brings it back).
+  // Playback speed is a dropdown (a 4-button segment is too fiddly on
+  // a phone). Choosing a speed is a manual time action: leave realtime
+  // mode (the リアルタイム button brings it back, at ×1).
+  var ssel = document.getElementById('speedSel');
+  if(ssel){
+    ssel.value = String(trainSpeed);
+    ssel.addEventListener('change', function(){
       if(typeof live!=='undefined' && live){ live = false; if(typeof syncMctl==='function') syncMctl(); }
-      trainSpeed = +b.getAttribute('data-speed');
-      document.querySelectorAll('#speedSeg [data-speed]').forEach(function(x){ x.classList.toggle('active', x===b); });
+      shSetSpeed(+ssel.value);
     });
-  });
+  }
   var ct = $sh('chkTrains');
   if(ct) ct.addEventListener('change', function(){ trainsVisible = ct.checked; updateTrains(); });
   var cx = $sh('chkXray');
@@ -22307,7 +22364,13 @@ var SH_MAP_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 function shUpdateBtn(){
   var top = document.getElementById('shtop');
   if(!top) return;
-  if(!shAvailable()){ top.style.display = 'none'; return; }
+  // The markup carries class="hide" (.hide is display:none!important,
+  // which beats an inline display style), so the class — not just the
+  // inline style — has to be cleared, or the gear + switch never show.
+  // Round 4 moved #shtop out of #shwrap with class="hide" and nothing
+  // ever removed it, so the buttons were invisible from that build on.
+  if(!shAvailable()){ top.classList.add('hide'); top.style.display = 'none'; return; }
+  top.classList.remove('hide');
   top.style.display = '';
   var back = document.getElementById('shback');
   if(back){
@@ -22468,11 +22531,13 @@ if(typeof renderSvc==='function'){
 // otherwise the clock stays frozen at the paused time and the tap
 // looks like it did nothing. (goLive itself sets live=true and T=now;
 // the applyDate wrapper above re-syncs the shadow clock from that.)
+// Realtime also resets the playback speed to ×1 (and the dropdown
+// shows it): at ×10/×30/×60 the clock would run away from real time.
 if(typeof goLive==='function'){
   var _goLive = goLive;
   goLive = function(){
     var r = _goLive.apply(null, arguments);
-    if(shActive){ try{ startPlay(); }catch(e){} }
+    if(shActive){ try{ startPlay(); }catch(e){} try{ if(typeof shSetSpeed==='function') shSetSpeed(1); }catch(e){} }
     return r;
   };
 }
