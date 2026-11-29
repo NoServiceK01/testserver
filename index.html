@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com; worker-src blob:; style-src 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://unpkg.com; font-src https://fonts.gstatic.com; img-src data: blob: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://tile.openstreetmap.de https://*.tile.openstreetmap.fr; connect-src https://*.supabase.co https://overpass-api.de https://tiles.openfreemap.org; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com; worker-src blob:; style-src 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://unpkg.com; font-src https://fonts.gstatic.com; img-src data: blob: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://tile.openstreetmap.de https://*.tile.openstreetmap.fr; connect-src https://*.supabase.co https://overpass-api.de https://tiles.openfreemap.org https://tile.openstreetmap.org https://tile.openstreetmap.de https://*.tile.openstreetmap.fr; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#16427f">
 <title>フクチカナビ</title>
@@ -284,8 +284,6 @@ header h1{margin:0;font-size:19px;letter-spacing:.03em}.mb{min-width:44px;paddin
 }
 #shwrap .now-btn:active{transform:scale(.98)}
 #shwrap .legend-btn{min-height:32px;padding:0 10px;border-radius:999px;border:1px solid var(--border);background:var(--panel2);color:var(--text);font-size:12px;font-weight:700;flex-shrink:0}
-#shwrap .big-time{font-size:36px;line-height:1;font-weight:900;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-#shwrap .big-time small{font-size:16px;font-weight:700;color:var(--muted)}
 #shwrap input[type="range"]{width:100%;min-height:36px;accent-color:var(--accent);cursor:pointer}
 #shwrap .btn{
   min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-weight:700;font-size:13.5px;display:inline-flex;align-items:center;gap:6px;
@@ -312,7 +310,6 @@ header h1{margin:0;font-size:19px;letter-spacing:.03em}.mb{min-width:44px;paddin
 @media(min-width:720px){#shwrap .toast{bottom:calc(var(--tbh,118px) + 16px);left:16px;transform:none}}
 #shwrap .toast.show{display:block}
 #shwrap .tb-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-#shwrap .tb-clock{display:flex;align-items:center;gap:8px;min-width:0}
 #shwrap .tb-sun{display:flex;align-items:baseline;gap:12px;margin-left:auto;font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap}
 #shwrap .tb-sun label{margin-right:4px;font-size:11px}
 #shwrap .tb-sun strong{font-size:14px;color:var(--text);font-variant-numeric:tabular-nums}
@@ -378,24 +375,25 @@ header h1{margin:0;font-size:19px;letter-spacing:.03em}.mb{min-width:44px;paddin
 /* ---- Shadow-map live view (integrated prototype) ---- */
 #shwrap{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 48px);bottom:calc(56px + env(safe-area-inset-bottom,0px));z-index:4;background:#e8e2d6}
 #shmap{position:absolute;inset:0;z-index:0}
-#shtop{position:absolute;top:10px;right:10px;z-index:1002;display:flex;gap:8px}
+#shtop{position:absolute;top:10px;right:10px;z-index:1002;display:flex;flex-direction:column;gap:8px}
 #shtop .gear-btn{background:var(--panel)}
-#shbottom{position:absolute;left:10px;bottom:10px;z-index:1001;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.15);max-width:calc(100vw - 20px);display:flex;flex-direction:column;gap:6px}
-#shbottom .tb-sun{margin-left:0}
-#shbottom .tb-clock{display:flex;align-items:baseline;gap:8px}
-#shbottom .tb-row{flex-wrap:wrap}
+#shbottom{position:absolute;left:10px;bottom:10px;z-index:1001;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.15);max-width:calc(100vw - 190px);display:flex;flex-direction:column;gap:6px}
+#shbottom .tb-sun{margin-left:0;flex-wrap:wrap;white-space:normal;gap:2px 12px}
 #shbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:6px}
 #shbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #shback svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #shwrap .ts-actions{display:flex;gap:8px;margin-top:10px}
 #shwrap .ts-actions .btn{flex:1}
 #shwrap .ts-actions .btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
-/* Compact playback controls (user request): smaller play / speed buttons
-   so the bottom bar stays out of the way on phones. These come after the
-   scoped prototype CSS, so they win at equal specificity. */
-#shwrap .play-btn{min-width:72px;min-height:34px;padding:0 10px;font-size:13px}
-#shwrap .seg button{min-height:30px;padding:0 11px;font-size:12.5px}
-#shwrap .now-btn{min-height:34px;padding:0 12px;font-size:12.5px}
+/* Playback controls live in the date area (#mctl .mdt) now, not in the
+   shadow bottom bar, so the bottom bar cannot crowd the date panel on
+   phones. Compact, for the 150px panel. These come after the app's own
+   CSS, so they win at equal specificity. */
+#mctl .shplay{display:flex;flex-direction:column;gap:3px}
+#mctl .play-btn{width:100%;min-height:34px}
+#mctl #speedSeg{width:100%}
+#mctl #speedSeg button{min-height:30px;font-size:12px;padding:0 2px}
+#mctl .now-btn{width:100%;min-height:34px}
 
 </style>
 </head>
@@ -438,32 +436,19 @@ header h1{margin:0;font-size:19px;letter-spacing:.03em}.mb{min-width:44px;paddin
   <div class="row" style="justify-content:flex-end"><button id="pcx">キャンセル</button><button id="pb" class="pri">投稿</button></div>
 </div></div>
 <nav id="bnav" class="hide" aria-label="表示の切り替え"><button id="nr" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>運用一覧</button><button id="nm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.6-6-10a6 6 0 1 1 12 0c0 4.4-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>在線位置</button><button id="nt"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>時刻表</button><button id="nd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21 8 5l5 12 8-14"/><path d="M3 8h18M3 15h18" opacity=".4"/></svg>ダイヤグラム</button><button id="nf"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="14" rx="3"/><path d="M9 21l1.5-4M15 21l-1.5-4M9 10h6M9.5 14h.01M14.5 14h.01"/></svg>編成表</button></nav>
-<div id="mctl" class="hide"><button id="shbtn" type="button" title="影マップで見る" aria-label="影マップで見る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg><span>影マップ</span></button><button id="lmb" type="button"></button><button id="rtb" type="button" aria-pressed="true">リアルタイム</button><div class="mdt"><div id="mdia"></div><input id="mdate" type="date" aria-label="日付"><input id="tin" type="time" step="5" aria-label="時刻"></div></div>
+<div id="mctl" class="hide"><button id="shbtn" type="button" title="影マップで見る" aria-label="影マップで見る"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="14" rx="3"/><path d="M6 10h12"/><circle cx="9.5" cy="13.5" r=".6" fill="currentColor" stroke="none"/><circle cx="14.5" cy="13.5" r=".6" fill="currentColor" stroke="none"/><path d="M9 21l-1.5 1.5M15 21l1.5 1.5"/></svg><span>影マップ</span></button><button id="lmb" type="button"></button><button id="rtb" type="button" aria-pressed="true">リアルタイム</button><div class="mdt"><div id="mdia"></div><input id="mdate" type="date" aria-label="日付"><input id="tin" type="time" step="5" aria-label="時刻"><div class="shplay hide" id="shplay"><button class="btn primary play-btn" id="btnPlay" type="button">▶ 再生</button><div class="seg" role="group" aria-label="列車の再生速度" id="speedSeg"><button type="button" data-speed="1">×1</button><button type="button" data-speed="10" class="active">×10</button><button type="button" data-speed="30">×30</button><button type="button" data-speed="60">×60</button></div><button class="now-btn" id="btnNow" type="button">今の時刻</button></div></div></div>
 <div id="info" class="hide"><div class="wrap"><div id="inf"></div></div></div>
 <div id="shwrap" class="hide">
   <div id="shmap" aria-label="影マップ（列車の在線位置）"></div>
   <div id="nightshade" aria-hidden="true"></div>
   <div id="shtop">
-    <button id="shback" class="gear-btn" type="button" title="在線位置（路線図）に戻る" aria-label="在線位置に戻る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18"/><circle cx="6" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg></button>
+    <button id="shback" class="gear-btn" type="button" title="在線位置（路線図）に戻る" aria-label="在線位置に戻る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></button>
     <button id="btnSettings" class="gear-btn" type="button" aria-label="設定" title="影・表示の設定" aria-expanded="false" aria-controls="shadowSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
   </div>
   <div id="shbottom">
     <div class="tb-sun" aria-label="太陽の位置">
       <span><label>太陽高度</label><strong id="statAlt">—</strong></span>
       <span><label>太陽方位</label><strong id="statAz">—</strong></span>
-    </div>
-    <div class="tb-clock">
-      <div class="big-time"><span id="timeText">--:--:--</span> <small>JST</small></div>
-    </div>
-    <div class="tb-row">
-      <button class="btn primary play-btn" id="btnPlay" type="button">▶ 再生</button>
-      <div class="seg" role="group" aria-label="列車の再生速度" id="speedSeg">
-        <button type="button" data-speed="1">×1</button>
-        <button type="button" data-speed="10" class="active">×10</button>
-        <button type="button" data-speed="30">×30</button>
-        <button type="button" data-speed="60">×60</button>
-      </div>
-      <button class="now-btn" id="btnNow" type="button">今の時刻</button>
     </div>
   </div>
   <aside id="shadowSettings" class="settings-pop hide" aria-label="設定">
@@ -3048,7 +3033,6 @@ function sunInfo(){
 }
 function updateSunUI(info){
   var altDeg=info.altDeg, azDeg=info.azDeg;
-  $sh('timeText').textContent=fmtTime(state.minutes);
   $sh('statAlt').textContent= altDeg.toFixed(1)+'°';
   $sh('statAz').textContent= azDeg.toFixed(0)+'° '+compass(azDeg);
   nightFactor=nightFactorFor(altDeg);
@@ -21784,12 +21768,6 @@ function trainLoop(){
     var want = state.minutes*60;
     if(Math.abs(want - trainSec) > 1.5 && Math.abs(want+86400 - trainSec) > 1.5) trainSec = want;
   }
-  // Clock with seconds (the base UI shows HH:MM only)
-  var tt = $sh('timeText');
-  if(tt){
-    var h = Math.floor(trainSec/3600), m = Math.floor(trainSec%3600/60), s = Math.floor(trainSec%60);
-    tt.textContent = String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
-  }
   syncTrainMode();
   syncXray();
   updateTrains();
@@ -22059,10 +22037,14 @@ function shAvailable(){
     return true;
   }catch(e){ return false; }
 }
+// The view toggle is one button at a time: #shbtn (train icon, in the
+// live-position panel) is visible only in the schematic view; #shback
+// (pin icon, above the gear) lives in the shadow view. Each icon shows
+// the destination view.
 function shUpdateBtn(){
   var b = document.getElementById('shbtn');
   if(!b) return;
-  b.style.display = shAvailable() ? '' : 'none';
+  b.style.display = (shAvailable() && mapMode!=='shadow') ? '' : 'none';
 }
 function showMap(mode){
   if(mode==='shadow' && !shAvailable()) mode = 'schem';
@@ -22071,10 +22053,14 @@ function showMap(mode){
   if(mode==='shadow'){
     show('#mn', false); show('#info', false);
     show('#shwrap', true);
+    show('#shplay', true);
+    shUpdateBtn();
     shOpen();
   } else {
     shActive = false;
     show('#shwrap', false);
+    show('#shplay', false);
+    shUpdateBtn();
     show('#mn', true); show('#info', true);
     goLive();
   }
