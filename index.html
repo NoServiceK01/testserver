@@ -403,29 +403,37 @@ header h1{margin:0;font-size:19px;letter-spacing:.03em}.mb{min-width:44px;paddin
    the .mdt row itself is shrunk to 36px — see below — so the four
    controls fit one row on a 360px phone; the top row keeps 44px.) */
 #mctl{bottom:calc(56px + env(safe-area-inset-bottom,0px) + 18px)}
-#mctl .mdt input{min-height:36px}
-/* The time input shows seconds now (step="1", fmt(T, true)): the app's
-   input[type=time] width (7.8em) only fits HH:MM, so #tin takes the
-   full panel width (border-box) and HH:MM:SS fits the 150px panel. */
-#mctl #tin{width:100%;box-sizing:border-box}
-/* Bottom bar (round 8 layout): the side panel moves to the bottom as
-   a full-width bar above the nav. Top row: the Dia (#mdia) + the
-   folded-strip time + the fold toggle. Middle row (.mdt): the date
-   button (M/D(曜), no year), the seconds time, the label switch and
-   リアルタイム, side by side. Playback (再生 + speed) sits beside
-   the sun bar now (round 9), outside the bar. Folded, only the
-   top row shows.
+#mctl input{min-height:36px}
+/* Bottom bar (round 12 layout): the side panel is a full-width bar
+   above the nav, in two rows styled like the settings popover
+   (#shadowSettings). Top row (.mrow-top): the Dia (#mdia) + the
+   realtime toggle switch (.rt-wrap: "リアルタイム" label + #rtb,
+   role=switch) + the seconds time (#tin). It stays visible when the
+   bar is folded — only the bottom row (.mdt) hides — so realtime and
+   the time stay usable in the folded band: the same switch and the
+   same #tin, no second copy (the old folded-strip time span and its
+   writer are gone; #tin itself is the folded clock). Bottom
+   row: the label segment (#labelSegBar, the settings pill: chip
+   container, 32px buttons, accent fill on the selected side) + the
+   date button (M/D(曜), no year). Playback (再生 + speed) sits beside
+   the sun bar (round 9), outside the bar, so folding cannot hide it.
    --mctlh (set by shFitBottom) is the bar's clearance above the nav
    top: the sun bar, the settings popover and the train sheet all sit
-   above it. The #tin width rule above is overridden here: in the row
-   the time input is a flex item, not full-width. Playback (再生 +
-   speed) sits beside the sun bar now (round 9), outside the bar, so
-   folding cannot hide it. */
+   above it. The fold button is pinned to the bar's bottom-right
+   corner (round 11): open, it overlaps the bottom row's band only,
+   so the open top row needs no right reserve and Dia + switch +
+   HH:MM:SS fit a 360px phone; folded, the single row reserves 40px
+   (the button's left edge sits 46px from the bar's edge). */
 #mctl{left:10px;right:10px;width:auto;padding:8px 10px;background:var(--panel);border:1px solid var(--rule);border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.15)}
-#mctl .mrow-top{display:flex;align-items:center;gap:8px;min-height:44px;padding-right:48px}
-#mctl #mdia{flex:1;text-align:left;font-size:12px}
-#mctl #mfoldTime{display:none;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
-#mctl.folded #mfoldTime{display:inline}
+#mctl .mrow-top{display:flex;align-items:center;gap:6px;min-height:44px}
+#mctl #mdia{flex:1 1 auto;min-width:0;text-align:left;font-size:12px}
+#mctl .rt-wrap{display:flex;align-items:center;gap:6px;flex:none}
+#mctl .rt-label{font-size:12px;font-weight:700;color:var(--mute);white-space:nowrap}
+#mctl #rtb{flex:none;width:34px;height:20px;min-height:0;padding:0;border-radius:999px;border:1px solid var(--border);background:var(--chip);box-shadow:none;position:relative;cursor:pointer}
+#mctl #rtb i{position:absolute;top:1px;left:1px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:left .15s}
+#mctl #rtb[aria-checked="true"]{background:var(--acc);border-color:var(--acc)}
+#mctl #rtb[aria-checked="true"] i{left:15px}
+#mctl #tin{flex:none;min-width:0;width:auto;box-sizing:border-box;font-size:13px;padding:0 4px;font-variant-numeric:tabular-nums}
 /* Fold toggle (round 11): ONE size in both states, and ONE place. It
    used to be 44x44px + a 16px icon open and 36x32px + a 14px icon
    folded, in flow in the top row — so it changed size on every
@@ -435,30 +443,43 @@ header h1{margin:0;font-size:19px;letter-spacing:.03em}.mb{min-width:44px;paddin
    14px icon in both states, absolutely positioned at a fixed offset
    from the bar's bottom-right corner (right:10px, bottom:4px — #mctl
    is position:fixed, so it is the containing block), so its screen
-   position is identical folded or open, scrolled or not. The rows
-   reserve 48px on the right so no text or control runs under it
-   (the button's left edge sits 46px from the bar's edge). The
-   folded strip itself is unchanged (32px row, 11px text). */
+   position is identical folded or open, scrolled or not. The bottom
+   row reserves 48px on the right and the folded top row 40px, so no
+   text or control runs under it (the button's left edge sits 46px
+   from the bar's edge); the open top row needs no reserve — the
+   button overlaps the bottom row's band only when the bar is open
+   (round 12). The folded strip itself is unchanged (32px row,
+   11px text). */
 #mctl .mfold-btn{position:absolute;right:10px;bottom:4px;min-width:36px;min-height:32px;padding:0 6px;display:flex;align-items:center;justify-content:center}
 #mctl .mfold-btn svg{width:14px;height:14px;transition:transform .2s}
 /* Folded strip (round 9): smaller, so the thin band does not hog the
-   map — 4px padding, a 32px row, 11px Dia/time. The OPEN bar keeps
-   its 44px top row; the fold button is the same 36x32px in both
-   states now (see above). */
+   map — 4px padding, a 32px row, 11px Dia/label/time. The OPEN bar
+   keeps its 44px top row; the fold button is the same 36x32px in both
+   states now (see above). The top row stays visible folded (round
+   12), so the switch + time keep working in the band; only the
+   bottom row (.mdt) hides. */
 #mctl.folded{padding:4px 10px}
-#mctl.folded .mrow-top{min-height:32px;gap:6px}
+#mctl.folded .mrow-top{min-height:32px;gap:4px;padding-right:40px}
 #mctl.folded #mdia{font-size:11px}
-#mctl.folded #mfoldTime{font-size:11px}
+#mctl.folded .rt-label{font-size:11px}
+#mctl.folded .rt-wrap{gap:4px}
+#mctl.folded #tin{font-size:11px;padding:0 2px}
 #mctl.folded .mfold-btn svg{transform:rotate(180deg)}
-#mctl .mdt{flex-direction:row;align-items:center;gap:4px;padding:0 48px 0 0;background:none;border:none;border-radius:0;box-shadow:none}
+#mctl .mdt{flex-direction:row;align-items:center;gap:6px;padding:0 48px 0 0;background:none;border:none;border-radius:0;box-shadow:none}
 #mctl .mdt button{min-height:36px;font-size:12px;padding:0 8px}
+#mctl #labelSegBar{flex:1 1 auto;min-width:0}
+/* The bar's label segment copies the settings popover's pill (round
+   11): chip container, 999px radius, 3px padding; the selected side
+   takes the accent fill. These rules come after the .mdt button rule
+   above so the 32px / 13px segment sizing wins over the row's 36px /
+   12px defaults (equal specificity). */
+#mctl .seg{display:inline-flex;background:var(--chip);border:1px solid var(--border);border-radius:999px;padding:3px;gap:2px}
+#mctl .seg button{flex:1;min-width:0;border:0;border-radius:999px;min-height:32px;padding:0 12px;background:transparent;color:var(--text);font-size:13px;font-weight:700;box-shadow:none}
+#mctl .seg button.active{background:var(--acc);color:var(--accf);border-color:var(--acc)}
 #mctl #mdateBtn{flex:none;padding:0 8px;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
 #mctl #mdate{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 #mctl.show-native-date #mdate{position:static;width:auto;height:auto;opacity:1;pointer-events:auto}
 #mctl.show-native-date #mdateBtn{display:none}
-#mctl #tin{flex:1 1 0;min-width:0;width:auto;font-size:13px;padding:0 4px} /* round 11: narrow padding — the .mdt row reserves 48px on the right for the fixed fold button, so HH:MM:SS needs the space */
-#mctl #lmb{flex:none;white-space:nowrap}
-#mctl #rtb{flex:none;white-space:nowrap}
 #mctl.folded .mdt{display:none}
 /* The settings popover is moved out of #shwrap (see the glue): inside
    #shwrap (z-index 4) it could never render above #mctl (z-index 6),
@@ -597,7 +618,7 @@ body.sh-open #svc{z-index:6}
   <div class="row" style="justify-content:flex-end"><button id="pcx">キャンセル</button><button id="pb" class="pri">投稿</button></div>
 </div></div>
 <nav id="bnav" class="hide" aria-label="表示の切り替え"><button id="nr" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>運用一覧</button><button id="nm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.6-6-10a6 6 0 1 1 12 0c0 4.4-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>在線位置</button><button id="nt"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>時刻表</button><button id="nd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21 8 5l5 12 8-14"/><path d="M3 8h18M3 15h18" opacity=".4"/></svg>ダイヤグラム</button><button id="nf"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="14" rx="3"/><path d="M9 21l1.5-4M15 21l-1.5-4M9 10h6M9.5 14h.01M14.5 14h.01"/></svg>編成表</button></nav>
-<div id="mctl" class="hide"><div class="mrow-top"><div id="mdia"></div><span id="mfoldTime" aria-hidden="true"></span><button id="mfold" type="button" class="mfold-btn" aria-expanded="true" aria-label="下部バーをたたむ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div><div class="mdt"><button id="mdateBtn" type="button" aria-label="日付を選ぶ"></button><input id="mdate" type="date" aria-label="日付"><input id="tin" type="time" step="1" aria-label="時刻"><button id="lmb" type="button"></button><button id="rtb" type="button" aria-pressed="true">リアルタイム</button></div></div>
+<div id="mctl" class="hide"><div class="mrow-top"><div id="mdia"></div><span class="rt-wrap"><span class="rt-label">リアルタイム</span><button id="rtb" type="button" role="switch" aria-checked="true" aria-label="リアルタイム"><i></i></button></span><input id="tin" type="time" step="1" aria-label="時刻"><button id="mfold" type="button" class="mfold-btn" aria-expanded="true" aria-label="下部バーをたたむ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div><div class="mdt"><div class="seg" role="group" aria-label="列車のラベル" id="labelSegBar"><button type="button" data-label="no" class="active">列番</button><button type="button" data-label="dest">行先</button></div><button id="mdateBtn" type="button" aria-label="日付を選ぶ"></button><input id="mdate" type="date" aria-label="日付"></div></div>
 <div id="shtop" class="hide">
   <button id="shback" class="gear-btn" type="button" title="在線位置（路線図）に戻る" aria-label="在線位置に戻る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></button>
   <button id="btnSettings" class="gear-btn" type="button" aria-label="設定" title="影・表示の設定" aria-expanded="false" aria-controls="shadowSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
@@ -939,7 +960,7 @@ function draw(){syncMctl();
   let hd=null;
   for(const m of moving){if(hd&&hd.x===m.x&&m.y-hd.y<40)hd.trs.push(m.tr);else{hd={x:m.x,y:m.y,side:m.side,trs:[m.tr]};groups.push(hd)}}
   const html=groups.map(icon).join('');if(html!==lastHtml){$('#trains').innerHTML=html;lastHtml=html}
-  const ti=$('#tin');if(document.activeElement!==ti)ti.value=fmt(T, true);var mft=$('#mfoldTime');if(mft)mft.textContent=fmt(T, true);
+  const ti=$('#tin');if(document.activeElement!==ti)ti.value=fmt(T, true);
   info();
 }
 const esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -2849,10 +2870,10 @@ document.addEventListener('keydown',e=>{if(!menuOpen)return;if(e.key==='Escape')
   if(e.key==='Tab'){const f=[...$('#menu').querySelectorAll('button,input')];if(!f.length)return;const i=f.indexOf(document.activeElement);
     if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}});
 // ---- 在線位置の操作(右下): 列番/行先、リアルタイム、日付と時刻 ----
-function syncMctl(){const r=$('#rtb'),l=$('#lmb');if(!r||!l)return;r.setAttribute('aria-pressed',String(live));const m=labelMode==='dest'?'行先':'列番';l.textContent='表示: '+m;l.setAttribute('aria-label','列車のラベルを切り替え(いま: '+m+')');const l2=$('#lmb2');if(l2){l2.textContent='表示: '+m;l2.setAttribute('aria-label','列車の表示を切り替え(いま: '+m+')')}}
+function syncMctl(){const r=$('#rtb');if(!r)return;r.setAttribute('aria-checked',String(live));const m=labelMode==='dest'?'行先':'列番';document.querySelectorAll('#labelSegBar [data-label]').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-label')===labelMode)});const l2=$('#lmb2');if(l2){l2.textContent='表示: '+m;l2.setAttribute('aria-label','列車の表示を切り替え(いま: '+m+')')}}
 $('#rtb').onclick=()=>{if(live){live=false;syncMctl()}else goLive()};
 function toggleLabel(){labelMode=labelMode==='no'?'dest':'no';showNo=labelMode==='no';showDest=!showNo;try{localStorage.setItem('sMode',labelMode)}catch(e){}lastHtml=null;syncMctl();if(view==='map')draw();refresh()}
-$('#lmb').onclick=toggleLabel;$('#lmb2').onclick=toggleLabel;
+$('#lmb2').onclick=toggleLabel;
 // ---- 運用一覧・駅時刻表の日付バーは、ページの一番上に埋め込む ----
 function placeDbar(v){const h=v==='roster'?$('#rs'):v==='tt'?$(ttMode==='st'?'#sv':'#pv'):v==='dg'?$('#dg'):null;if(h){h.prepend($('#dbar'));show('#dbar',true)}else show('#dbar',false);show('#pmap',v==='tt'&&ttMode==='pt')} // 地図アイコンは通過時刻表のときだけ、日付のよこに出る
 
@@ -3506,6 +3527,7 @@ var PAUSE_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" wi
 function stopPlay(){
   state.playing=false; clearInterval(state.timer); state.timer=null;
   if(typeof live!=='undefined' && live){ live=false; if(typeof syncMctl==='function') syncMctl(); }
+  if(typeof shPushTimeToApp==='function'){ try{ shPushTimeToApp(trainSec); }catch(e){} }
   $sh('btnPlay').innerHTML=PLAY_ICON+' 再生'; $sh('btnPlay').classList.remove('active');
 }
 function startPlay(){
@@ -22186,13 +22208,14 @@ function shOpenTrainSheet(tr){
   openTimetable(dtr);
   return false;
 }
-// Label switch (gear settings, shared with the schematic live view's
-// labelMode): 列番 or 行先. The shadow labels re-render from the
-// labelMode value itself in updateTrains, so either control (the gear
-// segment or the live panel's 表示 button) keeps both views in sync.
+// Label switch (gear settings + bottom bar, shared with the schematic
+// live view's labelMode): 列番 or 行先. The shadow labels re-render
+// from the labelMode value itself in updateTrains, so any control (the
+// gear segment, the bar segment or the live panel's 表示 button) keeps
+// all views in sync.
 function syncLabelSeg(){
   if(typeof labelMode==='undefined') return;
-  document.querySelectorAll('#labelSeg [data-label]').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-label')===labelMode); });
+  document.querySelectorAll('#labelSeg [data-label], #labelSegBar [data-label]').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-label')===labelMode); });
 }
 function shSetLabelMode(m){
   if(typeof labelMode==='undefined') return;
@@ -22508,8 +22531,8 @@ function trainLoop(){
       if(typeof shPushTimeToApp==='function') shPushTimeToApp(trainSec);
     }
   } else {
-    var want = state.minutes*60;
-    if(Math.abs(want - trainSec) > 1.5 && Math.abs(want+86400 - trainSec) > 1.5) trainSec = want;
+    // Paused: hold the clock exactly where it stopped, seconds
+    // included (round 12: the old minute snap is gone).
   }
   syncTrainMode();
   syncXray();
@@ -22848,9 +22871,10 @@ var shPostsLoadedOnce = false; // today's formation posts, for the face icons
 // even though live is still on. Snap both clocks to the current
 // service time on open — live-on + today's date only; manual playback
 // or a picked time is untouched (live is off then: the #tin handler
-// and the date picker both clear it). The bar's time displays (#tin
-// + the folded strip) are refreshed too — no other open path
-// refreshes them, since shSyncFromApp only drives the shadow clock.
+// and the date picker both clear it). The bar's time display (#tin,
+// which stays visible when the bar is folded) is refreshed too — no
+// other open path refreshes it, since shSyncFromApp only drives the
+// shadow clock.
 function shSnapLiveToNow(){
   try{
     if(typeof live==='undefined' || !live) return false;
@@ -22860,7 +22884,11 @@ function shSnapLiveToNow(){
     if(t < M.lo && t+86400 <= M.hi) t += 86400;
     T = Math.min(Math.max(t, M.lo), M.hi);
     if(typeof syncMctl==='function') syncMctl();
-    shWriteFoldTime();
+    // #tin is the folded band's clock too (round 12: the top row stays
+    // visible folded), so write the snapped second into it at once —
+    // the old folded-strip writer did the same for its own time span.
+    var ti = document.getElementById('tin');
+    if(ti && document.activeElement !== ti && typeof fmt === 'function') ti.value = fmt(T, true);
     return true;
   }catch(e){ return false; }
 }
@@ -22914,20 +22942,10 @@ function shSyncFromApp(){
 // only cleared when the pushed time is NOT (about) the current real
 // time on today's date — the old unconditional live=false undid a
 // リアルタイム tap within one frame while the shadow view was playing.
-// The folded strip's time (round 10): the app's 1s live tick only
-// runs while the schematic map (#mn) is visible, and shPushTimeToApp
-// is the shadow view's only per-second writer — it used to write #tin
-// only, so the folded strip froze at the time the bar was folded (or
-// the view was opened) while the trains kept running. Write the same
-// second into #mfoldTime here; called from the push (every second
-// while playing/live), from the fold toggle (folding shows the current
-// time at once) and from the live snap on reopen.
-function shWriteFoldTime(){
-  try{
-    var mft = document.getElementById('mfoldTime');
-    if(mft && typeof fmt === 'function' && typeof T === 'number') mft.textContent = fmt(T, true);
-  }catch(e){}
-}
+// #tin is the folded band's clock too (round 12: the top row stays
+// visible folded, and the old folded-strip writer is gone), so the push
+// keeps the folded time ticking every second while playing/live; the
+// app's 1s live tick covers the schematic view.
 var shLastPushSec = -1;
 function shPushTimeToApp(sec){
   try{
@@ -22947,7 +22965,6 @@ function shPushTimeToApp(sec){
     if(!stayLive && typeof live!=='undefined'){ live = false; if(typeof syncMctl==='function') syncMctl(); }
     var ti = document.getElementById('tin');
     if(ti && document.activeElement !== ti && typeof fmt === 'function') ti.value = fmt(T, true);
-    shWriteFoldTime();
   }catch(e){}
 }
 // Keep the shadow view below the app header (its height varies by
@@ -23026,10 +23043,12 @@ function shMoveSettingsPop(){
     if(ss && ss.parentNode !== document.body) document.body.appendChild(ss);
   }catch(e){}
 }
-// Bottom bar: the date button opens the native picker, and the bar
-// folds. The date input itself stays in the DOM (visually hidden) so
-// its existing onchange wiring keeps working; the button is its
-// visible, year-free face (M/D(曜), set by applyDate).
+// Bottom bar: the date button opens the native picker, the bar
+// segment switches the train label (列番/行先, like the settings
+// #labelSeg), and the bar folds. The date input itself stays in the
+// DOM (visually hidden) so its existing onchange wiring keeps
+// working; the button is its visible, year-free face (M/D(曜), set
+// by applyDate).
 function shInitBottomBar(){
   try{
     var mc = document.getElementById('mctl');
@@ -23042,6 +23061,9 @@ function shInitBottomBar(){
         if(mc) mc.classList.add('show-native-date');
       });
     }
+    document.querySelectorAll('#labelSegBar [data-label]').forEach(function(b){
+      b.addEventListener('click', function(){ if(typeof shSetLabelMode==='function') shSetLabelMode(b.getAttribute('data-label')); });
+    });
     var mf = document.getElementById('mfold');
     if(mc && mf){
       var applyFold = function(folded){
@@ -23051,7 +23073,6 @@ function shInitBottomBar(){
         try{ localStorage.setItem('fkBottomFolded', folded ? '1' : '0'); }catch(e){}
         try{ shFitBottom(); }catch(e){}
         try{ shFitAttrib(); }catch(e){}
-        try{ shWriteFoldTime(); }catch(e){}
       };
       mf.addEventListener('click', function(){ applyFold(!mc.classList.contains('folded')); });
       var folded = false;
