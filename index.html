@@ -21964,27 +21964,69 @@ function makeMarker(tr){
   return {mk:mk, el:el};
 }
 // One car body as a geographic rectangle: 20 m long, centred at path
-// distance D, aligned with the track tangent there.
+// distance D, aligned with the chord through its two coupling ends.
+// The chord is the straight line between the track points at D-10 m
+// and D+10 m: a rigid car body is a chord of the curve, not a tangent
+// at its centre. The old centre-tangent rectangle put each car's ends
+// off the track on a curve (the tangent line departs from the arc), so
+// neighbouring cars' ends missed each other by ~0.5 m a side on a
+// 100 m curve and the formation looked broken at the joints. The chord
+// lies on the track at both ends, so the cars meet coupling-to-coupling
+// -- like real cars -- and the whole formation bends with the track.
+// On straight track the chord is the tangent line, so nothing changes
+// there. The chord shortens a hair on a curve (the sagitta); the car
+// keeps its 20 m coupling-to-coupling length along the track.
 function carFeature(vp, D, col, tidx, sel, fixedO){
-  var cp = pathPoint(vp, D);
-  // Lateral shift onto the track this train is assigned to (fixed frame,
-  // converted into the travel frame), and the rail height there:
-  // negative underground, positive on the viaduct (3D extrusion b..h).
-  // While the train stands at a station the caller passes fixedO (the
-  // centre car's offset) so every car of the formation takes the same
-  // lateral position and the whole train sits on its platform track,
-  // instead of straddling the turnout transition — front cars on one
-  // track, rear cars on the next.
-  var oT = (fixedO!=null ? fixedO : profAt(vp.profD, vp.profO, D)) * vp.frameSign;
-  var el = profAt(vp.profED, vp.profEV, D);
   var hl = CAR_LEN/2, hw = CAR_HALF_W;
-  var kx = 111320*Math.cos(cp.lat*Math.PI/180), ky = 111320;
-  function corner(sx, sy){
-    sy += oT;
-    var dx = cp.tx*sx - cp.ty*sy, dy = cp.ty*sx + cp.tx*sy;
-    return [(((cp.lng + dx/kx)*1e6)|0)/1e6, (((cp.lat + dy/ky)*1e6)|0)/1e6]; // truncate to 6 decimals with |0, not toFixed/Math.round (round 13: both are slow per coordinate, every frame)
+  // Track points at the rear and front coupling ends. Past a route
+  // end (a train nosed right up to a terminus or siding end) the
+  // point is extended straight along the end tangent, so the car
+  // keeps its full length instead of shortening against the clamp.
+  function endPoint(at){
+    var p = pathPoint(vp, at);
+    var over = at>vp.total ? at-vp.total : (at<0 ? at : 0);
+    if(over){
+      var kx = 111320*Math.cos(p.lat*Math.PI/180);
+      p = {lat:p.lat + (p.ty*over)/111320, lng:p.lng + (p.tx*over)/kx, tx:p.tx, ty:p.ty};
+    }
+    return p;
   }
-  var ring = [corner(-hl,-hw), corner(hl,-hw), corner(hl,hw), corner(-hl,hw), corner(-hl,-hw)];
+  var pf = endPoint(D+hl), pr = endPoint(D-hl);
+  // Chord direction (east/north metres), rear -> front. Degenerate
+  // (a zero-length route) falls back to the centre tangent, rebuilt
+  // as end points so the chord path below still works.
+  var kx = 111320*Math.cos((pf.lat+pr.lat)/2*Math.PI/180), ky = 111320;
+  var dx = (pf.lng-pr.lng)*kx, dy = (pf.lat-pr.lat)*ky;
+  var dl = Math.sqrt(dx*dx+dy*dy);
+  var tx, ty;
+  if(dl < 1e-6){
+    var cp0 = pathPoint(vp, D);
+    var kx0 = 111320*Math.cos(cp0.lat*Math.PI/180);
+    pf = {lat:cp0.lat + (cp0.ty*hl)/111320, lng:cp0.lng + (cp0.tx*hl)/kx0};
+    pr = {lat:cp0.lat - (cp0.ty*hl)/111320, lng:cp0.lng - (cp0.tx*hl)/kx0};
+    tx = cp0.tx; ty = cp0.ty;
+  } else { tx = dx/dl; ty = dy/dl; }
+  // Lateral shift at each end (fixed frame, converted into the travel
+  // frame): the car takes the track its ends are on, so a car
+  // straddling a turnout transition follows it instead of taking the
+  // centre's offset at both ends. While the train stands at a station
+  // the caller passes fixedO (the centre car's offset) so every car of
+  // the formation takes the same lateral position and the whole train
+  // sits on its platform track, instead of straddling the turnout
+  // transition -- front cars on one track, rear cars on the next.
+  // The rail height is the centre's (3D extrusion b..h is one value
+  // per car; the chord midpoint sits on the centre's height).
+  var oF = (fixedO!=null ? fixedO : profAt(vp.profD, vp.profO, D+hl)) * vp.frameSign;
+  var oR = (fixedO!=null ? fixedO : profAt(vp.profD, vp.profO, D-hl)) * vp.frameSign;
+  var el = profAt(vp.profED, vp.profEV, D);
+  // One corner: point p shifted 'across' metres left of the chord.
+  // Coordinates truncate to 6 decimals with |0, not toFixed/Math.round
+  // (round 13: both are slow per coordinate, every frame).
+  function corner(p, across){
+    var ax = -ty*across, ay = tx*across;
+    return [(((p.lng + ax/kx)*1e6)|0)/1e6, (((p.lat + ay/ky)*1e6)|0)/1e6];
+  }
+  var ring = [corner(pr, oR-hw), corner(pf, oF-hw), corner(pf, oF+hw), corner(pr, oR+hw), corner(pr, oR-hw)];
   return {type:'Feature', properties:{c:col, i:tidx, sel:sel, b:Math.round(el*100)/100, h:Math.round((el+CAR_H)*100)/100}, geometry:{type:'Polygon', coordinates:[ring]}};
 }
 function updateTrains(){
