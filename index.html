@@ -392,15 +392,16 @@ header h1{margin:0;font-size:19px;letter-spacing:.03em}.mb{min-width:44px;paddin
    the panel and 44px inputs, like the other controls. */
 #mctl{bottom:calc(56px + env(safe-area-inset-bottom,0px) + 18px)}
 #mctl .mdt input{min-height:44px}
-/* Single train label above the cars: the formation face on top, then
-   one frame with 〇列 (train number, or the destination in 行先 mode)
-   + 〇運 (operation). The car count is gone. The circles reuse the
-   app's .circ style (station timetable 〇列/〇運). The followed train's
+/* Single train label above the cars: one white frame with the formation
+   icon, the formation number ('？' when the operation has no post),
+   〇列 (train number, or the destination in 行先 mode) + 〇運
+   (operation). The car count is gone. The circles reuse the app's
+   .circ style (station timetable 〇列/〇運). The followed train's
    frame gets an accent ring so the follow stays visible while the
    bubble is closed; the selected train's frame gets an outline. */
 #shwrap .tlabel-top{position:absolute;left:0;bottom:12px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none}
 #shwrap .tlabel-top img.tface{width:16px;height:22px;object-fit:cover;border-radius:2px;flex:none}
-#shwrap .tlabel-top .tframe{display:flex;align-items:center;gap:4px;font-size:9.5px;font-weight:800;line-height:1;padding:2.5px 5px;border-radius:999px;background:var(--ink);color:var(--panel);border:1px solid var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+#shwrap .tlabel-top .tframe{display:flex;align-items:center;gap:4px;font-size:9.5px;font-weight:800;line-height:1;padding:2.5px 5px;border-radius:999px;background:#fff;color:#1c1917;border:1px solid #d1d5db;box-shadow:0 1px 4px rgba(0,0,0,.25);white-space:nowrap;font-variant-numeric:tabular-nums}
 #shwrap .tmark.nolabel .tlabel-top{display:none}
 #shwrap .tmark.follow .tframe{border-color:var(--accent);box-shadow:0 0 0 1.5px var(--accent)}
 #shwrap .tmark.sel .tframe{outline:2px solid var(--accent);outline-offset:0.5px}
@@ -3350,15 +3351,7 @@ function initMap(){
   map.on('click', function(e){
     if(!layersReady) return;
     
-    var info=sunInfo();
     try{
-      var bl = state.mode==='3d' ? 'bldg-3d' : 'bldg-2d';
-      var fs=map.queryRenderedFeatures(e.point, {layers:[bl]});
-      if(fs && fs.length){
-        var h=fs[0].properties.render_height || 0;
-        showToast('建物 · 高さ 約 '+h+'m（ベクタータイル）'+(info.altDeg>0 && h ? ' · 影 約 '+(h/Math.tan(info.sun.altitude)).toFixed(0)+'m' : ''));
-        return;
-      }
       if(state.showVeg){
         var vs=map.queryRenderedFeatures(e.point, {layers:['veg-shadow','veg-shadow-big']});
         if(vs && vs.length){ showToast('樹林の影 · 林の大きさに合わせた推定（大きな山林は短く淡い影）'); }
@@ -21559,22 +21552,17 @@ function addTrainLayers(){
       if(fs && fs.length){
         var tr = diaTrains[fs[0].properties.i];
         if(tr) selectTrain(tr, true);
-      } else closeTrainPop();
+      } else { closeTrainPop(); if(followTr) setFollow(null); }
     }catch(err){ /* layer not ready */ }
   });
-  map.on('dragstart', function(){ if(followTr) setFollow(null); });
-  function shReleaseOnCanvas(e){
-    if(!followTr) return;
-    try{
-      var t = e && e.originalEvent ? e.originalEvent.target : null;
-      if(!t || t !== map.getCanvas()) return;
-      var fs = map.queryRenderedFeatures(e.point, {layers:['train-cars-fill','train-cars-ext']});
-      if(fs && fs.length) return;
-    }catch(err){ return; }
-    setFollow(null);
-  }
-  map.on('mousedown', shReleaseOnCanvas);
-  map.on('touchstart', shReleaseOnCanvas);
+  // The follow is NOT released on dragstart: the drag only records
+  // the centre, and dragend measures how far the view moved (the
+  // dead zone — see shCheckFollowDrag). A plain tap on empty map
+  // releases it instead, via the click handler below. The old
+  // canvas-gesture release (mousedown/touchstart) is gone: it fired
+  // before any drag and would defeat the dead zone.
+  map.on('dragstart', function(){ if(followTr){ try{ followDragStart = map.getCenter(); }catch(e){ followDragStart = null; } } });
+  map.on('dragend', function(){ shCheckFollowDrag(); });
   trainsOnMap = true;
 }
 // X-ray for underground trains in 3D: with the ground opaque, cars
@@ -21687,26 +21675,31 @@ function updateTrains(){
     // One frame above the cars: 〇列 (train number, or the destination
     // when the label switch is set to 行先 — shared with the schematic
     // live view; destination names are at most 5 characters like there)
-    // + 〇運 (operation). The car count is gone. The formation face
-    // sits above the frame when the operation's posted formation is
-    // registered with an icon; without one, the frame alone. The face
-    // is resolved only when the displayed train flips or the posts
-    // change (it scans the operation list), not on every frame. The
-    // circles reuse the app's .circ style (station timetable 〇列/〇運).
+    // + 〇運 (operation). The car count is gone. The formation icon
+    // and number are inside the frame too, before the 〇列/〇運 part:
+    // the icon always shows (the registered face, or the generic train
+    // icon when the formation is unknown); the number is the posted
+    // formation, '？' when there is no post. The formation is resolved
+    // only when the displayed train flips or the posts change (it scans
+    // the operation list), not on every frame. The circles reuse the
+    // app's .circ style (station timetable 〇列/〇運).
     var opNm = dtr.on || '';
     var firstTxt = (typeof labelMode!=='undefined' && labelMode==='dest')
       ? [...deshStName(dtr)].slice(0,5).join('')
       : (dtr.n || ((TRAINDATA.types[dtr.t]||{}).ab || ''));
     var firstCirc = (typeof labelMode!=='undefined' && labelMode==='dest') ? '' : '列';
-    if(rec.labDtr !== dtr || postsChanged){ rec.labDtr = dtr; rec.faceUrl = shFaceFor(tr); }
-    var topKey = firstCirc + '|' + firstTxt + '|' + opNm + '|' + (rec.faceUrl || '');
+    if(rec.labDtr !== dtr || postsChanged){ rec.labDtr = dtr; rec.fm = shFmFor(tr); }
+    var fmIcon = (rec.fm && rec.fm.icon) || '';
+    var fmNum = (rec.fm && rec.fm.num) || '？';
+    var topKey = fmIcon + '|' + fmNum + '|' + firstCirc + '|' + firstTxt + '|' + opNm;
     if(rec.labTop !== topKey){
       rec.labTop = topKey;
       var topEl = rec.el.querySelector ? rec.el.querySelector('.tlabel-top') : null;
       if(topEl){
         while(topEl.firstChild) topEl.removeChild(topEl.firstChild);
-        if(rec.faceUrl){ var fim = document.createElement('img'); fim.className='tface'; fim.src = rec.faceUrl; fim.alt=''; topEl.appendChild(fim); }
         var fr = document.createElement('span'); fr.className='tframe';
+        if(fmIcon){ var fim = document.createElement('img'); fim.className='tface'; fim.src = fmIcon; fim.alt=''; fr.appendChild(fim); }
+        var fn = document.createElement('span'); fn.textContent = fmNum; fr.appendChild(fn);
         if(firstCirc){ var c1 = document.createElement('span'); c1.className='circ'; c1.textContent='列'; fr.appendChild(c1); }
         var n1 = document.createElement('span'); n1.textContent = firstTxt; fr.appendChild(n1);
         if(opNm){ var c2 = document.createElement('span'); c2.className='circ'; c2.textContent='運'; fr.appendChild(c2); var n2 = document.createElement('span'); n2.textContent = opNm; fr.appendChild(n2); }
@@ -21851,6 +21844,28 @@ function shFaceFor(tr){
     return reg.icon;
   }catch(e){ return null; }
 }
+// Formation for the white label frame: {icon, num}. The icon is the
+// registered formation's face when there is one, otherwise the generic
+// train icon (PHU) — so a train always has an icon, even with no
+// formation post. The number is the posted formation (fo.f — the
+// formation's key/name as posted); '？' when the operation has no
+// post at all. PHU() is cached inside blobUrl, so the placeholder
+// URL is stable and the label key below does not churn.
+function shFmFor(tr){
+  var PH = '';
+  try{ if(typeof PHU==='function') PH = PHU(); }catch(e){}
+  try{
+    if(typeof fmOf!=='function' || typeof fmReg!=='function' || typeof cur==='undefined') return {icon:PH, num:'？'};
+    var dtr = dispTrain(tr);
+    if(!dtr || !dtr.n) return {icon:PH, num:'？'};
+    var at = shAppTrainFor(dtr);
+    if(!at || !at.op) return {icon:PH, num:'？'};
+    var fo = fmOf(at.op.key);
+    if(!fo || !fo.f) return {icon:PH, num:'？'};
+    var reg = fmReg(fo.f);
+    return {icon:(reg && reg.icon) || PH, num:fo.f};
+  }catch(e){ return {icon:PH, num:'？'}; }
+}
 function fillBubble(tr){
   if(!trainPop || !selTrain || selTrain!==tr) return;
   var dtr = dispTrain(tr);
@@ -21971,13 +21986,32 @@ function toggleFollow(){
   if(!selTrain) return;
   setFollow(followTr===selTrain ? null : selTrain);
 }
+var FOLLOW_DEAD_PX = 120; // a pan shorter than this keeps the follow
+var followDragStart = null; // map centre when the current drag started
+// Measure the user's pan since the drag started: past the dead zone
+// the follow is released (the view stays where the user put it);
+// inside it the follow survives and the view re-centres on the train.
+// dragend calls this; shUpdateFollow also calls it (belt and braces)
+// so a drag that ends without a dragend event still settles.
+function shCheckFollowDrag(){
+  if(!followTr || !followDragStart) return;
+  try{
+    var a = map.project(followDragStart), b = map.project(map.getCenter());
+    var dx = a.x-b.x, dy = a.y-b.y;
+    if(Math.sqrt(dx*dx+dy*dy) > FOLLOW_DEAD_PX) setFollow(null);
+  }catch(e){}
+  followDragStart = null;
+}
 function shUpdateFollow(){
   if(!followTr) return;
   // Never fight an active drag: while the user is dragging, the map
-  // moves under their finger and dragstart releases the follow. If
-  // jumpTo re-centres every frame first, the view feels stuck and the
-  // drag never gets going.
+  // moves under their finger. If jumpTo re-centres every frame first,
+  // the view feels stuck and the drag never gets going. The drag
+  // itself does not release the follow — the pan distance is measured
+  // when the drag ends (see shCheckFollowDrag).
   try{ if(map && map.dragPan && map.dragPan.isActive()) return; }catch(e){}
+  shCheckFollowDrag();
+  if(!followTr) return;
   var st = posNow(followTr);
   if(!st){ setFollow(null); return; }
   var cPt = pathPoint(st.vp, st.C);
@@ -22428,6 +22462,7 @@ var shPostsLoadedOnce = false; // today's formation posts, for the face icons
 function shOpen(){
   shActive = true;
   shFitTop();
+  shFitBottom();
   shSyncFromApp();
   if(!shInited){
     shInited = true;
@@ -22513,6 +22548,26 @@ function shFitTop(){
     if(sht) sht.style.top = 'calc(env(safe-area-inset-top,0px) + ' + (top + 10) + 'px)';
   }catch(e){}
 }
+// Pin the date panel to the map area's bottom edge, the same way
+// #shbottom (sun readouts) is pinned to it: measure the bottom
+// nav's REAL height instead of assuming 56px. On the user's phone
+// the nav is taller than 56px (font scaling / safe area), so the
+// hardcoded 56px left ~0 clearance and the date panel's bottom
+// (date/time/play/speed) slid under the nav. The CSS 56px fallback
+// stays for the first paint and the schematic view. (offsetHeight
+// already includes the nav's safe-area padding, so no safe-area
+// term is added here; the 18px clearance from round 6 is kept.)
+function shFitBottom(){
+  try{
+    var nav = document.getElementById('bnav');
+    var nh = nav ? nav.offsetHeight : 0;
+    if(nh<=0) nh = 56;
+    var shw = document.getElementById('shwrap');
+    if(shw) shw.style.bottom = nh + 'px';
+    var mc = document.getElementById('mctl');
+    if(mc) mc.style.bottom = (nh + 18) + 'px';
+  }catch(e){}
+}
 // The attribution "i" (MapLibre compact control, bottom-left) sits
 // directly above the sun readouts: measure #shbottom's real height
 // (it wraps to two lines on phones) instead of the stale --tbh value.
@@ -22564,7 +22619,7 @@ document.addEventListener('DOMContentLoaded', function(){
   if(back) back.addEventListener('click', function(){ showMap(mapMode==='shadow' ? 'schem' : 'shadow'); });
   var tin = document.getElementById('tin');
   if(tin) tin.addEventListener('change', function(){ if(shActive) shSyncFromApp(); });
-  window.addEventListener('resize', function(){ if(typeof view!=='undefined' && view==='map'){ shFitTop(); if(shActive) shFitAttrib(); } });
+  window.addEventListener('resize', function(){ if(typeof view!=='undefined' && view==='map'){ shFitTop(); if(shActive){ shFitAttrib(); shFitBottom(); } } });
   if(typeof syncLabelSeg==='function'){ try{ syncLabelSeg(); }catch(e){} }
   shUpdateBtn();
 });
