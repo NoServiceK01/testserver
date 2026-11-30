@@ -371,7 +371,7 @@ header h1{margin:0;font-size:19px;letter-spacing:.03em}.mb{min-width:44px;paddin
 #shmap{position:absolute;inset:0;z-index:0}
 #shtop{position:fixed;top:calc(env(safe-area-inset-top,0px) + 58px);right:10px;z-index:7;display:flex;flex-direction:column;gap:8px}
 #shtop .gear-btn{background:var(--panel)}
-#shbottom{position:absolute;left:10px;bottom:10px;z-index:1001;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.15);max-width:calc(100vw - 190px);display:flex;flex-direction:column;gap:6px}
+#shbottom{position:absolute;left:10px;bottom:calc(var(--mctlh,168px) + 10px);z-index:1001;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.15);max-width:calc(100vw - 190px);display:flex;flex-direction:column;gap:6px}
 #shbottom .tb-sun{margin-left:0;flex-wrap:wrap;white-space:normal;gap:2px 12px}
 #shback svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #shwrap .ts-actions{display:flex;gap:8px;margin-top:10px}
@@ -392,6 +392,49 @@ header h1{margin:0;font-size:19px;letter-spacing:.03em}.mb{min-width:44px;paddin
    the panel and 44px inputs, like the other controls. */
 #mctl{bottom:calc(56px + env(safe-area-inset-bottom,0px) + 18px)}
 #mctl .mdt input{min-height:44px}
+/* The time input shows seconds now (step="1", fmt(T, true)): the app's
+   input[type=time] width (7.8em) only fits HH:MM, so #tin takes the
+   full panel width (border-box) and HH:MM:SS fits the 150px panel. */
+#mctl #tin{width:100%;box-sizing:border-box}
+/* Bottom bar (round 8 layout): the side panel moves to the bottom as
+   a full-width bar above the nav. Top row: the Dia (#mdia) + the
+   folded-strip time + the fold toggle. Middle row (.mdt): the date
+   button (M/D(曜), no year), the seconds time, the label switch and
+   リアルタイム, side by side. Playback (再生 + speed) stays in the
+   bar as before, as its own row. Folded, only the top row shows.
+   --mctlh (set by shFitBottom) is the bar's clearance above the nav
+   top: the sun bar, the settings popover and the train sheet all sit
+   above it. The #tin width rule above is overridden here: in the row
+   the time input is a flex item, not full-width. */
+#mctl{left:10px;right:10px;width:auto;padding:8px 10px;background:var(--panel);border:1px solid var(--rule);border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.15)}
+#mctl .mrow-top{display:flex;align-items:center;gap:8px;min-height:44px}
+#mctl #mdia{flex:1;text-align:left;font-size:12px}
+#mctl #mfoldTime{display:none;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+#mctl.folded #mfoldTime{display:inline}
+#mctl .mfold-btn{flex:none;min-width:44px;min-height:44px;padding:0 10px;display:flex;align-items:center;justify-content:center}
+#mctl .mfold-btn svg{width:16px;height:16px;transition:transform .2s}
+#mctl.folded .mfold-btn svg{transform:rotate(180deg)}
+#mctl .mdt{flex-direction:row;align-items:center;gap:6px;padding:0;background:none;border:none;border-radius:0;box-shadow:none}
+#mctl .mdt button{min-height:44px}
+#mctl #mdateBtn{flex:none;padding:0 10px;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#mctl #mdate{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+#mctl.show-native-date #mdate{position:static;width:auto;height:auto;opacity:1;pointer-events:auto}
+#mctl.show-native-date #mdateBtn{display:none}
+#mctl #tin{flex:1 1 0;min-width:0;width:auto;font-size:16px}
+#mctl #lmb{flex:none;white-space:nowrap}
+#mctl #rtb{flex:none;white-space:nowrap}
+#mctl .shplay{flex-direction:row;gap:6px}
+#mctl .shplay .play-btn{flex:1}
+#mctl .shplay #speedSel{flex:1}
+#mctl.folded .mdt,#mctl.folded .shplay{display:none}
+/* The settings popover is moved out of #shwrap (see the glue): inside
+   #shwrap (z-index 4) it could never render above #mctl (z-index 6),
+   so it opened under the date settings. As a fixed top-level panel
+   (z-index 8) it sits above the bottom bar instead. The train sheet
+   stays inside #shwrap but is lifted above the bar the same way. */
+#shadowSettings.settings-pop{position:fixed;left:12px;right:12px;bottom:calc(var(--navh,56px) + var(--mctlh,168px) + 10px);z-index:8;background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.16);max-height:calc(100dvh - var(--navh,56px) - var(--mctlh,168px) - 34px);overflow-y:auto;overscroll-behavior:contain}
+@media(min-width:720px){#shadowSettings.settings-pop{left:auto;right:16px;width:360px}}
+#shwrap .train-sheet{bottom:calc(var(--mctlh,168px) + 10px);max-height:calc(100dvh - var(--navh,56px) - var(--mctlh,168px) - 34px)}
 /* Single train label above the cars: one white frame with the formation
    icon, the formation number ('？' when the operation has no post),
    〇列 (train number, or the destination in 行先 mode) + 〇運
@@ -473,7 +516,7 @@ body.sh-open #svc{z-index:6}
   <div class="row" style="justify-content:flex-end"><button id="pcx">キャンセル</button><button id="pb" class="pri">投稿</button></div>
 </div></div>
 <nav id="bnav" class="hide" aria-label="表示の切り替え"><button id="nr" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>運用一覧</button><button id="nm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.6-6-10a6 6 0 1 1 12 0c0 4.4-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>在線位置</button><button id="nt"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>時刻表</button><button id="nd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21 8 5l5 12 8-14"/><path d="M3 8h18M3 15h18" opacity=".4"/></svg>ダイヤグラム</button><button id="nf"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="14" rx="3"/><path d="M9 21l1.5-4M15 21l-1.5-4M9 10h6M9.5 14h.01M14.5 14h.01"/></svg>編成表</button></nav>
-<div id="mctl" class="hide"><button id="lmb" type="button"></button><button id="rtb" type="button" aria-pressed="true">リアルタイム</button><div class="mdt"><div id="mdia"></div><input id="mdate" type="date" aria-label="日付"><input id="tin" type="time" step="5" aria-label="時刻"><div class="shplay hide" id="shplay"><button class="btn primary play-btn" id="btnPlay" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg> 再生</button><select id="speedSel" aria-label="列車の再生速度"><option value="1">×1</option><option value="10" selected>×10</option><option value="30">×30</option><option value="60">×60</option></select></div></div></div>
+<div id="mctl" class="hide"><div class="mrow-top"><div id="mdia"></div><span id="mfoldTime" aria-hidden="true"></span><button id="mfold" type="button" class="mfold-btn" aria-expanded="true" aria-label="下部バーをたたむ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div><div class="mdt"><button id="mdateBtn" type="button" aria-label="日付を選ぶ"></button><input id="mdate" type="date" aria-label="日付"><input id="tin" type="time" step="1" aria-label="時刻"><button id="lmb" type="button"></button><button id="rtb" type="button" aria-pressed="true">リアルタイム</button></div><div class="shplay hide" id="shplay"><button class="btn primary play-btn" id="btnPlay" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg> 再生</button><select id="speedSel" aria-label="列車の再生速度"><option value="1">×1</option><option value="10" selected>×10</option><option value="30">×30</option><option value="60">×60</option></select></div></div>
 <div id="shtop" class="hide">
   <button id="shback" class="gear-btn" type="button" title="在線位置（路線図）に戻る" aria-label="在線位置に戻る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></button>
   <button id="btnSettings" class="gear-btn" type="button" aria-label="設定" title="影・表示の設定" aria-expanded="false" aria-controls="shadowSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
@@ -812,7 +855,7 @@ function draw(){syncMctl();
   let hd=null;
   for(const m of moving){if(hd&&hd.x===m.x&&m.y-hd.y<40)hd.trs.push(m.tr);else{hd={x:m.x,y:m.y,side:m.side,trs:[m.tr]};groups.push(hd)}}
   const html=groups.map(icon).join('');if(html!==lastHtml){$('#trains').innerHTML=html;lastHtml=html}
-  const ti=$('#tin');if(document.activeElement!==ti)ti.value=fmt(T);
+  const ti=$('#tin');if(document.activeElement!==ti)ti.value=fmt(T, true);var mft=$('#mfoldTime');if(mft)mft.textContent=fmt(T, true);
   info();
 }
 const esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -871,7 +914,7 @@ function loadFile(f){
     catch(e){alert('このファイルは読み込めませんでした。OuDiaSecond形式(.oud2)のファイルを選んでください。')}};
   rd.readAsArrayBuffer(f);
 }
-$('#tin').onchange=e=>{const m=e.target.value.match(/^(\d+):(\d+)(?::(\d+))?$/);if(!m||!M)return;let t=+m[1]*3600+ +m[2]*60+(+m[3]||0);t=Math.floor(t/5)*5;if(t<M.lo&&t+86400<=M.hi)t+=86400;T=Math.min(Math.max(t,M.lo),M.hi);live=false;e.target.blur();draw()};
+$('#tin').onchange=e=>{const m=e.target.value.match(/^(\d+):(\d+)(?::(\d+))?$/);if(!m||!M)return;let t=+m[1]*3600+ +m[2]*60+(+m[3]||0);if(t<M.lo&&t+86400<=M.hi)t+=86400;T=Math.min(Math.max(t,M.lo),M.hi);live=false;e.target.blur();draw()};
 let pd=null;
 $('#map').addEventListener('pointerdown',e=>{pd={x:e.clientX,y:e.clientY}});
 $('#map').addEventListener('pointerup',e=>{if(!pd)return;const mv=Math.hypot(e.clientX-pd.x,e.clientY-pd.y);pd=null;if(mv>10)return;
@@ -879,8 +922,8 @@ $('#map').addEventListener('pointerup',e=>{if(!pd)return;const mv=Math.hypot(e.c
   if(g){const ids=g.dataset.ids.split(',').map(Number);selIds=new Set([ids[0]]);lastHtml=null;openSheet({type:'tr',ids,act:0});draw();return}
   const q=t&&t.closest('[data-st]');if(q){selIds=new Set();lastHtml=null;stI=+q.dataset.st;showView('tt','st');draw();return} // 駅をタップすると、時刻表(駅時刻表)に飛ぶ
   const pick=pickPt(e);if(pick){ptEdge=pick.edge.key;ptFrac=pick.frac;showView('tt','pt')}}); // 駅と駅のあいだをタップすると、時刻表(通過時刻表)に飛ぶ
-let liveT5=-1; // リアルタイムで、最後に表示した「5秒」
-setInterval(()=>{if(M&&live&&!$('#mn').classList.contains('hide')){const m=Math.floor(nowSvc().T/5)*5;if(m!==liveT5){liveT5=m;T=(m>=M.lo&&m<=M.hi)?m:M.lo;draw()}}},1000); // 在線位置は5秒ごとに更新する(5秒が変わったときだけ描き直す)
+let liveT1=-1; // リアルタイムで、最後に表示した「秒」
+setInterval(()=>{if(M&&live&&!$('#mn').classList.contains('hide')){const m=Math.floor(nowSvc().T);if(m!==liveT1){liveT1=m;T=(m>=M.lo&&m<=M.hi)?m:M.lo;draw()}}},1000); // 在線位置は1秒ごとに更新する(秒が変わったときだけ描き直す)
 
 // ---- 運用一覧・運用の一覧・編成の投稿 ----
 const VIEWS=['#mctl','#mn','#shwrap','#rs','#tv','#sv','#pv','#dg','#fv','#adm','#ov','#bnav','#sheet','#dbar','#pop','#svc'];
@@ -1308,7 +1351,7 @@ function applyDate(){ // 選んだ日付の種類(平日・土曜・休日)に�
   if(r.i!==M.cur)useDia(r.i);
   const nm=M.dias[M.cur].name;
   $('#dinfo').textContent=M.free?selDate:dayName(selDate)+'  '+nm+(r.exact?'':'(該当するダイヤがないため代わりに表示)');
-  $('#mdia').textContent=dayName(selDate)+'  '+nm;
+  $('#mdia').textContent=dayName(selDate)+'  '+nm;var mdb=$('#mdateBtn');if(mdb){var _yd=ymd(selDate);mdb.textContent=_yd[1]+'/'+_yd[2]+'（'+'日月火水木金土'[dow(selDate)]+'）';}
 }
 const shiftDate=n=>{const [y,m,d]=ymd(selDate);return new Date(Date.UTC(y,m-1,d+n)).toISOString().slice(0,10)};
 function setDate(v){
@@ -1321,7 +1364,7 @@ $('#dsel').onchange=e=>setDate(e.target.value);$('#mdate').onchange=e=>setDate(e
 function nowSvc(){const j=new Date(Date.now()+9*3600e3),sec=j.getUTCHours()*3600+j.getUTCMinutes()*60+j.getUTCSeconds();return{T:sec<kitenS()?sec+86400:sec}} // 日本時間。起点時刻までは前日の続き
 function goLive(){ // 今日・現在時刻に合わせて、実時間で動かす
   const d=svcDate(),ch=d!==selDate;selDate=d;live=true;$('#dsel').value=$('#mdate').value=d;applyDate();
-  const t=Math.floor(nowSvc().T/5)*5;liveT5=t;T=(t>=M.lo&&t<=M.hi)?t:M.lo; // 5秒までで表示する
+  const t=Math.floor(nowSvc().T);liveT1=t;T=(t>=M.lo&&t<=M.hi)?t:M.lo; // 秒までで表示する
   if(ch){posts=[];postsSig=''}lastHtml=null;draw();loadPosts().then(refresh);saveLast()}
 $('#dprev').onclick=()=>setDate(shiftDate(-1));$('#dnext').onclick=()=>setDate(shiftDate(1));$('#dtoday').onclick=()=>setDate(svcDate());
 $('#ddia').onchange=()=>setDate(selDate);
@@ -21494,6 +21537,9 @@ function nextStopInfo(tr, pos){
 // ---------- Map layers ----------
 var carSrc = null;        // GeoJSON source holding one polygon per car
 var lastCarKey = '';
+var shLastPushAt = 0; // last car-data push (performance.now ms), for the 33 ms push throttle
+var shPendingAnchors = null; // anchors of the last pushed snapshot, awaiting the worker (see shCommitAnchors)
+var shCarInFlight = false; // an LD round-trip is in progress — no new push until it completes (see below)
 var lastTrainMode = '';
 var majorMarkers = [];    // major-station label markers (repositioned when the layout is edited)
 function addTrainLayers(){
@@ -21527,6 +21573,20 @@ function addTrainLayers(){
   // solid car bodies that follow the map's 2D/3D switch.
   map.addSource('train-cars-src', {type:'geojson', data:{type:'FeatureCollection', features:[]}});
   carSrc = map.getSource('train-cars-src');
+  // A (re)created source starts with no LD in flight: the old
+  // source's completion event will never arrive, so a stale
+  // shCarInFlight would block every push to the new source and the
+  // cars would never appear. lastCarKey resets too, so the new
+  // source gets its first snapshot on the next frame.
+  shCarInFlight = false; shPendingAnchors = null; lastCarKey = '';
+  // Commit the pushed anchors when the worker has applied them: the
+  // source fires 'data' (content) when a setData round-trip completes
+  // and the new tiles are in. Until then the labels stay on the
+  // previous applied snapshot, so they can never pull ahead of the
+  // train body. (The vm harness's mock source has no .on — guarded.)
+  if(carSrc && typeof carSrc.on === 'function'){
+    carSrc.on('data', function(e){ if(e && e.sourceDataType === 'content') shCommitAnchors(); });
+  }
   map.addLayer({id:'train-cars-fill', type:'fill', source:'train-cars-src',
     paint:{'fill-color':['get','c'], 'fill-opacity':0.95}});
   map.addLayer({id:'train-cars-line', type:'line', source:'train-cars-src',
@@ -21651,6 +21711,7 @@ function updateTrains(){
   if(typeof labelMode!=='undefined' && labelMode!==shLabelMode){ shLabelMode = labelMode; markers.forEach(function(rec){ rec.labTop = null; }); }
   var showLabels = map.getZoom() >= 12.3;
   var seen = new Set();
+  var newAnchors = new Map(); // candidate label anchors for this frame (committed on push — see below)
   var dn=0, up=0;
   var feats = [];
   var b = map.getBounds();
@@ -21660,15 +21721,15 @@ function updateTrains(){
     if(!st) continue;
     seen.add(tr);
     if(tr.d===0) dn++; else up++;
-    var cPt = pathPoint(st.vp, st.C);
-    var oTm = profAt(st.vp.profD, st.vp.profO, st.C) * st.vp.frameSign;
-    if(oTm){
-      var mkx = 111320*Math.cos(cPt.lat*Math.PI/180);
-      cPt = {lat: cPt.lat + (cPt.tx*oTm)/111320, lng: cPt.lng + (-cPt.ty*oTm)/mkx, tx: cPt.tx, ty: cPt.ty};
-    }
+    var cPt = shAnchorPt(st);
     var rec = markers.get(tr);
     if(!rec){ rec = makeMarker(tr); markers.set(tr, rec); }
-    rec.mk.setLngLat([cPt.lng, cPt.lat]);
+    // The label shows the last APPLIED car snapshot (rec.pushLngLat),
+    // not the live clock — see shCommitAnchors. Until the first
+    // snapshot is applied the live position is used.
+    var aPt = rec.pushLngLat || [cPt.lng, cPt.lat];
+    rec.mk.setLngLat(aPt);
+    newAnchors.set(tr, [cPt.lng, cPt.lat]);
     // The label follows the displayed train: at a turnaround
     // terminus it flips to the next working's number on arrival.
     var dtr = dispTrain(tr, st);
@@ -21708,13 +21769,13 @@ function updateTrains(){
     }
     // Markers outside the current view are clipped by the map anyway; hide
     // them outright so off-screen trains don't linger as unreachable buttons.
-    var inView = cPt.lng >= b.getWest() && cPt.lng <= b.getEast() && cPt.lat >= b.getSouth() && cPt.lat <= b.getNorth();
+    var inView = aPt[0] >= b.getWest() && aPt[0] <= b.getEast() && aPt[1] >= b.getSouth() && aPt[1] <= b.getNorth();
     rec.el.style.display = inView ? '' : 'none';
     rec.el.classList.toggle('nolabel', !showLabels);
     rec.el.classList.toggle('sel', tr===selTrain);
     rec.el.classList.toggle('follow', tr===followTr);
-    // The open bubble rides on its train.
-    if(trainPop && selTrain===tr) trainPop.setLngLat([cPt.lng, cPt.lat]);
+    // The open bubble rides on its train (on the shown anchor, like the label).
+    if(trainPop && selTrain===tr) trainPop.setLngLat(aPt);
     // One polygon per car, each centred on the track at its own distance
     // behind the train's front, so the formation bends with the track.
     // The colour follows the displayed train, like the label above:
@@ -21733,7 +21794,31 @@ function updateTrains(){
   });
   if(carSrc){
     var key = trainSec.toFixed(2) + '|' + feats.length + '|' + (selTrain ? diaTrains.indexOf(selTrain) : -1);
-    if(key !== lastCarKey){ lastCarKey = key; carSrc.setData({type:'FeatureCollection', features:feats}); }
+    // Push at most once per 33 ms, and only while no LD is in flight:
+    // updateTrains runs every animation frame (60-120/s) and every push
+    // is a full FeatureCollection serialised to the worker. Without
+    // backpressure the pushes pile up: the worker either queues them
+    // (the cars fall further and further behind the clock) or cancels
+    // the superseded ones (each completion then commits the newest
+    // anchors against older cars). Either way the labels desync from
+    // the bodies. With at most one LD in flight, the 'data' event can
+    // only belong to the snapshot just applied, so shCommitAnchors
+    // always pairs the right anchors with the right cars — and the
+    // worker is never asked to tile snapshots that will never be
+    // drawn. 30 pushes/s is plenty (the view advances in ~33 ms
+    // steps). lastCarKey only moves on a real push, so a throttled
+    // frame is retried on the next one.
+    var nowMs = performance.now();
+    if(key !== lastCarKey && !shCarInFlight && nowMs - shLastPushAt >= 33){
+      lastCarKey = key; shLastPushAt = nowMs;
+      carSrc.setData({type:'FeatureCollection', features:feats});
+      shCarInFlight = true;
+      // The anchors for this snapshot become the labels' positions
+      // once the worker has applied it (shCommitAnchors, on the
+      // source's data event) — not before, or the labels would again
+      // run ahead of the cars.
+      shPendingAnchors = newAnchors;
+    }
   }
   var now = performance.now();
   if(selTrain && trainPop && now - lastDetailAt > 600){
@@ -21930,8 +22015,10 @@ function openTrainPop(tr){
   }
   var st = posNow(tr);
   if(st){
-    var cPt = pathPoint(st.vp, st.C);
-    trainPop.setLngLat([cPt.lng, cPt.lat]);
+    var aPt = shAnchorPt(st);
+    var mrec = null;
+    try{ mrec = markers.get(tr); }catch(e){}
+    trainPop.setLngLat((mrec && mrec.pushLngLat) || [aPt.lng, aPt.lat]);
   }
   fillBubble(tr);
   if(!trainPop.isOpen()) trainPop.addTo(map);
@@ -22002,6 +22089,42 @@ function shCheckFollowDrag(){
   }catch(e){}
   followDragStart = null;
 }
+// The point the label / follow camera / bubble anchor to for a train
+// state: the train centre, shifted sideways onto its platform track
+// (the same lateral offset the car polygons use — carFeature applies
+// profAt at each car's own distance; the centre car takes the offset
+// at C, which is what the label sits over).
+function shAnchorPt(st){
+  var cPt = pathPoint(st.vp, st.C);
+  var oTm = profAt(st.vp.profD, st.vp.profO, st.C) * st.vp.frameSign;
+  if(oTm){
+    var mkx = 111320*Math.cos(cPt.lat*Math.PI/180);
+    cPt = {lat: cPt.lat + (cPt.tx*oTm)/111320, lng: cPt.lng + (-cPt.ty*oTm)/mkx, tx: cPt.tx, ty: cPt.ty};
+  }
+  return cPt;
+}
+// Commit the anchors of the last pushed car snapshot as the labels'
+// (and the follow camera's) positions. Called when the worker has
+// applied that snapshot (the car source's 'data' event — see
+// addTrainLayers), so the labels always sit on the cars the map is
+// actually drawing, never on a newer, not-yet-rendered snapshot.
+// Until the first snapshot is applied, labels use the live position
+// (rec.pushLngLat is unset) — see updateTrains. This also releases
+// the backpressure gate (shCarInFlight): at most one LD is ever in
+// flight, so the commit can only belong to the snapshot just applied
+// — no queue of in-flight snapshots can desync the labels from the
+// cars, whichever way the worker handles superseded loads.
+function shCommitAnchors(){
+  if(!shPendingAnchors) return;
+  var pend = shPendingAnchors;
+  shPendingAnchors = null;
+  shCarInFlight = false;
+  pend.forEach(function(a, tr){
+    var rec = null;
+    try{ rec = markers.get(tr); }catch(e){}
+    if(rec) rec.pushLngLat = a;
+  });
+}
 function shUpdateFollow(){
   if(!followTr) return;
   // Never fight an active drag: while the user is dragging, the map
@@ -22012,9 +22135,17 @@ function shUpdateFollow(){
   try{ if(map && map.dragPan && map.dragPan.isActive()) return; }catch(e){}
   shCheckFollowDrag();
   if(!followTr) return;
+  // Centre on the followed train's APPLIED snapshot (the anchor the
+  // label is showing), not the live clock: the camera must track the
+  // train body the map is drawing, or the view runs ahead of it the
+  // same way the label used to. Falls back to the live position until
+  // the first snapshot is applied.
+  var frec = null;
+  try{ frec = markers.get(followTr); }catch(e){}
+  if(frec && frec.pushLngLat){ if(map){ try{ map.jumpTo({center:frec.pushLngLat}); }catch(e){} } return; }
   var st = posNow(followTr);
   if(!st){ setFollow(null); return; }
-  var cPt = pathPoint(st.vp, st.C);
+  var cPt = shAnchorPt(st);
   if(map){ try{ map.jumpTo({center:[cPt.lng, cPt.lat]}); }catch(e){} }
 }
 
@@ -22090,8 +22221,8 @@ window.__trainSetSec = function(sec){ trainSec = sec; lastMinuteShown = -1; };
 // trainSec to it makes trains jump. Advance by real elapsed time
 // (dt) instead, gently pulled toward real now so drift (tab
 // throttling, a slow frame) heals without a jump; snap only when
-// far off (backgrounded tab, date change). The 5s quantization stays
-// in shPushTimeToApp for the side time display — only the train
+// far off (backgrounded tab, date change). shPushTimeToApp pushes the
+// unquantized second to the side time display — only the train
 // positions run on the smooth clock.
 function shLiveSec(dt){
   var tgt = nowSvc().T;
@@ -22502,7 +22633,7 @@ function shSyncFromApp(){
 }
 // Playback pushes the shadow clock back into the app's time setting
 // (#tin and T), so the side time selection advances while playing.
-// Mirrors the app's own #tin handler (5s quantization, clamp to the
+// Mirrors the app's own #tin handler (1s now — no quantization, clamp to the
 // service day). Called every frame from the train loop while playing;
 // pushes at most once per second. Realtime stays realtime: live is
 // only cleared when the pushed time is NOT (about) the current real
@@ -22515,13 +22646,13 @@ function shPushTimeToApp(sec){
     var s = Math.floor(sec);
     if(s === shLastPushSec) return;
     shLastPushSec = s;
-    var t = Math.floor(sec/5)*5;
+    var t = Math.floor(sec);
     if(t < M.lo && t+86400 <= M.hi) t += 86400;
     T = Math.min(Math.max(t, M.lo), M.hi);
     var stayLive = false;
     try{
       if(typeof live!=='undefined' && live && typeof selDate!=='undefined' && typeof svcDate==='function' && selDate===svcDate() && typeof nowSvc==='function'){
-        stayLive = Math.abs(t - Math.floor(nowSvc().T/5)*5) <= 10;
+        stayLive = Math.abs(t - Math.floor(nowSvc().T)) <= 10;
       }
     }catch(e){}
     if(!stayLive && typeof live!=='undefined'){ live = false; if(typeof syncMctl==='function') syncMctl(); }
@@ -22566,6 +22697,14 @@ function shFitBottom(){
     if(shw) shw.style.bottom = nh + 'px';
     var mc = document.getElementById('mctl');
     if(mc) mc.style.bottom = (nh + 18) + 'px';
+    // The bottom bar's height (folded or not, playback or not) sets
+    // the clearance the shadow overlays need: the sun bar, the
+    // settings popover and the train sheet all sit above it.
+    // --mctlh is the clearance above the nav top (18px gap + bar);
+    // --navh is the nav height itself (the popover is viewport-fixed).
+    var mh = mc ? mc.offsetHeight : 0;
+    document.documentElement.style.setProperty('--navh', nh + 'px');
+    document.documentElement.style.setProperty('--mctlh', (18 + mh) + 'px');
   }catch(e){}
 }
 // The attribution "i" (MapLibre compact control, bottom-left) sits
@@ -22575,7 +22714,55 @@ function shFitAttrib(){
   try{
     var bb = document.getElementById('shbottom');
     var ctl = document.querySelector('#shwrap .maplibregl-ctrl-bottom-left');
-    if(bb && ctl) ctl.style.marginBottom = (bb.offsetHeight + 8) + 'px';
+    // #shbottom now sits above the bottom bar (#mctl), so the
+    // attribution must clear the bar + the gap + #shbottom itself.
+    var mc = document.getElementById('mctl');
+    var lift = (mc && !mc.classList.contains('hide')) ? mc.offsetHeight + 18 : 0;
+    if(bb && ctl) ctl.style.marginBottom = (lift + 10 + bb.offsetHeight + 8) + 'px';
+  }catch(e){}
+}
+// The settings popover lived inside #shwrap (z-index 4), so the date
+// panel (#mctl, z-index 6) always rendered above it — the popover
+// opened UNDER the date settings. Move it to the body (fixed,
+// z-index 8, above the bottom bar) once the DOM is ready. Its wiring
+// is all by id, so the move changes nothing else.
+function shMoveSettingsPop(){
+  try{
+    var ss = document.getElementById('shadowSettings');
+    if(ss && ss.parentNode !== document.body) document.body.appendChild(ss);
+  }catch(e){}
+}
+// Bottom bar: the date button opens the native picker, and the bar
+// folds. The date input itself stays in the DOM (visually hidden) so
+// its existing onchange wiring keeps working; the button is its
+// visible, year-free face (M/D(曜), set by applyDate).
+function shInitBottomBar(){
+  try{
+    var mc = document.getElementById('mctl');
+    var mdb = document.getElementById('mdateBtn');
+    var md = document.getElementById('mdate');
+    if(mdb && md){
+      mdb.addEventListener('click', function(){
+        if(typeof md.showPicker === 'function'){ try{ md.showPicker(); return; }catch(e){} }
+        // Old browser (no showPicker): fall back to the native input.
+        if(mc) mc.classList.add('show-native-date');
+      });
+    }
+    var mf = document.getElementById('mfold');
+    if(mc && mf){
+      var applyFold = function(folded){
+        mc.classList.toggle('folded', folded);
+        mf.setAttribute('aria-expanded', folded ? 'false' : 'true');
+        mf.setAttribute('aria-label', folded ? '下部バーを開く' : '下部バーをたたむ');
+        try{ localStorage.setItem('fkBottomFolded', folded ? '1' : '0'); }catch(e){}
+        try{ shFitBottom(); }catch(e){}
+        try{ shFitAttrib(); }catch(e){}
+      };
+      mf.addEventListener('click', function(){ applyFold(!mc.classList.contains('folded')); });
+      var folded = false;
+      try{ folded = localStorage.getItem('fkBottomFolded') === '1'; }catch(e){}
+      if(folded) applyFold(true);
+    }
   }catch(e){}
 }
 // The app's date decides the dia: when applyDate runs while the shadow
@@ -22621,6 +22808,8 @@ document.addEventListener('DOMContentLoaded', function(){
   if(tin) tin.addEventListener('change', function(){ if(shActive) shSyncFromApp(); });
   window.addEventListener('resize', function(){ if(typeof view!=='undefined' && view==='map'){ shFitTop(); if(shActive){ shFitAttrib(); shFitBottom(); } } });
   if(typeof syncLabelSeg==='function'){ try{ syncLabelSeg(); }catch(e){} }
+  shMoveSettingsPop();
+  shInitBottomBar();
   shUpdateBtn();
 });
 
