@@ -546,6 +546,13 @@ header h1{margin:0;font-size:19px;letter-spacing:.03em}.mb{min-width:44px;paddin
    buttons + the switch already override it with none -- the date button
    did not. box-shadow:none here only; shape, size and tap target stay. */
 #mctl #mdateBtn{flex:none;padding:0 8px;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;box-shadow:none}
+/* The map control buttons (round 18): the NavigationControl buttons
+   (zoom in/out, compass/pitch, top-left) carry MapLibre's default
+   box-shadow:0 0 0 2px rgba(0,0,0,.1), which looks out of place next
+   to the frameless symbol buttons (round 15). box-shadow:none here,
+   scoped to #shwrap so only the driving view's map controls lose
+   their shadow; size, position and function are unchanged. */
+#shwrap .maplibregl-ctrl-group{box-shadow:none}
 #mctl #mdate{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 #mctl.show-native-date #mdate{position:static;width:auto;height:auto;opacity:1;pointer-events:auto}
 #mctl.show-native-date #mdateBtn{display:none}
@@ -3659,9 +3666,9 @@ function setMode(m){
   map.setLayoutProperty('bldg-2d','visibility', is3d? 'none':'visible');
   map.setLayoutProperty('bldg-2d-line','visibility', is3d? 'none':'visible');
   map.easeTo({pitch: is3d? 55:0, duration:700});
-  // Apply the 3D transparency right away (round 13): the old code
-  // left it to the next trainLoop frame, and with x-ray off the
-  // buildings stayed nearly opaque (see syncXray).
+  // Apply the x-ray transparency right away (round 13): the old code
+  // left it to the next trainLoop frame, so a mode switch showed the
+  // stale building opacity for a frame (see syncXray).
   if(typeof syncXray==='function'){ try{ syncXray(); }catch(e){} }
 }
 
@@ -21923,13 +21930,16 @@ function syncXray(){
   var on = state.mode==='3d' && xrayOn;
   try{
     if(map.getLayer('osm')) map.setPaintProperty('osm','raster-opacity', on ? 0.35 : 1);
-    // 3D buildings are translucent whenever in 3D (round 13): the
-    // old code only did this with x-ray on, so with the "show
-    // underground trains" box off they were 0.92 — nearly opaque —
-    // and trains behind them vanished. The x-ray switch still
-    // controls the dimmed basemap + the underground silhouette;
-    // the buildings stay see-through in 3D either way.
-    if(layersReady && map.getLayer('bldg-3d')) map.setPaintProperty('bldg-3d','fill-extrusion-opacity', state.mode==='3d' ? 0.30 : 0.92);
+    // Round 19: the "show underground trains" switch makes the 3D
+    // buildings transparent (0.30) so the trains show through them;
+    // with it off they are opaque (0.92) — a normal solid 3D city.
+    // Round 13 had made them 0.30 whenever in 3D, so the switch did
+    // nothing to the buildings (it only dimmed the basemap + showed
+    // the silhouette, which matches no car while the layout is flat).
+    // The round-14 car-before-building order is what makes the
+    // transparency work: a 0.30 building in front blends over the
+    // car, a building behind still fails the depth test.
+    if(layersReady && map.getLayer('bldg-3d')) map.setPaintProperty('bldg-3d','fill-extrusion-opacity', on ? 0.30 : 0.92);
     if(map.getLayer('train-cars-xray')) map.setLayoutProperty('train-cars-xray','visibility', on ? 'visible' : 'none');
   }catch(e){}
 }
