@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <style>
-:root{--bg:#f3f7fd;--panel:#fff;--band:#e4edf9;--ink:#14263d;--mute:#5b6f87;--car:#2f7fd0;--line:#b2c4da;--rule:#d6e2f1;--acc:#1d64c8;--accf:#fff;--lc:#2a78d6;--stn:#8593a3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#f3f7fd;--panel:#fff;--band:#e4edf9;--ink:#14263d;--mute:#5b6f87;--car:#2f7fd0;--line:#b2c4da;--rule:#d6e2f1;--acc:#1d64c8;--accf:#fff;--lc:#2a78d6;--stn:#8593a3;--chip:var(--band);--border:var(--line);--text:var(--ink);--panel2:var(--band);--accent:var(--acc);--track:var(--rule);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1522;--panel:#142132;--band:#1a2b42;--ink:#e2ecf8;--mute:#8aa0ba;--car:#4f93e0;--line:#3a5272;--rule:#233750;--acc:#6cacf5;--accf:#06203f;--lc:#4f93e0;--stn:#9aa8b8}}
 :root[data-theme="dark"]{--bg:#0c1522;--panel:#142132;--band:#1a2b42;--ink:#e2ecf8;--mute:#8aa0ba;--car:#4f93e0;--line:#3a5272;--rule:#233750;--acc:#6cacf5;--accf:#06203f;--lc:#4f93e0;--stn:#9aa8b8}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -210,6 +210,55 @@ h1{letter-spacing:.05em}
 #dbar #dtoday{font-size:13px}
 #sv .bar button,#sv .bar select{min-height:32px}
 #sv #sstn{font-size:13px}
+/* UI統一 (round 15): アプリ全体を走行ビューの設定UI (#shadowSettings) の
+   デザイン言語で揃える。ピル型セグメント (.seg.pill: 淡い容器・角丸999px・
+   padding 3px、ボタン32px／13px・透明・選択中はアクセント塗り)、トグル
+   スイッチ (.tsw: 34×20pxトラック＋16pxノブ、オン時はアクセント塗り)、
+   枠なしの記号ボタン (×・‹・›など: 枠・背景・影なし、タップの当たりは
+   維持)。見た目だけ: .on/.active の付け替えも data-* もハンドラも触らない。
+   設定ポップオーバーは #shwrap 内で --chip/--border/--text が解決するが、
+   アプリ全体では未定義だったため、:root にフォールバックを足してある
+   (これで下部バーのセグメント容器とリアルタイム・スイッチのトラックも
+   表示されるようになる — 従来は背景透明・枠なしで、スイッチのノブだけが
+   浮いて見えていた)。 */
+.seg.pill{flex:none;display:inline-flex;background:var(--band);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+.seg.pill button{flex:1;min-width:0;border:0;border-radius:999px;min-height:32px;padding:0 12px;background:transparent;color:var(--ink);font-size:13px;font-weight:700;box-shadow:none}
+.seg.pill button.on,.seg.pill button.active{background:var(--acc);color:var(--accf);border-color:var(--acc)}
+.seg.pill .seg-lab{display:inline-flex;align-items:center;flex:none;font-size:13px;font-weight:700;color:var(--mute);padding:0 2px 0 8px}
+.hbar .seg.pill{background:var(--band);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+.hbar .seg.pill button{border:0;border-radius:999px;min-height:32px;padding:0 12px;background:transparent;color:var(--ink);font-size:13px;font-weight:700;box-shadow:none}
+.hbar .seg.pill button.on{background:var(--acc);color:var(--accf)}
+/* トグルスイッチ (リアルタイム・スイッチと同じ形): 34×20pxのトラック＋
+   16pxノブ、オン時はアクセント塗り。 */
+#dg .bar button.tsw{flex:none;width:34px;height:20px;min-height:0;padding:0;border-radius:999px;border:1px solid var(--line);background:var(--band);box-shadow:none;position:relative;cursor:pointer}
+#dg .bar button.tsw i{position:absolute;top:1px;left:1px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:left .15s}
+#dg .bar button.tsw[aria-checked="true"]{background:var(--acc);border-color:var(--acc)}
+#dg .bar button.tsw[aria-checked="true"] i{left:15px}
+#dg .dg-sw{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;min-height:32px}
+/* ダイヤグラムのツールバーも設定UIの32pxピルに揃える (見た目だけ)。 */
+#dg .bar button{min-height:32px;font-size:13px;border-radius:999px;padding:0 12px}
+/* 枠なしの記号ボタン (round 15): 閉じる→×、‹・›などの記号だけのボタンは
+   枠・背景・影をなくしてシンプルに。タップの当たり (高さ・幅・padding)
+   は変えない。 */
+#shadowSettings #btnSettingsClose{border:0;background:transparent;box-shadow:none;font-size:20px;line-height:1;color:var(--mute)}
+#shwrap #ttClose{border:0;background:transparent;box-shadow:none;font-size:20px;line-height:1;color:var(--mute)}
+#sh #cls{border:0;background:transparent;box-shadow:none;font-size:22px;line-height:1;color:var(--mute)}
+#mclose{border:0;background:transparent;box-shadow:none;font-size:22px;line-height:1;color:var(--mute)}
+#dbar #dprev,#dbar #dnext{border:0;background:transparent;box-shadow:none}
+#sv #sprev,#sv #snext{border:0;background:transparent;box-shadow:none}
+.hbar [data-hs]{border:0;background:transparent;box-shadow:none;font-size:20px}
+#dbar #pmap{border:0;background:transparent;box-shadow:none}
+#mctl #mfold{border:0;background:transparent;box-shadow:none}
+/* その他のツールバーのボタンもピル型に (見た目だけ、44pxは維持)。 */
+#dbar select,#dbar input{border-radius:999px}
+#sv #sstn{border-radius:999px}
+#adm button{border-radius:999px}
+#ov button{border-radius:999px}
+#pop .pc button{border-radius:999px}
+#gm button{border-radius:999px}
+#fv button{border-radius:999px}
+#menu #msave{border-radius:999px}
+#sh .tabs button{border-radius:999px;min-height:32px;font-size:13px;padding:0 12px}
 .abar{position:fixed;left:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom,0px));z-index:5;background:var(--panel);border-top:1px solid var(--rule);padding:8px 14px;max-height:40vh;overflow:auto}
 .amsg{font-size:12px;margin-bottom:6px}.abar .row{margin:0}
 .ac{padding:10px;margin:10px 0;background:var(--panel);border:1px solid var(--rule);border-radius:10px;display:flex;flex-direction:column;gap:8px}
@@ -607,10 +656,10 @@ body.sh-open #svc{z-index:6}
 <div id="auth" class="wrap" style="padding:84px 20px;text-align:center"><h1 style="font-size:28px;color:var(--hd);margin:0">フクチカナビ</h1><p class="mute" style="margin:12px 0 26px">XまたはGoogleのアカウントでログインすると、運用や列車の位置を見られます</p><button id="xlogin" type="button" class="xb" style="margin:0 auto;min-width:250px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>Xでログイン</button><button id="glogin" type="button" class="gb2" style="margin:10px auto 0;min-width:250px"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Googleでログイン</button><div id="aerr" class="mute" role="alert" style="margin-top:14px"></div></div>
 <div id="dbar" class="hide"><button id="dprev" aria-label="前の日">‹</button><input id="dsel" type="date" aria-label="日付"><button id="dnext" aria-label="次の日">›</button><button id="dtoday">今日</button><button id="pmap" class="ib hide" aria-label="地図から選ぶ" title="地図から選ぶ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg></button><select id="ddia" class="hide" aria-label="ダイヤ"></select><span id="dinfo"></span></div>
 <div id="drop" class="hide"><h2>路線を選んでください</h2><div id="lines" class="tiles"></div><div id="lmsg" class="mute" style="margin-top:12px"></div></div>
-<section id="rs" class="hide"><div class="bar"><span id="rmsg" class="mute">運用の行をタップで運用の一覧、列車のマスをタップで時刻</span><button id="lmb2" type="button" style="margin-left:auto">表示: 列番</button></div><div class="bar" style="padding-top:0"><input id="rq" type="search" placeholder="列車番号・運用・編成で検索" aria-label="運用を検索" style="flex:1;min-width:0"></div><div id="rt"></div></section>
+<section id="rs" class="hide"><div class="bar"><span id="rmsg" class="mute">運用の行をタップで運用の一覧、列車のマスをタップで時刻</span><div class="seg pill" id="lmb2seg" role="group" aria-label="列車の表示" style="margin-left:auto"><button type="button" data-label="no" class="on">列番</button><button type="button" data-label="dest">行先</button></div></div><div class="bar" style="padding-top:0"><input id="rq" type="search" placeholder="列車番号・運用・編成で検索" aria-label="運用を検索" style="flex:1;min-width:0"></div><div id="rt"></div></section>
 <section id="tv" class="hide"><div class="bar" style="padding-bottom:0"><div class="seg" id="ttmode" style="width:230px"><button data-tt="st" class="on">駅時刻表</button><button data-tt="pt">通過時刻表</button></div></div>
 <section id="sv" class="hide"><div class="bar"><button id="sprev" aria-label="前の駅" style="font-size:20px;min-width:44px">‹</button><select id="sstn" aria-label="駅" style="flex:1;min-width:0"></select><button id="snext" aria-label="次の駅" style="font-size:20px;min-width:44px">›</button></div>
-<div class="bar" style="padding-top:0"><div class="seg" id="sdirs" style="width:150px"><button data-sd="0" class="on">下り</button><button data-sd="1">上り</button></div><span id="smeta" class="mute"></span></div><div id="shb" class="bar" style="padding-top:0"></div>
+<div class="bar" style="padding-top:0"><div class="seg" id="sdirs" style="width:150px"><button data-sd="0" class="on">下り</button><button data-sd="1">上り</button></div><span id="smeta" class="mute"></span></div><div id="shb" class="bar" style="padding:5px 14px"></div>
 <details class="pfilters"><summary>絞り込み（時刻・編成）</summary><div class="bar" style="padding:0 0 8px;flex-direction:column;align-items:stretch;gap:8px"><label class="mute" style="display:flex;align-items:center;gap:4px">時刻<input id="sftime" type="time" style="width:6.5em" aria-label="時刻(から)">〜<input id="sttime" type="time" style="width:6.5em" aria-label="時刻(まで)"></label><div id="sfmc" class="fmcks" aria-label="編成で絞り込む"></div></div></details>
 <div id="sbody"></div></section>
 <section id="pv" class="hide"><div class="bar" style="padding-bottom:0"><span id="pfrom" class="mute" style="white-space:nowrap"></span><input id="pslider" type="range" min="0" max="1000" value="500" step="10" aria-label="地点の位置" style="flex:1;min-width:0"><span id="pto" class="mute" style="white-space:nowrap"></span></div>
@@ -618,7 +667,7 @@ body.sh-open #svc{z-index:6}
 <div class="bar" id="pnotebar" style="padding-top:2px"><span id="pnote" class="mute"></span></div>
 <details class="pfilters"><summary>絞り込み（時刻・編成）</summary><div class="bar" style="padding:0 0 8px;flex-direction:column;align-items:stretch;gap:8px"><label class="mute" style="display:flex;align-items:center;gap:4px">時刻<input id="pftime" type="time" style="width:6.5em" aria-label="時刻(から)">〜<input id="pttime" type="time" style="width:6.5em" aria-label="時刻(まで)"></label><div id="pfmc" class="fmcks" aria-label="編成で絞り込む"></div><span id="pmeta" class="mute"></span></div></details>
 <div id="pbody" style="padding:0 14px 100px"></div></section></section>
-<section id="dg" class="hide"><div class="bar" style="padding-bottom:0"><button id="dgminus" aria-label="横を縮小" style="min-width:44px">横－</button><button id="dgplus" aria-label="横を拡大" style="min-width:44px">横＋</button><button id="dgminusv" aria-label="縦を縮小" style="min-width:44px">縦－</button><button id="dgplusv" aria-label="縦を拡大" style="min-width:44px">縦＋</button><button id="dgreset">100%</button><button id="dgnow">今</button><button id="dgnum" class="on" aria-pressed="true">列車番号</button><button id="dgfull">全画面</button><span id="dgmeta" class="mute" style="margin-left:auto"></span></div>
+<section id="dg" class="hide"><div class="bar" style="padding-bottom:0"><div class="seg pill" role="group" aria-label="横の倍率"><span class="seg-lab">横</span><button id="dgminus" type="button" aria-label="横を縮小">－</button><button id="dgplus" type="button" aria-label="横を拡大">＋</button></div><div class="seg pill" role="group" aria-label="縦の倍率"><span class="seg-lab">縦</span><button id="dgminusv" type="button" aria-label="縦を縮小">－</button><button id="dgplusv" type="button" aria-label="縦を拡大">＋</button></div><button id="dgreset">100%</button><button id="dgnow">今</button><span class="dg-sw"><span>列車番号</span><button id="dgnum" type="button" class="tsw on" role="switch" aria-checked="true" aria-label="列車番号"><i></i></button></span><span class="dg-sw"><span>全画面</span><button id="dgfull" type="button" class="tsw" role="switch" aria-checked="false" aria-label="全画面"><i></i></button></span><span id="dgmeta" class="mute" style="margin-left:auto"></span></div>
 <div id="dgwrap"><div id="dgtop"><div id="dgcorner"></div><div id="dgthead"><div id="dgtheadIn"></div></div></div><div id="dgmid"><div id="dgside"><div id="dgsideIn"></div></div><div id="dgscroll"><div id="dgzoom"><svg id="dgsvg" role="img" aria-label="ダイヤグラム"></svg></div></div></div></div></section>
 <section id="fv" class="hide"><div class="bar"><input id="fq" type="search" placeholder="編成番号・所属・車号で検索" aria-label="編成を検索" style="flex:1;min-width:0"><button id="fadm" class="hide">編成を管理</button></div><div id="fl" style="padding:0 14px 100px"></div></section>
 <div id="gm" class="hide"><div class="bar" style="padding-bottom:0"><button id="gmback">‹ 通過時刻表に戻る</button><b style="font-size:16px">地図から地点を選ぶ</b></div>
@@ -659,7 +708,7 @@ body.sh-open #svc{z-index:6}
   <aside id="shadowSettings" class="settings-pop hide" aria-label="設定">
     <div class="settings-head">
       <h2>影・表示の設定</h2>
-      <button class="legend-btn" id="btnSettingsClose" type="button">閉じる</button>
+      <button class="legend-btn" id="btnSettingsClose" type="button" aria-label="閉じる">×</button>
     </div>
     <div class="subcontrols">
       <label class="toggle"><input type="checkbox" id="chkShadow" checked> 建物の影</label>
@@ -695,7 +744,7 @@ body.sh-open #svc{z-index:6}
         <h2 id="ttTitle">列車時刻表</h2>
         <div class="ts-dest" id="ttDest"></div>
       </div>
-      <button class="legend-btn" id="ttClose" type="button">閉じる</button>
+      <button class="legend-btn" id="ttClose" type="button" aria-label="閉じる">×</button>
     </div>
     <div id="ttBody"></div>
   </section>
@@ -990,7 +1039,7 @@ const statusOf=tr=>{const w=where(tr,T);return w?(w.wait?`${M.st[w.at].name} で
 function openSheet(o){sh=o;$('#sheet').classList.remove('hide');renderSheet()}
 function closeSheet(){sh=null;selIds=new Set();$('#sheet').classList.add('hide');draw()}
 function renderSheet(){
-  if(sh.type==='terms'){$('#sh').innerHTML=`<div><b style="font-size:18px">利用規約</b><div class="mute">最終更新: 2026年11月28日</div></div><button id="cls">閉じる</button>`;
+  if(sh.type==='terms'){$('#sh').innerHTML=`<div><b style="font-size:18px">利用規約</b><div class="mute">最終更新: 2026年11月28日</div></div><button id="cls" aria-label="閉じる">×</button>`;
     $('#sb').innerHTML=`<div style="font-size:14px;line-height:1.8">
     <h3>1. このアプリについて</h3><p>フクチカナビは、福岡市地下鉄空港線・箱崎線とJR筑肥線の時刻表をもとに、運用一覧・在線位置・駅時刻表・通過時刻表・編成表を見られるアプリです。個人が時刻表データをもとに作ったもので、福岡市交通局やJR九州の公式アプリではありません。</p>
     <h3>2. アカウント連携</h3><p>XまたはGoogleのアカウントでログインして使います。ログインにはSupabaseの認証を使い、パスワードはこのアプリでは扱いません。ログインすると、編成の投稿やアカウント名の変更ができます。アカウント名は、編成を投稿したときに投稿者としてほかの利用者にも表示されます。本名やメールアドレスなど、個人が特定できる情報は入れないでください。空にして保存すると、初期の名前に戻ります。ログアウトは、いつでもメニューからできます。</p>
@@ -1007,7 +1056,7 @@ function renderSheet(){
     const trs=sh.ids.map(i=>cur[i]),tr=trs[sh.act],R=tr.route,ty=M.types[tr.ty]||{name:'',col:'var(--ink)'},a=R[tr.fs],b=R[tr.ls];
     const rows=trRows(tr);secShiftRows=rows;
     const sec=secFit(tr),ao=sec&&sec.times.get(pk(a.s)),bo=sec&&sec.times.get(pk(b.s));
-    $('#sh').innerHTML=`<div><div><b style="color:${ty.col}">${esc(ty.name)}</b> ${esc(tr.name)} ${tr.dir?'上り':'下り'}</div><div class="mute">${S(a.s)} ${ao&&ao.d!=null?fmtS(ao.d):fmt(a.d)} → ${S(b.s)} ${bo&&bo.a!=null?fmtS(bo.a):fmt(b.a)}</div><div id="sst"></div>${trs.length>1?'<div class="tabs">'+trs.map((t,i)=>`<button data-act="${i}" ${i===sh.act?'style="border-color:var(--acc)"':''}>${esc((M.types[t.ty]||{}).name)} ${esc(t.name)||fmt(t.t0)}</button>`).join('')+'</div>':''}</div><button id="cls">閉じる</button>`;
+    $('#sh').innerHTML=`<div><div><b style="color:${ty.col}">${esc(ty.name)}</b> ${esc(tr.name)} ${tr.dir?'上り':'下り'}</div><div class="mute">${S(a.s)} ${ao&&ao.d!=null?fmtS(ao.d):fmt(a.d)} → ${S(b.s)} ${bo&&bo.a!=null?fmtS(bo.a):fmt(b.a)}</div><div id="sst"></div>${trs.length>1?'<div class="tabs">'+trs.map((t,i)=>`<button data-act="${i}" ${i===sh.act?'style="border-color:var(--acc)"':''}>${esc((M.types[t.ty]||{}).name)} ${esc(t.name)||fmt(t.t0)}</button>`).join('')+'</div>':''}</div><button id="cls" aria-label="閉じる">×</button>`;
     $('#sb').innerHTML=`<div id="pst"></div>${secBoxHtml(sec)}${secTrTable(tr,rows,sec)}`;
     const sl=$('#secslide');
     if(sl){const v=$('#secslidev');if(v)v.innerHTML=ao&&ao.d!=null?fmtS(ao.d):fmt(a.d);sl.addEventListener('input',()=>secShiftUpdate(tr,+sl.value))}
@@ -1015,7 +1064,7 @@ function renderSheet(){
   }else{
     const i=sh.i,key=pk(i),T2=stTable(key,ttDir,ttHr);ttHrs=T2.hrs;
     const tset=[...(stops().get(key)||[])].filter(t=>!hideTT.has(t)).sort((a,b)=>a-b);
-    $('#sh').innerHTML=`<div style="flex:1;min-width:0"><b style="font-size:18px">${S(i)}</b><div class="mute">${tset.length?'停車: '+tset.map(t=>{const ty=M.types[t]||{name:'',col:'var(--ink)'};return `<b style="color:${ty.col}">${esc(ty.name)}</b>`}).join(' '):'停車する列車なし'}</div><div class="seg" id="dirs" style="margin-top:8px;max-width:240px"><button data-dir="0" class="${ttDir?'':'on'}">下り</button><button data-dir="1" class="${ttDir?'on':''}">上り</button></div></div><button id="cls">閉じる</button>`;
+    $('#sh').innerHTML=`<div style="flex:1;min-width:0"><b style="font-size:18px">${S(i)}</b><div class="mute">${tset.length?'停車: '+tset.map(t=>{const ty=M.types[t]||{name:'',col:'var(--ink)'};return `<b style="color:${ty.col}">${esc(ty.name)}</b>`}).join(' '):'停車する列車なし'}</div><div class="seg pill" id="dirs" style="margin-top:8px;max-width:240px"><button data-dir="0" class="${ttDir?'':'on'}">下り</button><button data-dir="1" class="${ttDir?'on':''}">上り</button></div></div><button id="cls" aria-label="閉じる">×</button>`;
     $('#sb').innerHTML=hourBar()+T2.html;
   }
 }
@@ -1334,13 +1383,13 @@ $('#dgplusv').onclick=()=>dgSetZoom(dgKx,dgKy*1.4);
 $('#dgminusv').onclick=()=>dgSetZoom(dgKx,dgKy/1.4);
 $('#dgreset').onclick=()=>{dgKx=1;dgKy=1;renderDg();const sc=$('#dgscroll');sc.scrollLeft=0;sc.scrollTop=0;dgSyncHeads()};
 $('#dgnow').onclick=dgGoNow;
-$('#dgnum').onclick=e=>{dgNum=!dgNum;$('#dgwrap').classList.toggle('nonum',!dgNum);e.currentTarget.classList.toggle('on',dgNum);e.currentTarget.setAttribute('aria-pressed',String(dgNum))};
+$('#dgnum').onclick=e=>{dgNum=!dgNum;$('#dgwrap').classList.toggle('nonum',!dgNum);e.currentTarget.classList.toggle('on',dgNum);e.currentTarget.setAttribute('aria-checked',String(dgNum))};
 function dgToggleFull(){ // ダイヤグラムを全画面で表示する(もう一度押すと戻る)
   const el=$('#dg');if(!el)return;
   if(document.fullscreenElement){if(document.exitFullscreen)document.exitFullscreen()}
   else if(el.requestFullscreen)el.requestFullscreen()}
 $('#dgfull').onclick=dgToggleFull;
-document.addEventListener('fullscreenchange',()=>{const b=$('#dgfull');if(b)b.classList.toggle('on',!!document.fullscreenElement)});
+document.addEventListener('fullscreenchange',()=>{const b=$('#dgfull');if(b){b.classList.toggle('on',!!document.fullscreenElement);b.setAttribute('aria-checked',String(!!document.fullscreenElement))}});
 const dgPtrs=new Map();let dgPinch0=null,dgDown=null; // ピンチ(2本指)とタップの区別
 $('#dgscroll').addEventListener('pointerdown',e=>{
   dgPtrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -1560,7 +1609,7 @@ $('#fadm').onclick=()=>admOpen('fm');
 $('#fv').addEventListener('click',e=>{const h=e.target.closest('[data-fh]');if(h)openSheet({type:'fmh',n:h.dataset.fh})});
 async function renderFmh(){ // 編成の運用の履歴(最近の投稿)
   const n=sh.n,f=fmReg(n);
-  $('#sh').innerHTML=`<div><b style="font-size:17px">${esc(n)} の運用の履歴</b><div class="mute">最近60件の投稿</div></div><button id="cls">閉じる</button>`;$('#sb').innerHTML='<div class="mute">読み込み中…</div>';
+  $('#sh').innerHTML=`<div><b style="font-size:17px">${esc(n)} の運用の履歴</b><div class="mute">最近60件の投稿</div></div><button id="cls" aria-label="閉じる">×</button>`;$('#sb').innerHTML='<div class="mute">読み込み中…</div>';
   const {data,error}=await sb.from('formation_posts').select('service_date,unit,remark,replaced,created_at,user_id').eq('file',lineFile).eq('formation',f?f.number:n).order('service_date',{ascending:false}).order('created_at',{ascending:false}).limit(60);
   if(!error)await refreshNames(data.map(p=>p.user_id));
   if(!sh||sh.type!=='fmh'||sh.n!==n)return;
@@ -2435,7 +2484,7 @@ const CFG_EXAMPLE=String.raw`{
 }`;
 function renderCfg(){
   const I=M.cfgInfo||{status:'none',errors:[],warns:[]},li=(a,c)=>a.length?`<ul class="cl ${c}">${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
-  $('#sh').innerHTML='<div><b style="font-size:17px">路線の詳細設定</b></div><button id="cls">閉じる</button>';
+  $('#sh').innerHTML='<div><b style="font-size:17px">路線の詳細設定</b></div><button id="cls" aria-label="閉じる">×</button>';
   const seen=new Map(),sts=[];M.st.forEach((s,i)=>{const u=M.cn(i);if(seen.has(u))return;seen.set(u,1);const k=sts.filter(x=>x.name===s.name).length+1;sts.push({name:s.name,k})});
   const dup=new Map();for(const x of sts)dup.set(x.name,(dup.get(x.name)||0)+1);
   const opsL=(cur.ops||[]).map(o=>o.trains.length?`${o.key}  ${M.st[o.trains[0].route[o.trains[0].fs].s].name}→${M.st[o.trains[o.trains.length-1].route[o.trains[o.trains.length-1].ls].s].name} ${o.trains.length}本${o.group?'  ['+o.group+']':''}`:`${o.key}  列車なし${o.group?'  ['+o.group+']':''}`);
@@ -2512,7 +2561,7 @@ function renderAdm(){
   const e=$('#adm');if(!e||!adm||!M)return;
   edToken++;if(ed&&ed.map){try{ed.map.remove()}catch(err){}ed.map=null;ed.layer=null} // 地図の線路タブの地図は、画面を作り直すときに消す
   const scopes=[['common','共通(全ダイヤ)'],...M.dias.map(d=>[d.name,d.name])];
-  const scopeBar=(adm.tab==='ops'||adm.tab==='grp')?`<div class="row" style="margin:0 0 8px;flex-wrap:wrap"><span class="mute">対象のダイヤ:</span><div class="seg" role="group" aria-label="対象のダイヤ" style="flex:1">${scopes.map(([k,l])=>`<button data-a="scope" data-s="${esc(k)}" class="${adm.scope===k?'on':''}" aria-pressed="${adm.scope===k}">${esc(l)}</button>`).join('')}</div></div>`:'';
+  const scopeBar=(adm.tab==='ops'||adm.tab==='grp')?`<div class="row" style="margin:0 0 8px;flex-wrap:wrap"><span class="mute">対象のダイヤ:</span><div class="seg pill" role="group" aria-label="対象のダイヤ" style="flex:1">${scopes.map(([k,l])=>`<button data-a="scope" data-s="${esc(k)}" class="${adm.scope===k?'on':''}" aria-pressed="${adm.scope===k}">${esc(l)}</button>`).join('')}</div></div>`:'';
   e.innerHTML=`<div class="wrap" style="padding:10px 14px 150px"><div class="row" style="margin:0 0 8px"><button data-a="back">‹ 戻る</button><b style="font-size:18px">管理者画面</b><span class="mute" style="margin-left:auto;font-size:12px">${esc(lineFile.replace(/\.oud2?$/i,''))}</span></div>${scopeBar}
   <div class="atabs" role="tablist">${TABS.map(([k,t])=>`<button role="tab" data-tab="${k}" class="${adm.tab===k?'on':''}" aria-selected="${adm.tab===k}">${t}</button>`).join('')}</div>
   <div id="apane">${admPane()}</div></div>${adm.tab!=='fm'?`<div class="abar"><div id="amsg" class="amsg">${admMsg()}</div><div class="row"><button class="pri" data-a="save">保存して反映</button><button data-a="reset">変更を破棄</button></div></div>`:''}`;
@@ -2598,7 +2647,7 @@ function admTrack(){
   const lines=edLines();
   return `<p class="mute">地図の上で線路の形をなぞって線を引くと、その線に沿った距離で通過時刻を計算します。線を引いていない区間は、駅同士の直線のままです。駅は自動で線の上に置かれます。駅の位置がおかしいときは、駅のマーカーをドラッグして直してください(駅の位置を直すだけでも、直線距離の精度が上がります)。引いた線の点は番号付きで出て、あとからドラッグして動かせます</p>
   <p class="steps"><b>手順</b> ①引く線を選ぶ → ②「線を引く」を押す → ③線路に沿って地図をタップする → ④下の「保存して反映」を押す</p>
-  <div class="row" style="flex-wrap:wrap"><span class="mute">引く線:</span><div class="seg" id="edlines" style="flex:1">${lines.map((_,li)=>`<button data-a="ed-line" data-i="${li}" class="${ed&&ed.lineIdx===li?'on':''}">${esc(edLineLabel(li))}</button>`).join('')}</div></div>
+  <div class="row" style="flex-wrap:wrap"><span class="mute">引く線:</span><div class="seg pill" id="edlines" style="flex:1">${lines.map((_,li)=>`<button data-a="ed-line" data-i="${li}" class="${ed&&ed.lineIdx===li?'on':''}">${esc(edLineLabel(li))}</button>`).join('')}</div></div>
   <div id="edmap" style="height:50vh;min-height:300px;margin:8px 0;border:1px solid var(--bd);border-radius:12px;overflow:hidden"></div>
   <div class="row" style="flex-wrap:wrap"><button data-a="ed-draw" id="eddraw" class="pri ${ed&&ed.drawing?'on':''}">線を引く</button><button data-a="ed-undo">1つ戻る</button><button data-a="ed-clear">この線をクリア</button><button data-a="ed-reset">線と駅の位置をリセット</button></div>
   <div id="edmsg" class="mute" role="status"></div>
@@ -2866,7 +2915,7 @@ function renderMenu(){
   <div class="row" style="margin:0"><input id="mname" type="text" maxlength="20" value="${esc(nameDraft!=null?nameDraft:NAMES.get(me)||'')}" placeholder="${esc(defName(me))}" aria-label="アカウント名" autocomplete="off" style="flex:1;min-width:0"><button id="msave" class="pri">保存</button></div>
   <div id="mnmsg" class="mute" role="status" style="font-size:12px;min-height:1.4em;margin-bottom:10px">本名やメールアドレスなどは、入れないでください。空にして保存すると、初期の名前(${esc(defName(me))})に戻ります</div>
   <div class="mute" style="font-size:12px;margin-bottom:4px">表示テーマ</div>
-  <div class="seg" role="radiogroup" aria-label="表示テーマ">${[['auto','自動'],['light','ライト'],['dark','ダーク']].map(([k,l])=>`<button data-th="${k}" role="radio" aria-checked="${t===k}" class="${t===k?'on':''}">${l}</button>`).join('')}</div>
+  <div class="seg pill" role="radiogroup" aria-label="表示テーマ">${[['auto','自動'],['light','ライト'],['dark','ダーク']].map(([k,l])=>`<button data-th="${k}" role="radio" aria-checked="${t===k}" class="${t===k?'on':''}">${l}</button>`).join('')}</div>
   <label class="opt" style="margin-top:6px"><input type="checkbox" data-mo="term" ${showTerm?'checked':''}>駅時刻表に、当駅止まりの列車を表示する</label>
   <h2>路線選択</h2><div id="mlines">${lineList===null?'<div class="mute">読み込み中…</div>':lineList.length?lineList.map(n=>`<button class="mi" data-line="${esc(n)}"${n===lineFile?' aria-current="true"':''}>${esc(n.replace(/\.oud2?$/i,''))}</button>`).join(''):'<div class="mute">路線がありません</div>'}</div>
   <h2>アプリについて</h2><button class="mi" data-terms="1">利用規約</button>
@@ -2890,10 +2939,11 @@ document.addEventListener('keydown',e=>{if(!menuOpen)return;if(e.key==='Escape')
   if(e.key==='Tab'){const f=[...$('#menu').querySelectorAll('button,input')];if(!f.length)return;const i=f.indexOf(document.activeElement);
     if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}});
 // ---- 在線位置の操作(右下): 列番/行先、リアルタイム、日付と時刻 ----
-function syncMctl(){const r=$('#rtb');if(!r)return;r.setAttribute('aria-checked',String(live));const m=labelMode==='dest'?'行先':'列番';document.querySelectorAll('#labelSegBar [data-label]').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-label')===labelMode)});const l2=$('#lmb2');if(l2){l2.textContent='表示: '+m;l2.setAttribute('aria-label','列車の表示を切り替え(いま: '+m+')')}}
+function syncMctl(){const r=$('#rtb');if(!r)return;r.setAttribute('aria-checked',String(live));const m=labelMode==='dest'?'行先':'列番';document.querySelectorAll('#labelSegBar [data-label]').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-label')===labelMode)});document.querySelectorAll('#lmb2seg [data-label]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-label')===labelMode)})}
 $('#rtb').onclick=()=>{if(live){live=false;syncMctl()}else goLive()};
 function toggleLabel(){labelMode=labelMode==='no'?'dest':'no';showNo=labelMode==='no';showDest=!showNo;try{localStorage.setItem('sMode',labelMode)}catch(e){}lastHtml=null;syncMctl();if(view==='map')draw();refresh()}
-$('#lmb2').onclick=toggleLabel;
+function setLabelMode(m){if(labelMode!==m)toggleLabel()}
+document.querySelectorAll('#lmb2seg [data-label]').forEach(function(b){b.onclick=function(){setLabelMode(b.getAttribute('data-label'))}});
 // ---- 運用一覧・駅時刻表の日付バーは、ページの一番上に埋め込む ----
 function placeDbar(v){const h=v==='roster'?$('#rs'):v==='tt'?$(ttMode==='st'?'#sv':'#pv'):v==='dg'?$('#dg'):null;if(h){h.prepend($('#dbar'));show('#dbar',true)}else show('#dbar',false);show('#pmap',v==='tt'&&ttMode==='pt')} // 地図アイコンは通過時刻表のときだけ、日付のよこに出る
 
@@ -2920,7 +2970,7 @@ async function saveName(){
 const hrRange=()=>[Math.floor(M.lo/3600),Math.floor(M.hi/3600)];
 function hourBar(){
   const [lo,hi]=hrRange();if(ttHr!=null)ttHr=Math.max(lo,Math.min(hi,ttHr));const hs=[];for(let h=lo;h<=hi;h++)hs.push(h);
-  return `<div class="hbar"><div class="seg" role="group" aria-label="時刻表の表示の単位"><button data-hm="day" class="${ttHr==null?'on':''}" aria-pressed="${ttHr==null}">1日</button><button data-hm="hour" class="${ttHr!=null?'on':''}" aria-pressed="${ttHr!=null}">1時間</button></div>${ttHr!=null?`<button data-hs="-1" aria-label="前の時間"${ttHr<=lo?' disabled':''}>‹</button><select data-hsel aria-label="時間">${hs.map(h=>`<option value="${h}"${h===ttHr?' selected':''}>${h%24}時台${h>=24?'(翌日)':''}</option>`).join('')}</select><button data-hs="1" aria-label="次の時間"${ttHr>=hi?' disabled':''}>›</button>`:''}</div>`}
+  return `<div class="hbar"><div class="seg pill" role="group" aria-label="時刻表の表示の単位"><button data-hm="day" class="${ttHr==null?'on':''}" aria-pressed="${ttHr==null}">1日</button><button data-hm="hour" class="${ttHr!=null?'on':''}" aria-pressed="${ttHr!=null}">1時間</button></div>${ttHr!=null?`<button data-hs="-1" aria-label="前の時間"${ttHr<=lo?' disabled':''}>‹</button><select data-hsel aria-label="時間">${hs.map(h=>`<option value="${h}"${h===ttHr?' selected':''}>${h%24}時台${h>=24?'(翌日)':''}</option>`).join('')}</select><button data-hs="1" aria-label="次の時間"${ttHr>=hi?' disabled':''}>›</button>`:''}</div>`}
 function ttHourAct(e,rerender){ // 1日/1時間の切り替え、前後の時間、時間の選択
   const [lo,hi]=hrRange(),b=e.target.closest('[data-hm],[data-hs]'),sl=e.target.closest('[data-hsel]');
   if(b&&b.dataset.hm==='day')ttHr=null;
@@ -2953,7 +3003,7 @@ async function loadNotices(){
 function renderSvc(){const e=$('#svc');if(!e)return;const n=notices[0],k=n&&Date.now()-new Date(n.created_at)<NOTICE_FRESH?SVC[n.status]:null;
   e.innerHTML=`<button id="svcb" class="svb" style="background:${k?k.c:'var(--band)'};color:${k?k.fg:'var(--ink)'}" aria-label="運行情報を開く"><b>運行情報</b><span class="svt">${k?esc(k.t):'投稿なし'}</span><span class="svn">${k?esc(n.note):'タップして投稿できます'}</span><span class="sva">${k?esc(agoText(n.created_at)):''}</span></button>`}
 function renderInf(){
-  $('#sh').innerHTML=`<div><b style="font-size:17px">運行情報</b><div class="mute">${esc(lineFile.replace(/\.oud2?$/i,''))}</div></div><button id="cls">閉じる</button>`;
+  $('#sh').innerHTML=`<div><b style="font-size:17px">運行情報</b><div class="mute">${esc(lineFile.replace(/\.oud2?$/i,''))}</div></div><button id="cls" aria-label="閉じる">×</button>`;
   const rows=notices.map(n=>{const k=SVC[n.status]||SVC.normal;return `<div class="po"><span class="sbd" style="background:${k.c};color:${k.fg}">${esc(k.t)}</span><span style="flex:1;min-width:0">${esc(n.note)}<div class="io">${esc(agoText(n.created_at))}  投稿: ${esc(nameOf(n.user_id))}</div></span>${n.user_id===me||isAdmin?`<button data-idel="${esc(n.id)}">取消</button>`:''}</div>`}).join('');
   $('#sb').innerHTML=`<div class="svo" role="radiogroup" aria-label="運行情報の種類">${Object.entries(SVC).map(([k,v])=>`<label class="svr${infDraft.s===k?' on':''}"><input type="radio" name="infs" value="${k}"${infDraft.s===k?' checked':''}><span class="sbd" style="background:${v.c};color:${v.fg}">${v.t}</span></label>`).join('')}</div>
   <label class="fl" style="margin-top:8px">備考(任意)<input id="inote" type="text" maxlength="200" value="${esc(infDraft.note)}" placeholder="例 ○○駅で信号のトラブルのため、遅れが出ています" autocomplete="off"></label>
@@ -22354,7 +22404,7 @@ function shOpenTrainSheet(tr){
 // all views in sync.
 function syncLabelSeg(){
   if(typeof labelMode==='undefined') return;
-  document.querySelectorAll('#labelSeg [data-label], #labelSegBar [data-label]').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-label')===labelMode); });
+  document.querySelectorAll('#labelSeg [data-label], #labelSegBar [data-label], #lmb2seg [data-label]').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-label')===labelMode); });
 }
 function shSetLabelMode(m){
   if(typeof labelMode==='undefined') return;
