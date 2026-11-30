@@ -85,24 +85,24 @@ header .seg button{color:var(--ink)}
 #ov{padding-bottom:90px}
 /* ---- 運用表はカード型（1運用＝1枚。クリックで運用の流れを開く）。試作 layout-proto.html と同じ形 ---- */
 #rt .gh{padding:14px 0 4px}
-#rt .opcard{background:var(--panel);border:1px solid var(--rule);border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.08),0 4px 14px rgba(0,0,0,.06);margin-bottom:10px;overflow:hidden}
-#rt .opcard .op-sum{display:block;width:100%;padding:10px 12px 9px;border:0;border-radius:0;background:var(--panel);color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-height:44px}
+#rt .opcard{background:var(--panel);border:1px solid var(--rule);border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.08),0 4px 14px rgba(0,0,0,.06);margin-bottom:8px;overflow:hidden}
+#rt .opcard .op-sum{display:block;width:100%;padding:8px 12px 7px;border:0;border-radius:0;background:var(--panel);color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-height:44px}
 #rt .opcard .op-sum:active{transform:none}
 #rt .opcard .op-sum:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 #rt .opcard .row1{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #rt .opcard .op-badge{font-size:13px;font-weight:800;color:#fff;background:var(--bc,#FF8040);border-radius:6px;padding:3px 7px;white-space:nowrap}
 #rt .opcard .cars-big{font-size:13px}
-#rt .opcard .cars-big b{font-size:22px;font-weight:800}
+#rt .opcard .cars-big b{font-size:20px;font-weight:800}
 #rt .opcard .ofm{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--mute)}
 #rt .opcard .ofm-circle{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--mute);color:var(--mute);font-size:11px;font-weight:700}
-#rt .opcard .ofm b{font-size:19px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+#rt .opcard .ofm b{font-size:18px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
 #rt .opcard .ofm .ofm-prev{font-size:10px;color:var(--mute);text-decoration:line-through}
-#rt .opcard .fm-face{flex:0 0 auto;width:30px;height:42px;object-fit:contain}
+#rt .opcard .fm-face{flex:0 0 auto;width:24px;height:34px;object-fit:contain}
 #rt .opcard .fm-face.gh0{opacity:.4}
-#rt .opcard .row2{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:7px}
+#rt .opcard .row2{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:5px}
 #rt .opcard .op-num{font-size:13px;white-space:nowrap}
 #rt .opcard .op-num b{font-size:30px;font-weight:800;line-height:1}
-#rt .opcard .depot{font-size:12px;line-height:1.5;color:var(--mute)}
+#rt .opcard .depot{font-size:11px;line-height:1.4;color:var(--mute)}
 #rt .opcard .depot b{color:var(--ink);font-weight:700}
 #rt .opcard .depot .tm{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 #rt .opcard .leg-num{display:inline-block;font-size:12px;font-weight:700;border-radius:5px;padding:2px 6px;white-space:nowrap;vertical-align:1px}
@@ -1156,8 +1156,8 @@ let showNo=true,showDest=false,showOp=true,showTerm=true,showFm=true; // 編成�
 try{showTerm=localStorage.getItem('sTerm')!=='0'}catch(e){}
 let labelMode='no';try{labelMode=localStorage.getItem('sMode')==='dest'?'dest':'no'}catch(e){}
 showNo=labelMode==='no';showDest=labelMode==='dest'; // 列車番号か行先のどちらか1つ
-// 事業者バッジ: 運用番号で判定(01〜14=JR九州、30〜59=福岡市交)。数字だけの名前でない運用(管理者の自作運用など)は、最初の番号付き列車の種別で判定する
-function opOperator(x){const m=/^(\d+)$/.exec(x.name||x.key||'');if(m)return +m[1]<30?{label:'JR九州',col:'#E60012'}:{label:'福岡市交',col:'#FF8040'};const t=(x.trains||[]).find(t=>t.name),nm=t?(M.types[t.ty]||{}).name:'';if(nm.indexOf('JR')>=0||nm==='快速')return{label:'JR九州',col:'#E60012'};return{label:'福岡市交',col:'#FF8040'}}
+// 事業者バッジ: 設定ファイルの groups から出す（運用一覧のグループ分けと同じ判定。applyCfgOps が x.group に入れた名前と色を使う）。どれにも入らない運用は「その他」（グレー）
+function opGroupBadge(x){const g=x.group||'';if(g){const c=grpColor(g);return{label:g,col:c||'#888'}}return{label:'その他',col:'#888'}}
 // 運用の両数: 回送でない最初の列車の種別が JR3両なら3両、それ以外6両(影マップの opCarsMap と同じルール)
 function opCars(x){const t=x.trains.find(t=>t.name);return t&&(M.types[t.ty]||{}).name.indexOf('JR3')>=0?3:6}
 // 最初／最後の列車: 列車番号だけを種別色のピルで囲い、種別と行先は黒文字で出す(番号のない回送はピルなし)
@@ -1171,11 +1171,11 @@ function groupNames(o){ // 運用のグループ分けがなければ []
   for(const x of o)if(x.group&&!names.includes(x.group))names.push(x.group);
   if(!names.length)return[];if(o.some(x=>!x.group))names.push('その他');return names}
 function opRow(x){const f=x.trains[0],l=x.trains[x.trains.length-1],fo=fmOf(x.key),gc=x.group&&grpColor(x.group);
-  const opd=opOperator(x);
+  const opd=opGroupBadge(x);
   const legs=x.trains.length?`<span class="depot">出庫：<b>${esc(S(f.route[f.fs].s))}</b> <span class="tm">${fmt(f.route[f.fs].d)}</span> ${legNum(f)}${legText(f)}<br>入庫：<b>${esc(S(l.route[l.ls].s))}</b> <span class="tm">${fmt(l.route[l.ls].a)}</span> ${legNum(l)}${legText(l)}</span>`:`<span class="depot">列車なし</span>`;
   return `<article class="opcard"${gc?` style="border-left:5px solid ${gc}"`:''}>
     <button type="button" class="op-sum" data-opi="${x.i}" data-opkey="${esc(x.key)}">
-      <span class="row1"><span class="op-badge" style="--bc:${opd.col}">${esc(opd.label)}</span><span class="cars-big"><b>${opCars(x)}</b> 両編成</span><span class="ofm"><span class="ofm-circle">編</span><b>${fo?esc(fo.f):'—'}</b>${fo&&fo.prev?`<span class="ofm-prev">${esc(fo.prev)}</span>`:''} 編成</span><img class="fm-face${fo?'':' gh0'}" src="${esc(fmIconUrl(fo&&fo.f))}" width="30" height="42" alt=""></span>
+      <span class="row1"><span class="op-badge" style="--bc:${opd.col}">${esc(opd.label)}</span><span class="cars-big"><b>${opCars(x)}</b> 両編成</span><span class="ofm"><span class="ofm-circle">編</span><b>${fo?esc(fo.f):'—'}</b>${fo&&fo.prev?`<span class="ofm-prev">${esc(fo.prev)}</span>`:''} 編成</span><img class="fm-face${fo?'':' gh0'}" src="${esc(fmIconUrl(fo&&fo.f))}" width="24" height="34" alt=""></span>
       <span class="row2"><span class="op-num"><b>${esc(x.name)}</b>${x.name.indexOf('運用')===0?'':' 運用'}</span>${legs}<span class="mag" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M15.8 15.8L20.5 20.5"/></svg></span></span>
     </button>
   </article>`}
