@@ -81,19 +81,53 @@ header h1{color:#fff}
 header button,header .btn{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
 header .seg button{color:var(--ink)}
 .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px}
-#rt{overflow:auto;padding:0 14px 100px;cursor:grab;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
-#rt.drag{cursor:grabbing;user-select:none}
+#rt{overflow:auto;padding:0 14px 100px;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
 #ov{padding-bottom:90px}
-table.ro{border-collapse:separate;border-spacing:0;width:max-content}
-.ro td{padding:2px;border:0;vertical-align:middle}
-.ro td.lf{padding:1px 4px 1px 0}
-.lb{display:flex;align-items:center;gap:6px;width:150px;min-height:42px;background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:3px 8px;cursor:pointer}
+/* ---- 運用表はカード型（1運用＝1枚。クリックで全列車のタイムラインに展開）。試作 layout-proto.html と同じ形 ---- */
+#rt .gh{padding:14px 0 4px}
+#rt .opcard{background:var(--panel);border:1px solid var(--rule);border-radius:18px;box-shadow:0 1px 3px rgba(0,0,0,.08),0 4px 14px rgba(0,0,0,.06);margin-bottom:14px;overflow:hidden}
+#rt .opcard .op-sum{display:block;width:100%;padding:14px 16px 12px;border:0;border-radius:0;background:var(--panel);color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-height:44px}
+#rt .opcard .op-sum:active{transform:none}
+#rt .opcard .op-sum:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+#rt .opcard .row1{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#rt .opcard .op-badge{font-size:15px;font-weight:800;color:#fff;background:var(--bc,#FF8040);border-radius:8px;padding:5px 10px;white-space:nowrap}
+#rt .opcard .cars-big{font-size:15px}
+#rt .opcard .cars-big b{font-size:28px;font-weight:800}
+#rt .opcard .ofm{display:inline-flex;align-items:center;gap:6px;font-size:15px;color:var(--mute)}
+#rt .opcard .ofm-circle{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--mute);color:var(--mute);font-size:13px;font-weight:700}
+#rt .opcard .ofm b{font-size:24px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+#rt .opcard .ofm .ofm-prev{font-size:11px;color:var(--mute);text-decoration:line-through}
+#rt .opcard .train-face{margin-left:auto;flex:0 0 auto;width:54px;height:42px;border-radius:10px 10px 4px 4px;position:relative;overflow:hidden;background:radial-gradient(circle 3px at 13px 34px,#ffe9a8 98%,transparent),radial-gradient(circle 3px at 41px 34px,#ffe9a8 98%,transparent),#dfe3e8;border:1.5px solid #9aa2ab}
+#rt .opcard .train-face::before{content:"";position:absolute;left:7px;right:7px;top:6px;height:14px;background:#2b3542;border-radius:5px}
+#rt .opcard .train-face::after{content:"";position:absolute;left:0;right:0;bottom:7px;height:5px;background:var(--fc,#0a6ebd)}
+#rt .opcard .row2{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+#rt .opcard .op-num{font-size:15px;white-space:nowrap}
+#rt .opcard .op-num b{font-size:42px;font-weight:800;line-height:1}
+#rt .opcard .depot{font-size:13px;line-height:1.6;color:var(--mute)}
+#rt .opcard .depot b{color:var(--ink);font-weight:700}
+#rt .opcard .leg-num{display:inline-block;font-size:14px;font-weight:700;border-radius:8px;padding:4px 9px;white-space:nowrap;vertical-align:1px}
+#rt .opcard .leg-tx{font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap}
+#rt .opcard .chev{margin-left:auto;font-size:18px;color:var(--mute);transition:transform .15s}
+#rt .opcard.open .chev{transform:rotate(180deg)}
+#rt .opcard .op-detail{display:none;border-top:1px solid var(--rule)}
+#rt .opcard.open .op-detail{display:block}
+#rt .opcard .all-count{font-size:13px;color:var(--mute);padding:12px 16px 0}
+#rt .opcard .wnote{margin:8px 16px 0}
+#rt .opcard ol.tl{list-style:none;margin:4px 0 0;padding:0 16px 6px;position:relative}
+#rt .opcard ol.tl::before{content:"";position:absolute;left:23px;top:8px;bottom:14px;width:2px;background:var(--rule)}
+#rt .opcard ol.tl li{display:flex;align-items:baseline;gap:8px;padding:9px 0;position:relative;line-height:1.5;cursor:pointer}
+#rt .opcard ol.tl li .dot{flex:0 0 10px;width:10px;height:10px;border-radius:50%;background:var(--c,#888);border:2px solid var(--panel);margin-left:2px;align-self:center}
+#rt .opcard ol.tl li .t{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;min-width:44px}
+#rt .opcard ol.tl li .num{font-size:15px;font-weight:700}
+#rt .opcard ol.tl li .ty{font-size:12px;color:var(--mute)}
+#rt .opcard ol.tl li .dest{font-size:14px}
+#rt .opcard ol.tl li .arr{font-size:12px;color:var(--mute);margin-left:auto;white-space:nowrap}
+#rt .opcard .op-note{font-size:12px;color:var(--mute);padding:2px 16px;line-height:1.6}
+#rt .opcard .op-detail-btn{margin:10px 16px 14px;min-height:44px}
 .fm{min-width:1.8em;text-align:center;font-size:18px;font-weight:700;color:var(--acc);font-variant-numeric:tabular-nums}
 .fm.none{color:var(--line);font-weight:400}
 .un{display:inline-block;background:var(--hd);color:#fff;border-radius:99px;padding:0 8px;font-size:13px;font-weight:700}
 .io{font-size:10px;color:var(--mute);line-height:1.3}
-.c{flex-direction:column;justify-content:center;gap:0;width:84px;min-height:40px;border:0;border-radius:5px;padding:2px 3px;line-height:1.2;font-variant-numeric:tabular-nums}
-.c b{font-size:15px}.c small{font-size:9px;max-width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pp{padding:8px 0 10px;border-bottom:1px solid var(--rule);margin-bottom:6px}
 .po{display:flex;gap:8px;align-items:center;padding:4px 0;border-top:1px solid var(--rule)}
 .po b{font-size:18px;min-width:2.2em}.po span{flex:1;min-width:0}
@@ -157,7 +191,6 @@ header .pri{background:#fff;color:var(--hd);border-color:#fff}
 .cx{margin:8px 0;padding:8px;background:var(--band);border-radius:6px;font-size:11px;line-height:1.5;overflow:auto;white-space:pre}
 .cx2{margin:6px 0;font-size:12px;line-height:1.7;color:var(--mute)}
 details{margin:8px 0}summary{cursor:pointer;font-weight:700;font-size:14px}
-.lb{width:196px}
 .fi{object-fit:contain;flex:none}.fi.gh0{opacity:.4}
 .fct{display:inline-flex;align-items:center;gap:4px}
 .fc{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--panel);border:1px solid var(--rule);border-radius:10px;margin-bottom:8px}
@@ -663,7 +696,7 @@ body.sh-open #svc{z-index:6}
 <div id="auth" class="wrap" style="padding:84px 20px;text-align:center"><h1 style="font-size:28px;color:var(--hd);margin:0">フクチカナビ</h1><p class="mute" style="margin:12px 0 26px">XまたはGoogleのアカウントでログインすると、運用や列車の位置を見られます</p><button id="xlogin" type="button" class="xb" style="margin:0 auto;min-width:250px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>Xでログイン</button><button id="glogin" type="button" class="gb2" style="margin:10px auto 0;min-width:250px"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Googleでログイン</button><div id="aerr" class="mute" role="alert" style="margin-top:14px"></div></div>
 <div id="dbar" class="hide"><button id="dprev" aria-label="前の日">‹</button><input id="dsel" type="date" aria-label="日付"><button id="dnext" aria-label="次の日">›</button><button id="dtoday">今日</button><button id="pmap" class="ib hide" aria-label="地図から選ぶ" title="地図から選ぶ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg></button><select id="ddia" class="hide" aria-label="ダイヤ"></select><span id="dinfo"></span></div>
 <div id="drop" class="hide"><h2>路線を選んでください</h2><div id="lines" class="tiles"></div><div id="lmsg" class="mute" style="margin-top:12px"></div></div>
-<section id="rs" class="hide"><div class="bar"><span id="rmsg" class="mute">運用の行をタップで運用の一覧、列車のマスをタップで時刻</span><div class="seg pill" id="lmb2seg" role="group" aria-label="列車の表示" style="margin-left:auto"><button type="button" data-label="no" class="on">列番</button><button type="button" data-label="dest">行先</button></div></div><div class="bar" style="padding-top:0"><input id="rq" type="search" placeholder="列車番号・運用・編成で検索" aria-label="運用を検索" style="flex:1;min-width:0"></div><div id="rt"></div></section>
+<section id="rs" class="hide"><div class="bar"><span id="rmsg" class="mute">運用のカードをタップで運用の流れ、列車をタップで時刻</span><div class="seg pill" id="lmb2seg" role="group" aria-label="列車の表示" style="margin-left:auto"><button type="button" data-label="no" class="on">列番</button><button type="button" data-label="dest">行先</button></div></div><div class="bar" style="padding-top:0"><input id="rq" type="search" placeholder="列車番号・運用・編成で検索" aria-label="運用を検索" style="flex:1;min-width:0"></div><div id="rt"></div></section>
 <section id="tv" class="hide"><div class="bar" style="padding-bottom:0"><div class="seg" id="ttmode" style="width:230px"><button data-tt="st" class="on">駅時刻表</button><button data-tt="pt">通過時刻表</button></div></div>
 <section id="sv" class="hide"><div class="bar"><button id="sprev" aria-label="前の駅" style="font-size:20px;min-width:44px">‹</button><select id="sstn" aria-label="駅" style="flex:1;min-width:0"></select><button id="snext" aria-label="次の駅" style="font-size:20px;min-width:44px">›</button></div>
 <div class="bar" style="padding-top:0"><div class="seg" id="sdirs" style="width:150px"><button data-sd="0" class="on">下り</button><button data-sd="1">上り</button></div><span id="smeta" class="mute"></span></div><div id="shb" class="bar" style="padding:5px 14px"></div>
@@ -1139,8 +1172,14 @@ let showNo=true,showDest=false,showOp=true,showTerm=true,showFm=true; // 編成�
 try{showTerm=localStorage.getItem('sTerm')!=='0'}catch(e){}
 let labelMode='no';try{labelMode=localStorage.getItem('sMode')==='dest'?'dest':'no'}catch(e){}
 showNo=labelMode==='no';showDest=labelMode==='dest'; // 列車番号か行先のどちらか1つ
-const cell=t=>{const c=ccol(t),a=t.route[t.fs],b=t.route[t.ls],tm=fmt(a.d),no=showNo&&t.name;
-  return `<td><button class="c" data-t="${t.id}" style="background:${c};color:${ink(c)}"><b>${esc(no?t.name:tm)}</b><small>${showDest?S(a.s)+'→'+S(b.s):S(a.s)+(no?' '+tm:'')}</small></button></td>`};
+const opExp=new Set(); // 展開中のカード(運用キー)。renderRoster は検索入力や投稿の読み込みでも呼ばれるので、展開状態はここに保持して描画時に復元する
+// 事業者バッジ: 最初に番号のある列車の種別から判定(市交→福岡市交、JR・快速→JR九州)
+function opOperator(t){const nm=(M.types[t.ty]||{}).name||'';if(nm.indexOf('JR')>=0||nm==='快速')return{label:'JR九州',col:'#E60012'};return{label:'福岡市交',col:'#FF8040'}}
+// 運用の両数: 回送でない最初の列車の種別が JR3両なら3両、それ以外6両(影マップの opCarsMap と同じルール)
+function opCars(x){const t=x.trains.find(t=>t.name);return t&&(M.types[t.ty]||{}).name.indexOf('JR3')>=0?3:6}
+// 最初／最後の列車: 列車番号だけを種別色のピルで囲い、種別と行先は黒文字で出す(番号のない回送はピルなし)
+function legNum(t){return t.name?`<span class="leg-num" style="background:${ccol(t)};color:${ink(ccol(t))}">${esc(t.name)}</span>`:''}
+function legText(t){const ty=M.types[t.ty]||{ab:''};return `<span class="leg-tx">${esc(ty.ab)} ${esc(S(t.route[t.ls].s))}行</span>`}
 const gcol=new Set(); // たたんだグループ
 const curGroups=()=>((M.dias[M.cur]&&M.dias[M.cur].groupsEff)||(M.cfg&&M.cfg.common.groups)||[]); // いまのダイヤで使うグループ(ダイヤごとの設定 + 共通)
 const grpColor=nm=>((curGroups().find(g=>g.name===nm))||{}).color||null;
@@ -1148,19 +1187,34 @@ function groupNames(o){ // 運用のグループ分けがなければ []
   const names=[];for(const g of curGroups())if(!names.includes(g.name))names.push(g.name);
   for(const x of o)if(x.group&&!names.includes(x.group))names.push(x.group);
   if(!names.length)return[];if(o.some(x=>!x.group))names.push('その他');return names}
-function opRow(x){const f=x.trains[0],l=x.trains[x.trains.length-1],fo=fmOf(x.key),gc=x.group&&grpColor(x.group);
-  return `<tr><td class="lf"><div class="lb" data-op="${x.i}"${gc?` style="border-left:5px solid ${gc}"`:''}>${fmCell(fo,18)}<div><span class="un">${esc(x.name)}</span>${x.warn.length?`<span class="wn" title="${esc(x.warn.join('\n'))}">!</span>`:''}<div class="io">${x.trains.length?S(f.route[f.fs].s)+' → '+S(l.route[l.ls].s):'列車なし'}</div>${fo&&fo.reg&&fo.reg.remark?`<div class="io">${esc(fo.reg.remark)}</div>`:''}${fo&&fo.remark?`<div class="io">${esc(fo.remark)}</div>`:''}</div></div></td>${x.trains.map(cell).join('')}</tr>`}
+function opRow(x){const f=x.trains[0],l=x.trains[x.trains.length-1],fo=fmOf(x.key),gc=x.group&&grpColor(x.group),open=opExp.has(x.key);
+  const first=x.trains.find(t=>t.name)||f,opd=first?opOperator(first):{label:'福岡市交',col:'#FF8040'},faceCol=first?ccol(first):'#888';
+  const rows=x.trains.map(t=>{const a=t.route[t.fs],b=t.route[t.ls],c=ccol(t),ty=M.types[t.ty]||{ab:''};
+    return `<li data-t="${t.id}"><span class="dot" style="--c:${c}"></span><span class="t">${fmt(a.d)}</span><span class="num">${t.name?esc(t.name):'回送'}</span><span class="ty">${esc(ty.ab)}</span><span class="dest">${esc(S(b.s))}行</span><span class="arr">→ ${fmt(b.a)}着</span></li>`}).join('');
+  const legs=x.trains.length?`<span class="depot">出庫：<b>${esc(S(f.route[f.fs].s))}</b> ${legNum(f)}${legText(f)}<br>入庫：<b>${esc(S(l.route[l.ls].s))}</b> ${legNum(l)}${legText(l)}</span>`:`<span class="depot">列車なし</span>`;
+  return `<article class="opcard${open?' open':''}"${gc?` style="border-left:5px solid ${gc}"`:''}>
+    <button type="button" class="op-sum" aria-expanded="${open}" data-opkey="${esc(x.key)}">
+      <span class="row1"><span class="op-badge" style="--bc:${opd.col}">${esc(opd.label)}</span><span class="cars-big"><b>${opCars(x)}</b> 両編成</span><span class="ofm"><span class="ofm-circle">編</span><b>${fo?esc(fo.f):'—'}</b>${fo&&fo.prev?`<span class="ofm-prev">${esc(fo.prev)}</span>`:''} 編成</span><span class="train-face" style="--fc:${faceCol}" aria-hidden="true"></span></span>
+      <span class="row2"><span class="op-num"><b>${esc(x.name)}</b>${x.name.indexOf('運用')===0?'':' 運用'}</span>${legs}<span class="chev" aria-hidden="true">▾</span></span>
+    </button>
+    <div class="op-detail"${open?'':' hidden'}>
+      <div class="all-count">${x.trains.length?`全${x.trains.length}本の流れ（${esc(S(f.route[f.fs].s))} ${fmt(f.route[f.fs].d)}発 → ${esc(S(l.route[l.ls].s))} ${fmt(l.route[l.ls].a)}着）`:'列車がまだ入っていません。管理者画面から列車を追加できます'}</div>
+      ${x.warn.length?`<div class="wnote">${x.warn.map(esc).join('<br>')}</div>`:''}
+      ${x.trains.length?`<ol class="tl">${rows}</ol>`:''}
+      ${fo&&fo.reg&&fo.reg.remark?`<div class="op-note">${esc(fo.reg.remark)}</div>`:''}${fo&&fo.remark?`<div class="op-note">${esc(fo.remark)}</div>`:''}
+      <button type="button" class="op-detail-btn" data-opdetail="${x.i}">運用の詳細</button>
+    </div>
+  </article>`}
 function renderRoster(){
   const o=cur.ops||[];
-  $('#rmsg').textContent=postErr?'編成の投稿を読み込めませんでした':'運用の行をタップで運用の一覧、列車のマスをタップで時刻';
+  $('#rmsg').textContent=postErr?'編成の投稿を読み込めませんでした':'運用のカードをタップで運用の流れ、列車をタップで時刻';
   const q=rosterQ.trim(),ql=q.toLowerCase();
   const list=q?o.filter(x=>x.name.toLowerCase().includes(ql)||x.trains.some(t=>(t.name||'').includes(q))||((fmOf(x.key)||{}).f||'').toLowerCase().includes(ql)):o;
-  const names=groupNames(list),nc=1+Math.max(0,...list.map(x=>x.trains.length));let body='';
+  const names=groupNames(list);let body='';
   if(!names.length)body=list.map(opRow).join('');
   else for(const nm of names){const L=list.filter(x=>(x.group||'その他')===nm);if(!L.length)continue;const c=q?'':gcol.has(nm),gc=grpColor(nm); // 検索中はグループをたたまない
-    body+=`<tr class="gh"><td colspan="${nc}"><button class="gb" data-g="${esc(nm)}" aria-expanded="${!c}">${gc?`<i style="background:${gc}"></i>`:''}${esc(nm)}<small>${L.length}運用</small><span aria-hidden="true">${c?'▸':'▾'}</span></button></td></tr>`;if(!c)body+=L.map(opRow).join('')}
-  const sl=$('#rt').scrollLeft;$('#rt').innerHTML=list.length?`<table class="ro">${body}</table>`:`<div class="mute" style="padding:20px 0">${q?`「${esc(q)}」に合う運用はありません`:'このダイヤには運用の情報が入っていません。別のダイヤを選んでください'}</div>`;
-  $('#rt').scrollLeft=sl;
+    body+=`<div class="gh"><button class="gb" data-g="${esc(nm)}" aria-expanded="${!c}">${gc?`<i style="background:${gc}"></i>`:''}${esc(nm)}<small>${L.length}運用</small><span aria-hidden="true">${c?'▸':'▾'}</span></button></div>`;if(!c)body+=L.map(opRow).join('')}
+  $('#rt').innerHTML=list.length?body:`<div class="mute" style="padding:20px 0">${q?`「${esc(q)}」に合う運用はありません`:'このダイヤには運用の情報が入っていません。別のダイヤを選んでください'}</div>`;
 }
 $('#rq').addEventListener('input',e=>{rosterQ=e.target.value;renderRoster()});
 function renderOp(){
@@ -1486,6 +1540,10 @@ $('#sheet').addEventListener('click',e=>{
   if(e.target.closest('[data-back]')&&sh&&sh.from){const f=sh.from;selIds=new Set();lastHtml=null;openSheet({...f});draw()}});
 const nav=e=>{const pp=e.target.closest('[data-oppost]');
   if(pp){const o=(cur.ops||[])[curOp];if(o&&selDate===svcDate())openPopOp(o,pp);return} // 運用自体に編成を投稿する(列車からではなく)
+  const sum=e.target.closest('.op-sum');
+  if(sum&&e.currentTarget.id==='rs'){const card=sum.closest('.opcard'),k=sum.dataset.opkey,open=card.classList.toggle('open');sum.setAttribute('aria-expanded',open?'true':'false');const det=card.querySelector('.op-detail');if(det)det.hidden=!open;if(open)opExp.add(k);else opExp.delete(k);return} // カードの展開／折りたたみだけ(運用のながれへは飛ばさない)
+  const od=e.target.closest('[data-opdetail]');
+  if(od){opHi=null;showView('op',+od.dataset.opdetail);return} // 展開部の「運用の詳細」ボタン
   const t=e.target.closest('[data-t]'),o=e.target.closest('[data-op]'),g=e.target.closest('[data-g]');
   if(g){const k=g.dataset.g;gcol.has(k)?gcol.delete(k):gcol.add(k);renderRoster();return}
   if(t)openSheet({type:'tr',ids:[+t.dataset.t],act:0});else if(o){opHi=null;showView('op',+o.dataset.op)}else if(e.target.closest('#bk'))showView('roster')};
@@ -1592,7 +1650,6 @@ async function loadFormations(file){
   if(error){fmErr=error.message||'error';return}
   for(const f of data||[]){const e=normFm(f);FM.set(nk(f.number),e);const d=digKey(nk(f.number));if(d!=null){if(!FMN.has(d))FMN.set(d,[]);FMN.get(d).push(e)}}}
 async function loadAdmin(){try{const {data}=await sb.from('admins').select('user_id').maybeSingle();isAdmin=!!data}catch(e){isAdmin=false}}
-const fmCell=(fo,sz)=>fo?`<img class="fi" src="${esc(fmIconUrl(fo.f))}" width="24" height="34" alt="">${fmHtml(fo,sz)}`:`<img class="fi gh0" src="${esc(PHU())}" width="24" height="34" alt=""><span class="fm none">―</span>`;
 function carsSvg(f){ // 編成を横から見た絵。号車ごとの車号、パンタグラフ、床下機器、帯の色
   const cars=f.cars;if(!cars.length)return '';
   const W=92,H=30,G=8,top=22,bot=14,st=HEX.test(f.stripe||'')?f.stripe:'#2f7fd0',w=cars.length*W+(cars.length-1)*G+8,h=top+H+bot;let o='';
@@ -1830,11 +1887,6 @@ $('#sdirs').onclick=e=>{const b=e.target.closest('[data-sd]');if(b){stDir=+b.dat
 $('#sv').addEventListener('click',nav);
 
 // 運用表: マウスでもドラッグで横にスライドできる(タッチは標準のスクロール)
-(()=>{const r=$('#rt');let d=null,moved=false;
-  r.addEventListener('pointerdown',e=>{moved=false;if(e.pointerType==='mouse')d={x:e.clientX,l:r.scrollLeft}});
-  addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x;if(Math.abs(dx)>4){moved=true;r.classList.add('drag')}if(moved)r.scrollLeft=d.l-dx});
-  addEventListener('pointerup',()=>{d=null;r.classList.remove('drag')});
-  r.addEventListener('click',e=>{if(moved){moved=false;e.stopPropagation();e.preventDefault()}},true)})();
 
 
 // ---- 通過時刻表 ----
