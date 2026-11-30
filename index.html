@@ -3234,6 +3234,14 @@ function monotoneHull(pts){
   lower.pop(); upper.pop();
   return lower.concat(upper);
 }
+// Truncate to 6 decimals (~0.1 m) with arithmetic, not toFixed or
+// Math.round: both build a string / take a slow path per coordinate
+// and measurably slow the shadow rebuild (round 13), while the
+// bitwise truncate costs ~nothing. 6 decimals is plenty at any zoom
+// and keeps the worker payload small (full-precision floats were
+// ~2 MB per rebuild). All coordinates here are positive, so the
+// truncation error is at most 0.1 m in one direction.
+function shR6(x){ return ((x*1e6)|0)/1e6; }
 function shadowFeature(ring, h, kind, tanAlt, sinAz, cosAz, maxLen){
   var L=Math.min(h/tanAlt, maxLen||600); // shadow length in metres, capped
   var dx=-L*sinAz, dy=-L*cosAz;        // shadow points opposite the sun
@@ -3246,7 +3254,7 @@ function shadowFeature(ring, h, kind, tanAlt, sinAz, cosAz, maxLen){
   }
   var hull=monotoneHull(pts);
   if(hull.length<3) return null;
-  var coords=hull.map(function(p){ return [lng0+p[0]/kx, lat0+p[1]/ky]; });
+  var coords=hull.map(function(p){ return [shR6(lng0+p[0]/kx), shR6(lat0+p[1]/ky)]; });
   coords.push([coords[0][0], coords[0][1]]);
   return {type:'Feature', properties:{kind:kind}, geometry:{type:'Polygon', coordinates:[coords]}};
 }
@@ -3286,7 +3294,7 @@ function vegShadowFeature(ring, h, tanAlt, sinAz, cosAz, maxLen, kind, coarse){
     pts=thin;
     if(pts.length<3) return null;
   }
-  function back(p){ return [m.lng0+p[0]/m.kx, m.lat0+p[1]/m.ky]; }
+  function back(p){ return [shR6(m.lng0+p[0]/m.kx), shR6(m.lat0+p[1]/m.ky)]; }
   var polys=[], i;
   var capA=pts.map(back); capA.push([capA[0][0], capA[0][1]]); polys.push([capA]);
   var capB=pts.map(function(p){ return back([p[0]+dx, p[1]+dy]); });
@@ -3324,10 +3332,7 @@ function eachPolygon(geom, fn){
     if(ring && ring.length>=3) fn(ring);
   }
 }
-function computeShadows(){
-  if(!map || !shadowSrc) return;
-  var info=sunInfo();
-  updateSunUI(info);
+function shSunPaint(info){
   // Daytime penumbra fade as before; through twilight (0.5° down to -3°)
   // the individual shadows fade out while the night cover deepens over
   // them, so nothing pops at sunset or sunrise.
@@ -3335,6 +3340,12 @@ function computeShadows(){
     : (info.altDeg>=0.5 ? 0.45+0.55*(info.altDeg-0.5)/11.5
     : (info.altDeg>-3 ? 0.45*(info.altDeg+3)/3.5 : 0));
   applyShadowPaint();
+}
+function computeShadows(){
+  if(!map || !shadowSrc) return;
+  var info=sunInfo();
+  updateSunUI(info);
+  shSunPaint(info);
   var feats=[], nb=0, nw=0;
   if(info.altDeg>-3 && map.getZoom()>=15){
     // Below the horizon the shadow direction is still defined; clamp the
@@ -3378,6 +3389,11 @@ function computeShadows(){
   }
   lastCounts={b:nb, w:nw};
   shadowSrc.setData({type:'FeatureCollection', features:feats});
+  // Remember the sun + view this geometry was built for: the
+  // time-driven refresh (renderAll) skips rebuilding while both are
+  // still (see renderAll below).
+  shLastShadowSun={alt:info.altDeg, az:info.azDeg};
+  shLastShadowView=shShadowViewKey();
   updateStatus(info);
 }
 var shadowRaf=0;
@@ -3511,8 +3527,37 @@ function initMap(){
 // ---------- Standalone file for GitHub Pages ----------
 
 // ---------- Controls wiring ----------
+// Shadow geometry is a function of the sun + the view only, so a
+// time-driven refresh (renderAll, every service minute while playing)
+// rebuilds only when the sun has moved enough to matter or the view
+// has changed since the last rebuild. At x60 the old code rebuilt
+// the whole shadow set (tens of ms + ~2 MB to the worker) every real
+// second; the sun moves 0.25 deg per service minute, and a 1 deg
+// altitude / 2 deg azimuth move shifts shadows by ~2 m — sub-pixel
+// at zoom 15 — so the rebuild now happens about every 4 service
+// minutes instead. The paint (shadow fade / night cover) still
+// updates every minute through shSunPaint, so twilight fades
+// smoothly. View changes (moveend / idle / sourcedata) still
+// rebuild unconditionally through scheduleShadows.
+var SH_SUN_ALT_STEP=1, SH_SUN_AZ_STEP=2; // degrees
+var shLastShadowSun=null; // {alt, az} at the last geometry rebuild
+var shLastShadowView=''; // bounds+zoom key at the last rebuild
+function shShadowViewKey(){
+  try{
+    var b=map.getBounds();
+    return b.getWest().toFixed(4)+','+b.getSouth().toFixed(4)+','+b.getEast().toFixed(4)+','+b.getNorth().toFixed(4)+'|'+map.getZoom().toFixed(1);
+  }catch(e){ return ''; }
+}
 function renderAll(){
-  updateSunUI(sunInfo());
+  var info=sunInfo();
+  updateSunUI(info);
+  // Time-driven refresh only: skip the geometry rebuild when the sun
+  // has barely moved and the view is unchanged since the last one.
+  // The paint still updates, so the twilight fade never steps.
+  if(shLastShadowSun
+    && Math.abs(info.altDeg-shLastShadowSun.alt)<SH_SUN_ALT_STEP
+    && Math.abs(info.azDeg-shLastShadowSun.az)<SH_SUN_AZ_STEP
+    && shShadowViewKey()===shLastShadowView){ shSunPaint(info); return; }
   shadowDirty=true;
   scheduleShadows();
 }
@@ -3543,6 +3588,10 @@ function setMode(m){
   map.setLayoutProperty('bldg-2d','visibility', is3d? 'none':'visible');
   map.setLayoutProperty('bldg-2d-line','visibility', is3d? 'none':'visible');
   map.easeTo({pitch: is3d? 55:0, duration:700});
+  // Apply the 3D transparency right away (round 13): the old code
+  // left it to the next trainLoop frame, and with x-ray off the
+  // buildings stayed nearly opaque (see syncXray).
+  if(typeof syncXray==='function'){ try{ syncXray(); }catch(e){} }
 }
 
 document.addEventListener('DOMContentLoaded', function(){
@@ -21779,8 +21828,14 @@ function syncXray(){
   lastXrayKey = key;
   var on = state.mode==='3d' && xrayOn;
   try{
-    if(map.getLayer('osm')) map.setPaintProperty('osm','raster-opacity', on ? 0.45 : 1);
-    if(layersReady && map.getLayer('bldg-3d')) map.setPaintProperty('bldg-3d','fill-extrusion-opacity', on ? 0.30 : 0.92);
+    if(map.getLayer('osm')) map.setPaintProperty('osm','raster-opacity', on ? 0.35 : 1);
+    // 3D buildings are translucent whenever in 3D (round 13): the
+    // old code only did this with x-ray on, so with the "show
+    // underground trains" box off they were 0.92 — nearly opaque —
+    // and trains behind them vanished. The x-ray switch still
+    // controls the dimmed basemap + the underground silhouette;
+    // the buildings stay see-through in 3D either way.
+    if(layersReady && map.getLayer('bldg-3d')) map.setPaintProperty('bldg-3d','fill-extrusion-opacity', state.mode==='3d' ? 0.30 : 0.92);
     if(map.getLayer('train-cars-xray')) map.setLayoutProperty('train-cars-xray','visibility', on ? 'visible' : 'none');
   }catch(e){}
 }
@@ -21833,10 +21888,10 @@ function carFeature(vp, D, col, tidx, sel, fixedO){
   function corner(sx, sy){
     sy += oT;
     var dx = cp.tx*sx - cp.ty*sy, dy = cp.ty*sx + cp.tx*sy;
-    return [+(cp.lng + dx/kx).toFixed(6), +(cp.lat + dy/ky).toFixed(6)];
+    return [(((cp.lng + dx/kx)*1e6)|0)/1e6, (((cp.lat + dy/ky)*1e6)|0)/1e6]; // truncate to 6 decimals with |0, not toFixed/Math.round (round 13: both are slow per coordinate, every frame)
   }
   var ring = [corner(-hl,-hw), corner(hl,-hw), corner(hl,hw), corner(-hl,hw), corner(-hl,-hw)];
-  return {type:'Feature', properties:{c:col, i:tidx, sel:sel, b:+el.toFixed(2), h:+(el+CAR_H).toFixed(2)}, geometry:{type:'Polygon', coordinates:[ring]}};
+  return {type:'Feature', properties:{c:col, i:tidx, sel:sel, b:Math.round(el*100)/100, h:Math.round((el+CAR_H)*100)/100}, geometry:{type:'Polygon', coordinates:[ring]}};
 }
 function updateTrains(){
   if(!map || !trainsOnMap) return;
@@ -21871,8 +21926,32 @@ function updateTrains(){
   var shCarE = b.getEast() + (b.getEast()-b.getWest())*0.2;
   var shCarS = b.getSouth() - (b.getNorth()-b.getSouth())*0.2;
   var shCarN = b.getNorth() + (b.getNorth()-b.getSouth())*0.2;
+  var winKey = curDiaName + '|' + netVer; // loop-invariant (round 13)
   for(var i=0;i<diaTrains.length;i++){
     var tr = diaTrains[i];
+    // Time-window pre-filter (round 13): a train can only be on the
+    // map between its first move (origin shunt, or first departure)
+    // and its terminus dwell end. Outside that window trainState()
+    // can only return null, but still costs a full cached-lookup pass
+    // per train per frame — 567 of 591 trains at noon. The window is
+    // a superset of the running interval (a train whose route fails
+    // still returns null inside it, exactly as before), so no
+    // running train is ever skipped. After-midnight services
+    // (trainSec < 05:00) are checked against trainSec+86400 too,
+    // like posNow does. The cache is keyed by Dia + layout version,
+    // so a layout change rebuilds it.
+    var win = tr._win;
+    if(!win || tr._winKey !== winKey){
+      var wP = effPts(tr), wPl = shuntPlan(tr);
+      var w0 = wP[0].a;
+      if(w0==null) w0 = wP[0].d;
+      if(wPl.o && !wPl.linkIn && wPl.o.t1!=null && wPl.o.t1<w0) w0 = wPl.o.t1;
+      win = tr._win = [w0, terminusDwellEnd(tr, wP)];
+      tr._winKey = winKey;
+    }
+    if(trainSec < win[0] || trainSec > win[1]){
+      if(!(trainSec < 18000 && trainSec+86400 >= win[0] && trainSec+86400 <= win[1])) continue;
+    }
     var st = posNow(tr);
     if(!st) continue;
     seen.add(tr);
@@ -21888,7 +21967,17 @@ function updateTrains(){
     // segment — spreads over a few frames instead of one jump.
     var aPt = shDispAnchor(rec) || [cPt.lng, cPt.lat];
     aPt = shEaseLabelPt(rec, aPt);
-    rec.mk.setLngLat(aPt);
+    // The eased anchor creeps asymptotically toward a stopped train's
+    // spot, so setLngLat would rewrite the same transform every
+    // frame for every dwelling train (about half the running trains).
+    // Skip the write while the anchor has moved less than 5 cm since
+    // the last write — far below a pixel at any zoom — and resume
+    // the moment it moves further (the train pulls away).
+    var lastLL = rec.lastSetLngLat;
+    if(!lastLL || Math.abs(aPt[0]-lastLL[0])*111320*Math.cos(aPt[1]*Math.PI/180) > 0.05 || Math.abs(aPt[1]-lastLL[1])*111320 > 0.05){
+      rec.mk.setLngLat(aPt);
+      rec.lastSetLngLat = aPt;
+    }
     newAnchors.set(tr, [cPt.lng, cPt.lat]);
     // The label follows the displayed train: at a turnaround
     // terminus it flips to the next working's number on arrival.
@@ -21930,10 +22019,16 @@ function updateTrains(){
     // Markers outside the current view are clipped by the map anyway; hide
     // them outright so off-screen trains don't linger as unreachable buttons.
     var inView = aPt[0] >= b.getWest() && aPt[0] <= b.getEast() && aPt[1] >= b.getSouth() && aPt[1] <= b.getNorth();
-    rec.el.style.display = inView ? '' : 'none';
-    rec.el.classList.toggle('nolabel', !showLabels);
-    rec.el.classList.toggle('sel', tr===selTrain);
-    rec.el.classList.toggle('follow', tr===followTr);
+    // Touch the DOM only when something actually changed (round 13):
+    // the display + classes are rewritten every frame otherwise, for
+    // every running train. selectTrain sets 'sel' to the same value
+    // this computes, so the cached flag can never go stale.
+    var disp = inView ? '' : 'none';
+    if(rec.lastDisp !== disp){ rec.el.style.display = disp; rec.lastDisp = disp; }
+    var nl = !showLabels, sl = (tr===selTrain), fw = (tr===followTr);
+    if(rec.lastNoLabel !== nl){ rec.el.classList.toggle('nolabel', nl); rec.lastNoLabel = nl; }
+    if(rec.lastSel !== sl){ rec.el.classList.toggle('sel', sl); rec.lastSel = sl; }
+    if(rec.lastFollow !== fw){ rec.el.classList.toggle('follow', fw); rec.lastFollow = fw; }
     // The open bubble rides on its train (on the shown anchor, like the label).
     if(trainPop && selTrain===tr) trainPop.setLngLat(aPt);
     // One polygon per car, each centred on the track at its own distance
@@ -22508,6 +22603,7 @@ function shLiveSec(dt){
   if(s>=86400) s-=86400;
   return s;
 }
+var shLastPausedTrainsAt = 0; // performance.now ms of the last paused updateTrains (see trainLoop)
 function trainLoop(){
   requestAnimationFrame(trainLoop);
   if(typeof shActive !== 'undefined' && !shActive) return;
@@ -22537,7 +22633,15 @@ function trainLoop(){
   syncTrainMode();
   syncXray();
   shUpdateFollow();
-  updateTrains();
+  // Paused: the scene is static once the labels/camera have settled,
+  // so refresh the trains at 10 Hz instead of every frame (the full
+  // pass is ~3 ms/frame of pure waste on a still picture). Playing
+  // resumes full rate immediately; a frame that runs still does the
+  // whole update, so taps, posts and the bubble keep working.
+  if(state.playing || nowMs - shLastPausedTrainsAt >= 100){
+    if(!state.playing) shLastPausedTrainsAt = nowMs;
+    updateTrains();
+  }
 }
 
 // ================= Track layout =================
