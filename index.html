@@ -194,6 +194,22 @@ details{margin:8px 0}summary{cursor:pointer;font-weight:700;font-size:14px}
 #gmap,#edmap{z-index:0}
 h1{letter-spacing:.05em}
 #dbar button,#dbar select{min-height:44px}
+/* 時刻表ビュー (round 14): 駅時刻表/通過時刻表の切替・方向セグメントを
+   走行ビューの設定UIのピル型に寄せる。設定ポップオーバー (#shadowSettings)
+   は #shwrap の中なので --chip/--border/--text が解決するが、時刻表は
+   #shwrap の外なのでここではアプリ全体の変数 (--band/--line/--ink) で
+   同じ見た目 (淡い容器・枠線・選択中はアクセント塗り) にする。見た目だけ:
+   .on の付け替えも data-* も触らない。 */
+#tv .seg,#sv .seg,#pv .seg{background:var(--band);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+#tv .seg button,#sv .seg button,#pv .seg button{flex:1;min-width:0;border:0;border-radius:999px;min-height:32px;padding:0 12px;background:transparent;color:var(--ink);font-size:13px;font-weight:700;box-shadow:none}
+#tv .seg button.on,#sv .seg button.on,#pv .seg button.on{background:var(--acc);color:var(--accf);border-color:var(--acc)}
+/* 時刻表の日付バーと駅選択も設定UIの32pxに揃える (round 14): 見た目だけ。 */
+#dbar button,#dbar select,#dbar input{min-height:32px;font-size:13px}
+#dbar button{border-radius:999px}
+#dbar #dprev,#dbar #dnext{font-size:16px}
+#dbar #dtoday{font-size:13px}
+#sv .bar button,#sv .bar select{min-height:32px}
+#sv #sstn{font-size:13px}
 .abar{position:fixed;left:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom,0px));z-index:5;background:var(--panel);border-top:1px solid var(--rule);padding:8px 14px;max-height:40vh;overflow:auto}
 .amsg{font-size:12px;margin-bottom:6px}.abar .row{margin:0}
 .ac{padding:10px;margin:10px 0;background:var(--panel);border:1px solid var(--rule);border-radius:10px;display:flex;flex-direction:column;gap:8px}
@@ -476,7 +492,11 @@ header h1{margin:0;font-size:19px;letter-spacing:.03em}.mb{min-width:44px;paddin
 #mctl .seg{display:inline-flex;background:var(--chip);border:1px solid var(--border);border-radius:999px;padding:3px;gap:2px}
 #mctl .seg button{flex:1;min-width:0;border:0;border-radius:999px;min-height:32px;padding:0 12px;background:transparent;color:var(--text);font-size:13px;font-weight:700;box-shadow:none}
 #mctl .seg button.active{background:var(--acc);color:var(--accf);border-color:var(--acc)}
-#mctl #mdateBtn{flex:none;padding:0 8px;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* The date button alone showed a shadow (round 14): every #mctl button
+   inherits box-shadow:0 2px 8px from the app rule, and the bar segment
+   buttons + the switch already override it with none -- the date button
+   did not. box-shadow:none here only; shape, size and tap target stay. */
+#mctl #mdateBtn{flex:none;padding:0 8px;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;box-shadow:none}
 #mctl #mdate{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 #mctl.show-native-date #mdate{position:static;width:auto;height:auto;opacity:1;pointer-events:auto}
 #mctl.show-native-date #mdateBtn{display:none}
@@ -3497,6 +3517,7 @@ function initMap(){
         'fill-extrusion-opacity':0.92
       }}, firstSymbol);
     layersReady=true;
+    if(typeof shOrderTrainExt==='function'){ try{ shOrderTrainExt(); }catch(e){} }
     shadowDirty=true;
     scheduleShadows();
   });
@@ -21819,10 +21840,33 @@ function addTrainLayers(){
 // x-ray is on (3D mode only), the OSM basemap and the 3D buildings go
 // translucent so the buried cars show through, and a flat silhouette of
 // every below-ground car is drawn on the surface as well.
+// Round 14: draw the 3D car bodies BEFORE the 3D buildings. A
+// fill-extrusion writes depth even when it is translucent (MapLibre
+// 4.7.1, inlined in this file: the extrusion pass is LEQUAL + ReadWrite,
+// with a depth-only pre-pass whenever opacity != 1), so a building drawn
+// before a car hides the car behind it no matter how low the building
+// opacity is (round 13's 0.30 only thinned the building's own colour).
+// With the cars first, a building in front blends 0.30 over the car --
+// the car shows through -- while a building behind the car still fails
+// the depth test against the car, so near/far occlusion stays correct.
+// The flat fill layers (x-ray silhouette, 2D cars) never depth-test
+// (they sit past the first 3D layer), so their order is untouched.
+// One moveLayer at load; the flag makes later calls free.
+var trainExtOrdered = false;
+function shOrderTrainExt(){
+  if(trainExtOrdered || !map || !layersReady) return;
+  try{
+    if(!map.getLayer('train-cars-ext') || !map.getLayer('bldg-3d')) return;
+    if(typeof map.moveLayer !== 'function') return;
+    map.moveLayer('train-cars-ext', 'bldg-3d');
+    trainExtOrdered = true;
+  }catch(e){}
+}
 var xrayOn = true;
 var lastXrayKey = '';
 function syncXray(){
   if(!map || !trainsOnMap) return;
+  shOrderTrainExt();
   var key = state.mode + '|' + (xrayOn?1:0) + '|' + (layersReady?1:0);
   if(key===lastXrayKey) return;
   lastXrayKey = key;
