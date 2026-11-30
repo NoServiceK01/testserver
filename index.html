@@ -422,29 +422,41 @@ header h1{margin:0;font-size:19px;letter-spacing:.03em}.mb{min-width:44px;paddin
    speed) sits beside the sun bar now (round 9), outside the bar, so
    folding cannot hide it. */
 #mctl{left:10px;right:10px;width:auto;padding:8px 10px;background:var(--panel);border:1px solid var(--rule);border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.15)}
-#mctl .mrow-top{display:flex;align-items:center;gap:8px;min-height:44px}
+#mctl .mrow-top{display:flex;align-items:center;gap:8px;min-height:44px;padding-right:48px}
 #mctl #mdia{flex:1;text-align:left;font-size:12px}
 #mctl #mfoldTime{display:none;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
 #mctl.folded #mfoldTime{display:inline}
-#mctl .mfold-btn{flex:none;min-width:44px;min-height:44px;padding:0 10px;display:flex;align-items:center;justify-content:center}
-#mctl .mfold-btn svg{width:16px;height:16px;transition:transform .2s}
+/* Fold toggle (round 11): ONE size in both states, and ONE place. It
+   used to be 44x44px + a 16px icon open and 36x32px + a 14px icon
+   folded, in flow in the top row — so it changed size on every
+   toggle and its distance from the bar's bottom edge moved with the
+   bar height, and on phones the iOS URL bar showing/hiding while
+   scrolling slides the whole fixed bar. Now it is 36x32px with a
+   14px icon in both states, absolutely positioned at a fixed offset
+   from the bar's bottom-right corner (right:10px, bottom:4px — #mctl
+   is position:fixed, so it is the containing block), so its screen
+   position is identical folded or open, scrolled or not. The rows
+   reserve 48px on the right so no text or control runs under it
+   (the button's left edge sits 46px from the bar's edge). The
+   folded strip itself is unchanged (32px row, 11px text). */
+#mctl .mfold-btn{position:absolute;right:10px;bottom:4px;min-width:36px;min-height:32px;padding:0 6px;display:flex;align-items:center;justify-content:center}
+#mctl .mfold-btn svg{width:14px;height:14px;transition:transform .2s}
 /* Folded strip (round 9): smaller, so the thin band does not hog the
-   map — 4px padding, a 32px row, 11px Dia/time, a 36x32px fold
-   button. The OPEN bar is untouched (still 44px controls). */
+   map — 4px padding, a 32px row, 11px Dia/time. The OPEN bar keeps
+   its 44px top row; the fold button is the same 36x32px in both
+   states now (see above). */
 #mctl.folded{padding:4px 10px}
 #mctl.folded .mrow-top{min-height:32px;gap:6px}
 #mctl.folded #mdia{font-size:11px}
 #mctl.folded #mfoldTime{font-size:11px}
-#mctl.folded .mfold-btn{min-width:36px;min-height:32px;padding:0 6px}
-#mctl.folded .mfold-btn svg{width:14px;height:14px}
 #mctl.folded .mfold-btn svg{transform:rotate(180deg)}
-#mctl .mdt{flex-direction:row;align-items:center;gap:4px;padding:0;background:none;border:none;border-radius:0;box-shadow:none}
+#mctl .mdt{flex-direction:row;align-items:center;gap:4px;padding:0 48px 0 0;background:none;border:none;border-radius:0;box-shadow:none}
 #mctl .mdt button{min-height:36px;font-size:12px;padding:0 8px}
 #mctl #mdateBtn{flex:none;padding:0 8px;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
 #mctl #mdate{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 #mctl.show-native-date #mdate{position:static;width:auto;height:auto;opacity:1;pointer-events:auto}
 #mctl.show-native-date #mdateBtn{display:none}
-#mctl #tin{flex:1 1 0;min-width:0;width:auto;font-size:13px}
+#mctl #tin{flex:1 1 0;min-width:0;width:auto;font-size:13px;padding:0 4px} /* round 11: narrow padding — the .mdt row reserves 48px on the right for the fixed fold button, so HH:MM:SS needs the space */
 #mctl #lmb{flex:none;white-space:nowrap}
 #mctl #rtb{flex:none;white-space:nowrap}
 #mctl.folded .mdt{display:none}
@@ -455,6 +467,41 @@ header h1{margin:0;font-size:19px;letter-spacing:.03em}.mb{min-width:44px;paddin
    stays inside #shwrap but is lifted above the bar the same way. */
 #shadowSettings.settings-pop{position:fixed;left:12px;right:12px;bottom:calc(var(--navh,56px) + var(--mctlh,168px) + 10px);z-index:8;background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.16);max-height:calc(100dvh - var(--navh,56px) - var(--mctlh,168px) - 34px);overflow-y:auto;overscroll-behavior:contain}
 @media(min-width:720px){#shadowSettings.settings-pop{left:auto;right:16px;width:360px}}
+/* Settings popover inner controls (round 11): the popover moved out
+   of #shwrap to the body in round 8, so every #shwrap-scoped rule
+   that styled its contents stopped applying — the 2D/3D and label
+   segments fell back to the app's 44px / 16px buttons, the 閉じる
+   button lost its 32px / 12px rule, and the toggles / rows lost
+   theirs. These #shadowSettings-scoped rules restore the popover's
+   own styling (mirroring the prototype's #shwrap rules), sized to
+   its 13px text: 32px controls, 13px text — the tap targets stay
+   usable (32px is the codebase's small-control size: legend-btn,
+   btn-sm) without dwarfing the text. The segment container is the
+   prototype's pill (chip background, 999px radius, 3px padding);
+   the SELECTED button takes the app's own segment highlight
+   (accent fill, like .seg button.on and the #lmb switch) instead of
+   the prototype's white pill, so the selected side reads at a glance
+   in both themes — the prototype's white-on-chip pill is low
+   contrast in dark mode, and the .active class the shadow code
+   toggles had no rule at all under the app's .seg (which only
+   highlights .on). The same rules cover the 列番/行先 segment. */
+#shadowSettings .settings-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#shadowSettings .settings-head h2{font-size:14px;margin:0;letter-spacing:.03em}
+#shadowSettings .legend-btn{min-height:32px;padding:0 10px;border-radius:999px;border:1px solid var(--border);background:var(--panel2);color:var(--text);font-size:12px;font-weight:700;flex-shrink:0}
+#shadowSettings .subcontrols{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:12px;padding-top:12px;border-top:1px dashed var(--border)}
+#shadowSettings .subcontrols{margin-top:6px}
+#shadowSettings .toggle{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;min-height:32px;cursor:pointer}
+#shadowSettings .toggle input{width:18px;height:18px;accent-color:var(--accent)}
+#shadowSettings .opacity{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);font-weight:600;flex:1;min-width:170px}
+#shadowSettings .opacity input{flex:1;min-height:32px}
+#shadowSettings .seg{display:inline-flex;background:var(--chip);border:1px solid var(--border);border-radius:999px;padding:3px;gap:2px}
+#shadowSettings .seg button{flex:1;min-width:0;border:0;border-radius:999px;min-height:32px;padding:0 12px;background:transparent;color:var(--text);font-size:13px;font-weight:700;box-shadow:none}
+#shadowSettings .seg button.active{background:var(--acc);color:var(--accf);border-color:var(--acc)}
+#shadowSettings .settings-status{margin-top:12px;padding-top:2px;border-top:1px dashed var(--border)}
+#shadowSettings .status{margin-top:8px;font-size:12.5px;line-height:1.5;color:var(--muted);background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:8px 10px;min-height:38px}
+#shadowSettings .loadbar{height:3px;background:var(--track);border-radius:999px;overflow:hidden;margin-top:10px;display:none}
+#shadowSettings .loadbar.show{display:block}
+#shadowSettings .loadbar i{display:block;height:100%;width:40%;background:var(--accent);border-radius:999px;animation:slide 1.1s ease-in-out infinite}
 #shwrap .train-sheet{bottom:calc(var(--mctlh,168px) + 10px);max-height:calc(100dvh - var(--navh,56px) - var(--mctlh,168px) - 34px)}
 /* Single train label above the cars: one white frame with the formation
    icon, the formation number ('？' when the operation has no post),
@@ -1388,7 +1435,7 @@ function applyDate(){ // 選んだ日付の種類(平日・土曜・休日)に�
   if(r.i!==M.cur)useDia(r.i);
   const nm=M.dias[M.cur].name;
   $('#dinfo').textContent=M.free?selDate:dayName(selDate)+'  '+nm+(r.exact?'':'(該当するダイヤがないため代わりに表示)');
-  $('#mdia').textContent=dayName(selDate)+'  '+nm;var mdb=$('#mdateBtn');if(mdb){var _yd=ymd(selDate);mdb.textContent=_yd[1]+'/'+_yd[2]+'（'+'日月火水木金土'[dow(selDate)]+'）';}
+  $('#mdia').textContent=(nm.slice(-3)==='ダイヤ'?nm:nm+'ダイヤ');var mdb=$('#mdateBtn');if(mdb){var _yd=ymd(selDate);mdb.textContent=_yd[1]+'/'+_yd[2]+'（'+'日月火水木金土'[dow(selDate)]+'）';}
 }
 const shiftDate=n=>{const [y,m,d]=ymd(selDate);return new Date(Date.UTC(y,m-1,d+n)).toISOString().slice(0,10)};
 function setDate(v){
@@ -21578,6 +21625,7 @@ var shLastPushAt = 0; // last car-data push (performance.now ms), for the 33 ms 
 var shPendingAnchors = null; // anchors of the last pushed snapshot, awaiting the worker (see shCommitAnchors)
 var shCarInFlight = false; // an LD round-trip is in progress — no new push until it completes (see below)
 var shAppliedAt = 0; // performance.now ms of the last applied snapshot (see shCommitAnchors)
+var shPrevAppliedAt = 0; // performance.now ms of the previously applied snapshot (see shDispAnchor)
 var SH_CAR_GATE_TIMEOUT_MS = 1000; // watchdog: an LD not completed in this long is treated as lost
 // Release the car-push gate without committing anchors: the
 // in-flight snapshot is lost (worker error, or an LD that never
@@ -21810,10 +21858,14 @@ function updateTrains(){
     var cPt = shAnchorPt(st);
     var rec = markers.get(tr);
     if(!rec){ rec = makeMarker(tr); markers.set(tr, rec); }
-    // The label shows the last APPLIED car snapshot (rec.pushLngLat),
-    // not the live clock — see shCommitAnchors. Until the first
-    // snapshot is applied the live position is used.
-    var aPt = rec.pushLngLat || [cPt.lng, cPt.lat];
+    // The label shows the DISPLAYED anchor (shDispAnchor): the glide
+    // between the last two APPLIED snapshots — never the live clock.
+    // Until the first snapshot is applied the live position is used.
+    // The marker itself eases toward it (shEaseLabelPt, same 150 ms
+    // as the camera), so the step at a commit — the change in the
+    // segment — spreads over a few frames instead of one jump.
+    var aPt = shDispAnchor(rec) || [cPt.lng, cPt.lat];
+    aPt = shEaseLabelPt(rec, aPt);
     rec.mk.setLngLat(aPt);
     newAnchors.set(tr, [cPt.lng, cPt.lat]);
     // The label follows the displayed train: at a turnaround
@@ -22107,7 +22159,7 @@ function openTrainPop(tr){
     var aPt = shAnchorPt(st);
     var mrec = null;
     try{ mrec = markers.get(tr); }catch(e){}
-    trainPop.setLngLat((mrec && mrec.pushLngLat) || [aPt.lng, aPt.lat]);
+    trainPop.setLngLat((mrec && shDispAnchor(mrec)) || [aPt.lng, aPt.lat]);
   }
   fillBubble(tr);
   if(!trainPop.isOpen()) trainPop.addTo(map);
@@ -22208,12 +22260,75 @@ function shCommitAnchors(){
   var pend = shPendingAnchors;
   shPendingAnchors = null;
   shCarInFlight = false;
-  try{ shAppliedAt = performance.now(); }catch(e){}
+  try{ shPrevAppliedAt = shAppliedAt; shAppliedAt = performance.now(); }catch(e){}
   pend.forEach(function(a, tr){
     var rec = null;
     try{ rec = markers.get(tr); }catch(e){}
-    if(rec) rec.pushLngLat = a;
+    if(rec){ if(rec.pushLngLat) rec.prevPushLngLat = rec.pushLngLat; rec.pushLngLat = a; }
   });
+}
+// Displayed label / camera / bubble anchor: extrapolate from the last
+// two APPLIED snapshots in wall-clock time. shDispFactor is 0 just
+// after a commit, 1 one snapshot interval later (the label has
+// glided one whole segment, onto the next snapshot, just as the cars
+// do), holds at 1 for half an interval more (so a worker round-trip
+// up to 50% late still lands with no jump at the commit), then
+// decays back to 0 over the next 1.5 intervals: with no new snapshot
+// (paused, or a stalled worker) the label comes home to the drawn
+// cars instead of sitting a segment ahead of them forever. -1 means
+// no usable interval (first snapshot, or a stall gap over 5 s): fall
+// back to the latest applied snapshot, exactly like the old code.
+function shDispFactor(){
+  try{
+    if(!shPrevAppliedAt || !shAppliedAt || shAppliedAt <= shPrevAppliedAt) return -1;
+    var span = shAppliedAt - shPrevAppliedAt;
+    if(span > 5000) return -1;
+    var t = (performance.now() - shAppliedAt) / span;
+    if(t < 0) return 0;
+    if(t <= 1) return t;
+    if(t <= 1.5) return 1;
+    if(t >= 3) return 0;
+    return (3 - t) / 1.5;
+  }catch(e){ return -1; }
+}
+function shDispAnchor(rec){
+  var cur = rec.pushLngLat;
+  if(!cur) return null;
+  var prev = rec.prevPushLngLat;
+  if(!prev) return cur;
+  var f = shDispFactor();
+  if(f <= 0) return cur;
+  return [cur[0] + (cur[0]-prev[0])*f, cur[1] + (cur[1]-prev[1])*f];
+}
+// Ease the LABEL marker toward the displayed anchor (90 ms time
+// constant — shorter than the follow camera’s 150 ms, because the
+// label’s lag shows directly as detachment from the cars): the step
+// at a commit is the change in the segment (acceleration /
+// curvature), and easing spreads it over a few frames instead of
+// one jump. A gap over 2000 m snaps (reopened view, live snap,
+// turnaround), like the camera. The smoothed position lives on the
+// marker record, so a train switch (a different record) starts
+// fresh at its anchor.
+var SH_LABEL_TAU_MS = 90;
+function shEaseLabelPt(rec, tgt){
+  try{
+    var nowMs = performance.now();
+    var prev = rec.dispLngLat, prevAt = rec.dispAt || 0;
+    if(!prev || !isFinite(prev[0]) || !isFinite(prev[1])){
+      rec.dispLngLat = tgt; rec.dispAt = nowMs; return tgt;
+    }
+    var dx = tgt[0]-prev[0], dy = tgt[1]-prev[1];
+    var kx = 111320*Math.cos(prev[1]*Math.PI/180);
+    var distM = Math.sqrt(dx*kx*dx*kx + dy*111320*dy*111320);
+    if(distM > SH_FOLLOW_SNAP_M){ rec.dispLngLat = tgt; rec.dispAt = nowMs; return tgt; }
+    var dt = nowMs - prevAt;
+    if(dt <= 0) return prev;
+    if(dt > 250) dt = 250;
+    var k = 1 - Math.exp(-dt/SH_LABEL_TAU_MS);
+    var nx = prev[0] + dx*k, ny = prev[1] + dy*k;
+    rec.dispLngLat = [nx, ny]; rec.dispAt = nowMs;
+    return rec.dispLngLat;
+  }catch(e){ return tgt; }
 }
 var shCamLastMs = 0; // performance.now ms of the last follow ease step
 var SH_FOLLOW_TAU_MS = 150; // follow ease time constant (see below)
@@ -22277,7 +22392,7 @@ function shUpdateFollow(){
   if(frec && frec.pushLngLat){
     var staleSnap = false;
     try{ staleSnap = shAppliedAt > 0 && performance.now() - shAppliedAt > 3000 && !shCarInFlight; }catch(e){}
-    if(!staleSnap){ shEaseFollowTo(frec.pushLngLat); return; }
+    if(!staleSnap){ shEaseFollowTo(shDispAnchor(frec) || frec.pushLngLat); return; }
   }
   var st = posNow(followTr);
   if(!st){ setFollow(null); return; }
@@ -22987,6 +23102,27 @@ document.addEventListener('DOMContentLoaded', function(){
   var tin = document.getElementById('tin');
   if(tin) tin.addEventListener('change', function(){ if(shActive) shSyncFromApp(); });
   window.addEventListener('resize', function(){ if(typeof view!=='undefined' && view==='map'){ shFitTop(); if(shActive){ shFitAttrib(); shFitBottom(); } } });
+  // Phones (round 11): the URL bar showing/hiding while scrolling
+  // changes the VISUAL viewport without a window resize, and a
+  // position:fixed bottom bar rides the layout viewport, so the bar
+  // visibly slides with the scroll. Re-pin the bar and the map area
+  // whenever the visual viewport changes size; the height guard keeps
+  // a plain scroll (no size change) from doing redundant layout work.
+  try{
+    if(window.visualViewport){
+      var shLastVvH = 0;
+      var shRepin = function(){
+        try{
+          var h = window.visualViewport.height;
+          if(h === shLastVvH) return;
+          shLastVvH = h;
+          if(typeof view!=='undefined' && view==='map'){ shFitTop(); if(shActive){ shFitAttrib(); shFitBottom(); } }
+        }catch(e){}
+      };
+      window.visualViewport.addEventListener('resize', shRepin);
+      window.visualViewport.addEventListener('scroll', shRepin);
+    }
+  }catch(e){}
   if(typeof syncLabelSeg==='function'){ try{ syncLabelSeg(); }catch(e){} }
   shMoveSettingsPop();
   shInitBottomBar();
