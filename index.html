@@ -371,20 +371,27 @@ header h1{margin:0;font-size:19px;letter-spacing:.03em}.mb{min-width:44px;paddin
 #shmap{position:absolute;inset:0;z-index:0}
 #shtop{position:fixed;top:calc(env(safe-area-inset-top,0px) + 58px);right:10px;z-index:7;display:flex;flex-direction:column;gap:8px}
 #shtop .gear-btn{background:var(--panel)}
-#shbottom{position:absolute;left:10px;bottom:calc(var(--mctlh,168px) + 10px);z-index:1001;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.15);max-width:calc(100vw - 190px);display:flex;flex-direction:column;gap:6px}
+/* The bottom-left row (round 9): the sun bar and the playback row
+   sit side by side in #shlow, above the foldable bar; on narrow
+   phones the playback row wraps below the sun bar. #shlow is the
+   positioned box now — #shbottom keeps only its panel styling. */
+#shlow{position:absolute;left:10px;bottom:calc(var(--mctlh,168px) + 10px);z-index:1001;display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;max-width:calc(100vw - 20px)}
+#shbottom{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.15);max-width:calc(100vw - 20px);display:flex;flex-direction:column;gap:6px;flex:0 1 auto;min-width:0}
 #shbottom .tb-sun{margin-left:0;flex-wrap:wrap;white-space:normal;gap:2px 12px}
 #shback svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #shwrap .ts-actions{display:flex;gap:8px;margin-top:10px}
 #shwrap .ts-actions .btn{flex:1}
 #shwrap .ts-actions .btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
-/* Playback controls live in the date area (#mctl .mdt) now, not in the
-   shadow bottom bar, so the bottom bar cannot crowd the date panel on
-   phones. Compact, for the 150px panel. These come after the app's own
-   CSS, so they win at equal specificity. */
-#mctl .shplay{display:flex;flex-direction:column;gap:6px}
-#mctl .play-btn{width:100%;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px}
-#mctl #btnPlay svg{width:14px;height:14px;flex:none}
-#mctl #speedSel{width:100%;min-height:44px;font-size:13px;padding:0 8px}
+/* Playback controls live beside the sun readouts now (round 9): the
+   user moved them out of the foldable bottom bar so they stay put
+   whether the bar is folded or not. #shlow (inside #shwrap, next to
+   #shbottom) holds them as a compact row; they keep their 44px tap
+   targets. These come after the app's own CSS, so they win at equal
+   specificity. */
+#shwrap .shplay{display:flex;flex-direction:row;gap:6px;align-items:center}
+#shwrap .play-btn{min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 14px}
+#shwrap #btnPlay svg{width:14px;height:14px;flex:none}
+#shwrap #speedSel{min-height:44px;font-size:13px;padding:0 8px;width:84px}
 /* The date panel hangs 10px above the bottom nav with 30px-tall
    date/time inputs: on phones the speed dropdown (bottom of the
    panel) is a finger-width from the nav and the inputs are small
@@ -400,12 +407,15 @@ header h1{margin:0;font-size:19px;letter-spacing:.03em}.mb{min-width:44px;paddin
    a full-width bar above the nav. Top row: the Dia (#mdia) + the
    folded-strip time + the fold toggle. Middle row (.mdt): the date
    button (M/D(曜), no year), the seconds time, the label switch and
-   リアルタイム, side by side. Playback (再生 + speed) stays in the
-   bar as before, as its own row. Folded, only the top row shows.
+   リアルタイム, side by side. Playback (再生 + speed) sits beside
+   the sun bar now (round 9), outside the bar. Folded, only the
+   top row shows.
    --mctlh (set by shFitBottom) is the bar's clearance above the nav
    top: the sun bar, the settings popover and the train sheet all sit
    above it. The #tin width rule above is overridden here: in the row
-   the time input is a flex item, not full-width. */
+   the time input is a flex item, not full-width. Playback (再生 +
+   speed) sits beside the sun bar now (round 9), outside the bar, so
+   folding cannot hide it. */
 #mctl{left:10px;right:10px;width:auto;padding:8px 10px;background:var(--panel);border:1px solid var(--rule);border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.15)}
 #mctl .mrow-top{display:flex;align-items:center;gap:8px;min-height:44px}
 #mctl #mdia{flex:1;text-align:left;font-size:12px}
@@ -413,6 +423,15 @@ header h1{margin:0;font-size:19px;letter-spacing:.03em}.mb{min-width:44px;paddin
 #mctl.folded #mfoldTime{display:inline}
 #mctl .mfold-btn{flex:none;min-width:44px;min-height:44px;padding:0 10px;display:flex;align-items:center;justify-content:center}
 #mctl .mfold-btn svg{width:16px;height:16px;transition:transform .2s}
+/* Folded strip (round 9): smaller, so the thin band does not hog the
+   map — 4px padding, a 32px row, 11px Dia/time, a 36x32px fold
+   button. The OPEN bar is untouched (still 44px controls). */
+#mctl.folded{padding:4px 10px}
+#mctl.folded .mrow-top{min-height:32px;gap:6px}
+#mctl.folded #mdia{font-size:11px}
+#mctl.folded #mfoldTime{font-size:11px}
+#mctl.folded .mfold-btn{min-width:36px;min-height:32px;padding:0 6px}
+#mctl.folded .mfold-btn svg{width:14px;height:14px}
 #mctl.folded .mfold-btn svg{transform:rotate(180deg)}
 #mctl .mdt{flex-direction:row;align-items:center;gap:6px;padding:0;background:none;border:none;border-radius:0;box-shadow:none}
 #mctl .mdt button{min-height:44px}
@@ -423,10 +442,7 @@ header h1{margin:0;font-size:19px;letter-spacing:.03em}.mb{min-width:44px;paddin
 #mctl #tin{flex:1 1 0;min-width:0;width:auto;font-size:16px}
 #mctl #lmb{flex:none;white-space:nowrap}
 #mctl #rtb{flex:none;white-space:nowrap}
-#mctl .shplay{flex-direction:row;gap:6px}
-#mctl .shplay .play-btn{flex:1}
-#mctl .shplay #speedSel{flex:1}
-#mctl.folded .mdt,#mctl.folded .shplay{display:none}
+#mctl.folded .mdt{display:none}
 /* The settings popover is moved out of #shwrap (see the glue): inside
    #shwrap (z-index 4) it could never render above #mctl (z-index 6),
    so it opened under the date settings. As a fixed top-level panel
@@ -469,8 +485,8 @@ header h1{margin:0;font-size:19px;letter-spacing:.03em}.mb{min-width:44px;paddin
    #shbottom's real height and sets the exact margin at runtime; these
    are the fallback values (one-line sun bar on desktop, two lines on
    phones). */
-#shwrap .maplibregl-ctrl-bottom-left{margin-bottom:48px}
-@media (max-width:719px){#shwrap .maplibregl-ctrl-bottom-left{margin-bottom:66px}}
+#shwrap .maplibregl-ctrl-bottom-left{margin-bottom:calc(var(--mctlh,168px) + 62px)}
+@media (max-width:719px){#shwrap .maplibregl-ctrl-bottom-left{margin-bottom:calc(var(--mctlh,168px) + 130px)}}
 /* In the shadow view the service-notice banner (#svc) floats above the
    map (its height is added to #shwrap's top by shFitTop). */
 body.sh-open #svc{z-index:6}
@@ -516,7 +532,7 @@ body.sh-open #svc{z-index:6}
   <div class="row" style="justify-content:flex-end"><button id="pcx">キャンセル</button><button id="pb" class="pri">投稿</button></div>
 </div></div>
 <nav id="bnav" class="hide" aria-label="表示の切り替え"><button id="nr" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>運用一覧</button><button id="nm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.6-6-10a6 6 0 1 1 12 0c0 4.4-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>在線位置</button><button id="nt"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>時刻表</button><button id="nd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21 8 5l5 12 8-14"/><path d="M3 8h18M3 15h18" opacity=".4"/></svg>ダイヤグラム</button><button id="nf"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="14" rx="3"/><path d="M9 21l1.5-4M15 21l-1.5-4M9 10h6M9.5 14h.01M14.5 14h.01"/></svg>編成表</button></nav>
-<div id="mctl" class="hide"><div class="mrow-top"><div id="mdia"></div><span id="mfoldTime" aria-hidden="true"></span><button id="mfold" type="button" class="mfold-btn" aria-expanded="true" aria-label="下部バーをたたむ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div><div class="mdt"><button id="mdateBtn" type="button" aria-label="日付を選ぶ"></button><input id="mdate" type="date" aria-label="日付"><input id="tin" type="time" step="1" aria-label="時刻"><button id="lmb" type="button"></button><button id="rtb" type="button" aria-pressed="true">リアルタイム</button></div><div class="shplay hide" id="shplay"><button class="btn primary play-btn" id="btnPlay" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg> 再生</button><select id="speedSel" aria-label="列車の再生速度"><option value="1">×1</option><option value="10" selected>×10</option><option value="30">×30</option><option value="60">×60</option></select></div></div>
+<div id="mctl" class="hide"><div class="mrow-top"><div id="mdia"></div><span id="mfoldTime" aria-hidden="true"></span><button id="mfold" type="button" class="mfold-btn" aria-expanded="true" aria-label="下部バーをたたむ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div><div class="mdt"><button id="mdateBtn" type="button" aria-label="日付を選ぶ"></button><input id="mdate" type="date" aria-label="日付"><input id="tin" type="time" step="1" aria-label="時刻"><button id="lmb" type="button"></button><button id="rtb" type="button" aria-pressed="true">リアルタイム</button></div></div>
 <div id="shtop" class="hide">
   <button id="shback" class="gear-btn" type="button" title="在線位置（路線図）に戻る" aria-label="在線位置に戻る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></button>
   <button id="btnSettings" class="gear-btn" type="button" aria-label="設定" title="影・表示の設定" aria-expanded="false" aria-controls="shadowSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
@@ -525,11 +541,14 @@ body.sh-open #svc{z-index:6}
 <div id="shwrap" class="hide">
   <div id="shmap" aria-label="影マップ（列車の在線位置）"></div>
   <div id="nightshade" aria-hidden="true"></div>
-  <div id="shbottom">
-    <div class="tb-sun" aria-label="太陽の位置">
-      <span><label>太陽高度</label><strong id="statAlt">—</strong></span>
-      <span><label>太陽方位</label><strong id="statAz">—</strong></span>
+  <div id="shlow">
+    <div id="shbottom">
+      <div class="tb-sun" aria-label="太陽の位置">
+        <span><label>太陽高度</label><strong id="statAlt">—</strong></span>
+        <span><label>太陽方位</label><strong id="statAz">—</strong></span>
+      </div>
     </div>
+    <div class="shplay hide" id="shplay"><button class="btn primary play-btn" id="btnPlay" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg> 再生</button><select id="speedSel" aria-label="列車の再生速度"><option value="1">×1</option><option value="10" selected>×10</option><option value="30">×30</option><option value="60">×60</option></select></div>
   </div>
   <aside id="shadowSettings" class="settings-pop hide" aria-label="設定">
     <div class="settings-head">
@@ -21540,6 +21559,22 @@ var lastCarKey = '';
 var shLastPushAt = 0; // last car-data push (performance.now ms), for the 33 ms push throttle
 var shPendingAnchors = null; // anchors of the last pushed snapshot, awaiting the worker (see shCommitAnchors)
 var shCarInFlight = false; // an LD round-trip is in progress — no new push until it completes (see below)
+var shAppliedAt = 0; // performance.now ms of the last applied snapshot (see shCommitAnchors)
+var SH_CAR_GATE_TIMEOUT_MS = 1000; // watchdog: an LD not completed in this long is treated as lost
+// Release the car-push gate without committing anchors: the
+// in-flight snapshot is lost (worker error, or an LD that never
+// settles), so the next frame may push a fresh snapshot instead of
+// waiting forever. The pending anchors are dropped with it — they
+// belong to the lost snapshot, never to a newer one.
+function shReleaseCarGate(){ shCarInFlight = false; shPendingAnchors = null; }
+// Gate watchdog (called every frame from updateTrains): a lost LD
+// must not wedge the pushes — or the follow — forever. A normal LD
+// completes in far less than a second, so a gate held longer than
+// SH_CAR_GATE_TIMEOUT_MS is treated as lost and released; the next
+// frame pushes a fresh snapshot.
+function shCarGateWatchdog(nowMs){
+  if(shCarInFlight && nowMs - shLastPushAt > SH_CAR_GATE_TIMEOUT_MS) shReleaseCarGate();
+}
 var lastTrainMode = '';
 var majorMarkers = [];    // major-station label markers (repositioned when the layout is edited)
 function addTrainLayers(){
@@ -21586,6 +21621,15 @@ function addTrainLayers(){
   // train body. (The vm harness's mock source has no .on — guarded.)
   if(carSrc && typeof carSrc.on === 'function'){
     carSrc.on('data', function(e){ if(e && e.sourceDataType === 'content') shCommitAnchors(); });
+    // A worker failure is terminal for the in-flight snapshot: the
+    // source fires 'error' (not 'data'), so without this the gate
+    // would wedge until the watchdog fires. 'dataabort' is
+    // deliberately NOT a release: in the bundled MapLibre 4.7.1 the
+    // worker aborts the PREVIOUS load when a NEWER setData arrives,
+    // so a 'dataabort' means a newer load is still in flight — the
+    // newer load's own 'data' (content) is its release, and opening
+    // the gate here would let the next frame abandon it in turn.
+    carSrc.on('error', function(){ shReleaseCarGate(); });
   }
   map.addLayer({id:'train-cars-fill', type:'fill', source:'train-cars-src',
     paint:{'fill-color':['get','c'], 'fill-opacity':0.95}});
@@ -21700,10 +21744,20 @@ function carFeature(vp, D, col, tidx, sel, fixedO){
 }
 function updateTrains(){
   if(!map || !trainsOnMap) return;
+  // Gate watchdog (see shCarGateWatchdog): a lost LD must not wedge
+  // the pushes — or the follow — forever. Runs on every frame, in
+  // both branches below.
+  shCarGateWatchdog(performance.now());
   if(!trainsVisible){
     closeTrainPop();
     if(markers.size){ markers.forEach(function(rec){ rec.mk.remove(); }); markers.clear(); }
-    if(carSrc && lastCarKey!=='empty'){ lastCarKey='empty'; carSrc.setData({type:'FeatureCollection', features:[]}); }
+    // The empty snapshot goes through the same gate as a real push:
+    // while an LD is in flight it waits (the branch retries next
+    // frame), so it can never supersede — and abandon — the push the
+    // worker is still applying. The watchdog above already released
+    // a wedged gate, so a stuck gate cannot block the empty push
+    // for more than a second either.
+    if(carSrc && !shCarInFlight && lastCarKey!=='empty'){ lastCarKey='empty'; carSrc.setData({type:'FeatureCollection', features:[]}); }
     return;
   }
   var postsChanged = (typeof postsSig!=='undefined' && postsSig!==shPostsSig);
@@ -22119,6 +22173,7 @@ function shCommitAnchors(){
   var pend = shPendingAnchors;
   shPendingAnchors = null;
   shCarInFlight = false;
+  try{ shAppliedAt = performance.now(); }catch(e){}
   pend.forEach(function(a, tr){
     var rec = null;
     try{ rec = markers.get(tr); }catch(e){}
@@ -22142,7 +22197,21 @@ function shUpdateFollow(){
   // the first snapshot is applied.
   var frec = null;
   try{ frec = markers.get(followTr); }catch(e){}
-  if(frec && frec.pushLngLat){ if(map){ try{ map.jumpTo({center:frec.pushLngLat}); }catch(e){} } return; }
+  // The applied snapshot is the camera's anchor — unless it is too
+  // stale AND no push is in flight: then the pipeline itself is
+  // stuck (updateTrains cannot push at all, e.g. setData throwing
+  // on a dead source — the gate is false, so the watchdog cannot
+  // help), and holding the camera on a minutes-old anchor is worse
+  // than following the live train. While a push IS in flight the
+  // worker is working and the snapshot refreshes imminently, so the
+  // camera stays on the applied snapshot and never runs ahead of
+  // the cars. Paused, the live position equals the applied one, so
+  // this is a no-op jump to the same place.
+  if(frec && frec.pushLngLat){
+    var staleSnap = false;
+    try{ staleSnap = shAppliedAt > 0 && performance.now() - shAppliedAt > 3000 && !shCarInFlight; }catch(e){}
+    if(!staleSnap){ if(map){ try{ map.jumpTo({center:frec.pushLngLat}); }catch(e){} } return; }
+  }
   var st = posNow(followTr);
   if(!st){ setFollow(null); return; }
   var cPt = shAnchorPt(st);
@@ -22590,10 +22659,33 @@ function showMap(mode){
   try{ if(typeof saveLast==='function') saveLast(); }catch(e){}
 }
 var shPostsLoadedOnce = false; // today's formation posts, for the face icons
+// Reopening the shadow view with realtime on: the app clock T may be
+// stale — the app's 1s live tick only runs while the schematic map
+// (#mn) is visible, and shPushTimeToApp only runs while playing, so
+// leaving the view (or pausing, or backgrounding the tab) freezes T
+// even though live is still on. Snap both clocks to the current
+// service time on open — live-on + today's date only; manual playback
+// or a picked time is untouched (live is off then: the #tin handler
+// and the date picker both clear it). The bar's time displays (#tin
+// + the folded strip) are refreshed too — no other open path
+// refreshes them, since shSyncFromApp only drives the shadow clock.
+function shSnapLiveToNow(){
+  try{
+    if(typeof live==='undefined' || !live) return false;
+    if(typeof selDate==='undefined' || typeof svcDate!=='function' || selDate!==svcDate()) return false;
+    if(typeof nowSvc!=='function' || typeof M==='undefined' || !M) return false;
+    var t = Math.floor(nowSvc().T);
+    if(t < M.lo && t+86400 <= M.hi) t += 86400;
+    T = Math.min(Math.max(t, M.lo), M.hi);
+    if(typeof syncMctl==='function') syncMctl();
+    return true;
+  }catch(e){ return false; }
+}
 function shOpen(){
   shActive = true;
   shFitTop();
   shFitBottom();
+  shSnapLiveToNow();
   shSyncFromApp();
   if(!shInited){
     shInited = true;
@@ -22708,14 +22800,18 @@ function shFitBottom(){
   }catch(e){}
 }
 // The attribution "i" (MapLibre compact control, bottom-left) sits
-// directly above the sun readouts: measure #shbottom's real height
-// (it wraps to two lines on phones) instead of the stale --tbh value.
+// directly above the bottom-left row (#shlow: the sun readouts +
+// the playback row): measure the row's real height (it wraps on
+// phones) instead of the stale --tbh value.
 function shFitAttrib(){
   try{
-    var bb = document.getElementById('shbottom');
+    // Prefer the row; fall back to the sun bar when the row is not
+    // there (or has no measured height yet, e.g. in the vm harness).
+    var bb = document.getElementById('shlow');
+    if(!bb || !bb.offsetHeight) bb = document.getElementById('shbottom');
     var ctl = document.querySelector('#shwrap .maplibregl-ctrl-bottom-left');
-    // #shbottom now sits above the bottom bar (#mctl), so the
-    // attribution must clear the bar + the gap + #shbottom itself.
+    // #shlow sits above the bottom bar (#mctl), so the attribution
+    // must clear the bar + the gap + the row itself.
     var mc = document.getElementById('mctl');
     var lift = (mc && !mc.classList.contains('hide')) ? mc.offsetHeight + 18 : 0;
     if(bb && ctl) ctl.style.marginBottom = (lift + 10 + bb.offsetHeight + 8) + 'px';
