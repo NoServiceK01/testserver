@@ -341,9 +341,6 @@ header h1{margin:0;font-size:19px;letter-spacing:.03em}.mb{min-width:44px;paddin
 @keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
 @media(prefers-reduced-motion: reduce){#shwrap .loadbar i{animation:none;width:100%}}
 #shwrap .tmark{position:relative;width:0;height:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#shwrap .tmark.sel .tlabel{outline:2px solid var(--accent);outline-offset:0.5px}
-#shwrap .tlabel{position:absolute;left:0;top:9px;transform:translateX(-50%);font-size:9.5px;font-weight:800;line-height:1;padding:2.5px 4px;border-radius:999px;background:var(--panel);color:var(--text);border:1px solid var(--border);white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums}
-#shwrap .tmark.nolabel .tlabel{display:none}
 #shwrap .tmark .thit{position:absolute;left:-19px;top:-19px;width:38px;height:38px;border-radius:50%;border:0;background:transparent;padding:0;cursor:pointer}
 #shwrap .stlabel{font-size:10.5px;font-weight:700;color:var(--text);background:color-mix(in srgb, var(--panel) 82%, transparent);border:1px solid var(--border);border-radius:999px;padding:1.5px 6px;white-space:nowrap;pointer-events:none;transform:translateY(-14px)}
 #shwrap .train-sheet{position:absolute;left:12px;right:12px;bottom:calc(var(--tbh,150px) + 10px);z-index:1003;background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.18);max-height:calc(100dvh - var(--tbh,150px) - 24px);overflow-y:auto;overscroll-behavior:contain}
@@ -388,16 +385,25 @@ header h1{margin:0;font-size:19px;letter-spacing:.03em}.mb{min-width:44px;paddin
 #mctl .play-btn{width:100%;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px}
 #mctl #btnPlay svg{width:14px;height:14px;flex:none}
 #mctl #speedSel{width:100%;min-height:44px;font-size:13px;padding:0 8px}
-/* Train label above the cars: operation + formation, like the
-   schematic live view (operation pill above the train, formation
-   with it). The formation face icon sits in front of the text when
-   the operation's posted formation is registered with an icon.
-   The followed train's top pill gets an accent ring so the follow
-   stays visible while the bubble is closed. */
-#shwrap .tlabel-top{position:absolute;left:0;bottom:12px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;font-size:9.5px;font-weight:800;line-height:1;padding:2.5px 5px;border-radius:999px;background:var(--ink);color:var(--panel);border:1px solid var(--ink);white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums}
+/* The date panel hangs 10px above the bottom nav with 30px-tall
+   date/time inputs: on phones the speed dropdown (bottom of the
+   panel) is a finger-width from the nav and the inputs are small
+   targets, so taps land on the nav or miss. More clearance below
+   the panel and 44px inputs, like the other controls. */
+#mctl{bottom:calc(56px + env(safe-area-inset-bottom,0px) + 18px)}
+#mctl .mdt input{min-height:44px}
+/* Single train label above the cars: the formation face on top, then
+   one frame with 〇列 (train number, or the destination in 行先 mode)
+   + 〇運 (operation). The car count is gone. The circles reuse the
+   app's .circ style (station timetable 〇列/〇運). The followed train's
+   frame gets an accent ring so the follow stays visible while the
+   bubble is closed; the selected train's frame gets an outline. */
+#shwrap .tlabel-top{position:absolute;left:0;bottom:12px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none}
 #shwrap .tlabel-top img.tface{width:16px;height:22px;object-fit:cover;border-radius:2px;flex:none}
+#shwrap .tlabel-top .tframe{display:flex;align-items:center;gap:4px;font-size:9.5px;font-weight:800;line-height:1;padding:2.5px 5px;border-radius:999px;background:var(--ink);color:var(--panel);border:1px solid var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
 #shwrap .tmark.nolabel .tlabel-top{display:none}
-#shwrap .tmark.follow .tlabel-top{border-color:var(--accent);box-shadow:0 0 0 1.5px var(--accent)}
+#shwrap .tmark.follow .tframe{border-color:var(--accent);box-shadow:0 0 0 1.5px var(--accent)}
+#shwrap .tmark.sel .tframe{outline:2px solid var(--accent);outline-offset:0.5px}
 /* Compact train bubble (MapLibre popup): bold header, short rows,
    two buttons — the passing-timetable pin-popup pattern. Small on
    phones and never wider than the viewport. */
@@ -21557,6 +21563,18 @@ function addTrainLayers(){
     }catch(err){ /* layer not ready */ }
   });
   map.on('dragstart', function(){ if(followTr) setFollow(null); });
+  function shReleaseOnCanvas(e){
+    if(!followTr) return;
+    try{
+      var t = e && e.originalEvent ? e.originalEvent.target : null;
+      if(!t || t !== map.getCanvas()) return;
+      var fs = map.queryRenderedFeatures(e.point, {layers:['train-cars-fill','train-cars-ext']});
+      if(fs && fs.length) return;
+    }catch(err){ return; }
+    setFollow(null);
+  }
+  map.on('mousedown', shReleaseOnCanvas);
+  map.on('touchstart', shReleaseOnCanvas);
   trainsOnMap = true;
 }
 // X-ray for underground trains in 3D: with the ground opaque, cars
@@ -21601,9 +21619,6 @@ function makeMarker(tr){
   var hit = document.createElement('button'); hit.type='button'; hit.className='thit';
   hit.setAttribute('aria-label', '列車 ' + (tr.n || '無番') + ' ' + deshStName(tr) + '行の詳細');
   el.appendChild(hit);
-  var lab = document.createElement('div'); lab.className='tlabel';
-  lab.textContent = tr.n || ((TRAINDATA.types[tr.t]||{}).ab || '');
-  el.appendChild(lab);
   var labTop = document.createElement('div'); labTop.className='tlabel-top';
   el.appendChild(labTop);
   el.addEventListener('click', function(ev){ ev.stopPropagation(); selectTrain(tr, true); });
@@ -21645,7 +21660,7 @@ function updateTrains(){
   }
   var postsChanged = (typeof postsSig!=='undefined' && postsSig!==shPostsSig);
   if(postsChanged) shPostsSig = postsSig;
-  if(typeof labelMode!=='undefined' && labelMode!==shLabelMode){ shLabelMode = labelMode; markers.forEach(function(rec){ rec.lab = null; }); }
+  if(typeof labelMode!=='undefined' && labelMode!==shLabelMode){ shLabelMode = labelMode; markers.forEach(function(rec){ rec.labTop = null; }); }
   var showLabels = map.getZoom() >= 12.3;
   var seen = new Set();
   var dn=0, up=0;
@@ -21669,35 +21684,33 @@ function updateTrains(){
     // The label follows the displayed train: at a turnaround
     // terminus it flips to the next working's number on arrival.
     var dtr = dispTrain(tr, st);
-    // Main pill below the cars: train number, or the destination when
-    // the label switch is set to 行先 (shared with the schematic live
-    // view; destination names are at most 5 characters like there).
-    var lab = (typeof labelMode!=='undefined' && labelMode==='dest')
+    // One frame above the cars: 〇列 (train number, or the destination
+    // when the label switch is set to 行先 — shared with the schematic
+    // live view; destination names are at most 5 characters like there)
+    // + 〇運 (operation). The car count is gone. The formation face
+    // sits above the frame when the operation's posted formation is
+    // registered with an icon; without one, the frame alone. The face
+    // is resolved only when the displayed train flips or the posts
+    // change (it scans the operation list), not on every frame. The
+    // circles reuse the app's .circ style (station timetable 〇列/〇運).
+    var opNm = dtr.on || '';
+    var firstTxt = (typeof labelMode!=='undefined' && labelMode==='dest')
       ? [...deshStName(dtr)].slice(0,5).join('')
       : (dtr.n || ((TRAINDATA.types[dtr.t]||{}).ab || ''));
-    if(rec.lab !== lab){
-      rec.lab = lab;
-      var labEl = rec.el.querySelector ? rec.el.querySelector('.tlabel') : null;
-      if(labEl) labEl.textContent = lab;
-    }
-    // The label above the cars: operation + formation, like the
-    // schematic live view (operation pill above, formation with it).
-    // The formation face sits in front of the text when the
-    // operation's posted formation is registered with an icon;
-    // without one, text only. The face is resolved only when the
-    // displayed train flips or the posts change (it scans the
-    // operation list), not on every frame.
-    var opNm = dtr.on || '';
-    var topTxt = (opNm ? opNm + ' · ' : '') + carsFor(dtr) + '両';
+    var firstCirc = (typeof labelMode!=='undefined' && labelMode==='dest') ? '' : '列';
     if(rec.labDtr !== dtr || postsChanged){ rec.labDtr = dtr; rec.faceUrl = shFaceFor(tr); }
-    var topKey = topTxt + '|' + (rec.faceUrl || '');
+    var topKey = firstCirc + '|' + firstTxt + '|' + opNm + '|' + (rec.faceUrl || '');
     if(rec.labTop !== topKey){
       rec.labTop = topKey;
       var topEl = rec.el.querySelector ? rec.el.querySelector('.tlabel-top') : null;
       if(topEl){
         while(topEl.firstChild) topEl.removeChild(topEl.firstChild);
         if(rec.faceUrl){ var fim = document.createElement('img'); fim.className='tface'; fim.src = rec.faceUrl; fim.alt=''; topEl.appendChild(fim); }
-        var tsp = document.createElement('span'); tsp.textContent = topTxt; topEl.appendChild(tsp);
+        var fr = document.createElement('span'); fr.className='tframe';
+        if(firstCirc){ var c1 = document.createElement('span'); c1.className='circ'; c1.textContent='列'; fr.appendChild(c1); }
+        var n1 = document.createElement('span'); n1.textContent = firstTxt; fr.appendChild(n1);
+        if(opNm){ var c2 = document.createElement('span'); c2.className='circ'; c2.textContent='運'; fr.appendChild(c2); var n2 = document.createElement('span'); n2.textContent = opNm; fr.appendChild(n2); }
+        topEl.appendChild(fr);
       }
     }
     // Markers outside the current view are clipped by the map anyway; hide
@@ -21960,6 +21973,11 @@ function toggleFollow(){
 }
 function shUpdateFollow(){
   if(!followTr) return;
+  // Never fight an active drag: while the user is dragging, the map
+  // moves under their finger and dragstart releases the follow. If
+  // jumpTo re-centres every frame first, the view feels stuck and the
+  // drag never gets going.
+  try{ if(map && map.dragPan && map.dragPan.isActive()) return; }catch(e){}
   var st = posNow(followTr);
   if(!st){ setFollow(null); return; }
   var cPt = pathPoint(st.vp, st.C);
@@ -22079,8 +22097,8 @@ function trainLoop(){
   }
   syncTrainMode();
   syncXray();
-  updateTrains();
   shUpdateFollow();
+  updateTrains();
 }
 
 // ================= Track layout =================
