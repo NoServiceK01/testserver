@@ -371,12 +371,15 @@ header h1{margin:0;font-size:19px;letter-spacing:.03em}.mb{min-width:44px;paddin
 #shmap{position:absolute;inset:0;z-index:0}
 #shtop{position:fixed;top:calc(env(safe-area-inset-top,0px) + 58px);right:10px;z-index:7;display:flex;flex-direction:column;gap:8px}
 #shtop .gear-btn{background:var(--panel)}
-/* The bottom-left row (round 9): the sun bar and the playback row
-   sit side by side in #shlow, above the foldable bar; on narrow
-   phones the playback row wraps below the sun bar. #shlow is the
-   positioned box now — #shbottom keeps only its panel styling. */
-#shlow{position:absolute;left:10px;bottom:calc(var(--mctlh,168px) + 10px);z-index:1001;display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;max-width:calc(100vw - 20px)}
-#shbottom{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.15);max-width:calc(100vw - 20px);display:flex;flex-direction:column;gap:6px;flex:0 1 auto;min-width:0}
+/* The bottom-left row (round 9, nowrap since round 10): the sun bar
+   and the playback row sit side by side in #shlow, above the foldable
+   bar, in ONE row — the playback row no longer wraps below the sun bar
+   on narrow phones. The sun bar flexes (its two readouts wrap inside
+   it) and the playback row never shrinks, so the row fits a 360px
+   phone. #shlow is the positioned box now — #shbottom keeps only its
+   panel styling. */
+#shlow{position:absolute;left:10px;bottom:calc(var(--mctlh,168px) + 10px);z-index:1001;display:flex;align-items:flex-end;gap:8px;flex-wrap:nowrap;max-width:calc(100vw - 20px)}
+#shbottom{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.15);max-width:calc(100vw - 20px);display:flex;flex-direction:column;gap:6px;flex:1 1 auto;min-width:0}
 #shbottom .tb-sun{margin-left:0;flex-wrap:wrap;white-space:normal;gap:2px 12px}
 #shback svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #shwrap .ts-actions{display:flex;gap:8px;margin-top:10px}
@@ -388,7 +391,7 @@ header h1{margin:0;font-size:19px;letter-spacing:.03em}.mb{min-width:44px;paddin
    #shbottom) holds them as a compact row; they keep their 44px tap
    targets. These come after the app's own CSS, so they win at equal
    specificity. */
-#shwrap .shplay{display:flex;flex-direction:row;gap:6px;align-items:center}
+#shwrap .shplay{display:flex;flex-direction:row;gap:6px;align-items:center;flex:none}
 #shwrap .play-btn{min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 14px}
 #shwrap #btnPlay svg{width:14px;height:14px;flex:none}
 #shwrap #speedSel{min-height:44px;font-size:13px;padding:0 8px;width:84px}
@@ -396,9 +399,11 @@ header h1{margin:0;font-size:19px;letter-spacing:.03em}.mb{min-width:44px;paddin
    date/time inputs: on phones the speed dropdown (bottom of the
    panel) is a finger-width from the nav and the inputs are small
    targets, so taps land on the nav or miss. More clearance below
-   the panel and 44px inputs, like the other controls. */
+   the panel and 44px inputs, like the other controls. (Round 10:
+   the .mdt row itself is shrunk to 36px — see below — so the four
+   controls fit one row on a 360px phone; the top row keeps 44px.) */
 #mctl{bottom:calc(56px + env(safe-area-inset-bottom,0px) + 18px)}
-#mctl .mdt input{min-height:44px}
+#mctl .mdt input{min-height:36px}
 /* The time input shows seconds now (step="1", fmt(T, true)): the app's
    input[type=time] width (7.8em) only fits HH:MM, so #tin takes the
    full panel width (border-box) and HH:MM:SS fits the 150px panel. */
@@ -433,13 +438,13 @@ header h1{margin:0;font-size:19px;letter-spacing:.03em}.mb{min-width:44px;paddin
 #mctl.folded .mfold-btn{min-width:36px;min-height:32px;padding:0 6px}
 #mctl.folded .mfold-btn svg{width:14px;height:14px}
 #mctl.folded .mfold-btn svg{transform:rotate(180deg)}
-#mctl .mdt{flex-direction:row;align-items:center;gap:6px;padding:0;background:none;border:none;border-radius:0;box-shadow:none}
-#mctl .mdt button{min-height:44px}
-#mctl #mdateBtn{flex:none;padding:0 10px;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#mctl .mdt{flex-direction:row;align-items:center;gap:4px;padding:0;background:none;border:none;border-radius:0;box-shadow:none}
+#mctl .mdt button{min-height:36px;font-size:12px;padding:0 8px}
+#mctl #mdateBtn{flex:none;padding:0 8px;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
 #mctl #mdate{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 #mctl.show-native-date #mdate{position:static;width:auto;height:auto;opacity:1;pointer-events:auto}
 #mctl.show-native-date #mdateBtn{display:none}
-#mctl #tin{flex:1 1 0;min-width:0;width:auto;font-size:16px}
+#mctl #tin{flex:1 1 0;min-width:0;width:auto;font-size:13px}
 #mctl #lmb{flex:none;white-space:nowrap}
 #mctl #rtb{flex:none;white-space:nowrap}
 #mctl.folded .mdt{display:none}
@@ -478,15 +483,28 @@ header h1{margin:0;font-size:19px;letter-spacing:.03em}.mb{min-width:44px;paddin
 #shwrap .sh-pop-actions .btn{flex:1;min-height:38px}
 #shwrap .sh-pop-actions .btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
 @media (max-width:480px){#shwrap .sh-train-pop .maplibregl-popup-content{max-width:calc(100vw - 32px)!important}}
+/* The train bubble must not eat map gestures (round 10): MapLibre
+   attaches every gesture listener to the canvas container, while the
+   Popup element lives in the map container — a sibling, not an
+   ancestor — so a touch starting on the bubble never reaches the
+   handlers and a pinch with a finger on it does nothing. The popup
+   and its content pass touches through to the canvas below; only
+   the buttons (close / 詳細 / 追跡) stay tappable. The map click
+   handler ignores taps inside the open popup's rectangle (see the
+   train layer), so tapping the bubble body no longer closes it. */
+#shwrap .sh-train-pop{pointer-events:none}
+#shwrap .sh-train-pop .maplibregl-popup-content{pointer-events:none}
+#shwrap .sh-train-pop button{pointer-events:auto}
 /* The attribution "i" (MapLibre compact control, bottom-left) sits
    directly above the sun readouts (#shbottom), not above the old
    (removed) bottom time bar: --tbh's 118/150px fallbacks are far too
    high now that #shbottom is only the sun line. shFitAttrib() measures
    #shbottom's real height and sets the exact margin at runtime; these
    are the fallback values (one-line sun bar on desktop, two lines on
-   phones). */
+   phones). (Round 10: #shlow is one row now, so the phone fallback is
+   ~70px, not 130px — the row used to wrap to two rows.) */
 #shwrap .maplibregl-ctrl-bottom-left{margin-bottom:calc(var(--mctlh,168px) + 62px)}
-@media (max-width:719px){#shwrap .maplibregl-ctrl-bottom-left{margin-bottom:calc(var(--mctlh,168px) + 130px)}}
+@media (max-width:719px){#shwrap .maplibregl-ctrl-bottom-left{margin-bottom:calc(var(--mctlh,168px) + 70px)}}
 /* In the shadow view the service-notice banner (#svc) floats above the
    map (its height is added to #shwrap's top by shFitTop). */
 body.sh-open #svc{z-index:6}
@@ -21651,6 +21669,14 @@ function addTrainLayers(){
     paint:{'fill-color':['get','c'], 'fill-opacity':0.38}});
   map.on('click', function(e){
     if(!trainsVisible) return;
+    if(trainPop && trainPop.isOpen && trainPop.isOpen() && trainPop.getElement){
+      try{
+        var pr = trainPop.getElement().getBoundingClientRect();
+        var cr = map.getCanvasContainer().getBoundingClientRect();
+        var px = e.point.x + cr.left, py = e.point.y + cr.top;
+        if(px>=pr.left && px<=pr.right && py>=pr.top && py<=pr.bottom) return;
+      }catch(err){}
+    }
     try{
       var fs = map.queryRenderedFeatures(e.point, {layers:['train-cars-fill','train-cars-ext']});
       if(fs && fs.length){
@@ -21769,6 +21795,12 @@ function updateTrains(){
   var dn=0, up=0;
   var feats = [];
   var b = map.getBounds();
+  // Car pushes only cover the view (+20% margin): the full collection
+  // (every running train) is what made each worker round-trip slow.
+  var shCarW = b.getWest() - (b.getEast()-b.getWest())*0.2;
+  var shCarE = b.getEast() + (b.getEast()-b.getWest())*0.2;
+  var shCarS = b.getSouth() - (b.getNorth()-b.getSouth())*0.2;
+  var shCarN = b.getNorth() + (b.getNorth()-b.getSouth())*0.2;
   for(var i=0;i<diaTrains.length;i++){
     var tr = diaTrains[i];
     var st = posNow(tr);
@@ -21837,10 +21869,13 @@ function updateTrains(){
     // flips to the next train, the cars take that train's type colour
     // too, instead of keeping the arriving working's colour until it
     // sets off.
-    var cars = carsFor(tr), col = typeCol(dtr), sel = (tr===selTrain) ? 1 : 0;
-    var fixedO = st.at>=0 ? profAt(st.vp.profD, st.vp.profO, st.C) : null;
-    for(var k=0;k<cars;k++){
-      feats.push(carFeature(st.vp, st.C + st.len/2 - (k*CAR_PITCH + CAR_LEN/2), col, i, sel, fixedO));
+    // Cars only for trains in (or just outside) the view — see above.
+    if(cPt.lng>=shCarW && cPt.lng<=shCarE && cPt.lat>=shCarS && cPt.lat<=shCarN){
+      var cars = carsFor(tr), col = typeCol(dtr), sel = (tr===selTrain) ? 1 : 0;
+      var fixedO = st.at>=0 ? profAt(st.vp.profD, st.vp.profO, st.C) : null;
+      for(var k=0;k<cars;k++){
+        feats.push(carFeature(st.vp, st.C + st.len/2 - (k*CAR_PITCH + CAR_LEN/2), col, i, sel, fixedO));
+      }
     }
   }
   markers.forEach(function(rec, tr){
@@ -22180,6 +22215,36 @@ function shCommitAnchors(){
     if(rec) rec.pushLngLat = a;
   });
 }
+var shCamLastMs = 0; // performance.now ms of the last follow ease step
+var SH_FOLLOW_TAU_MS = 150; // follow ease time constant (see below)
+var SH_FOLLOW_SNAP_M = 2000; // past this the camera snaps, not eases
+// Ease the map centre toward tgt ([lng, lat]) instead of jumping to
+// it: with the camera teleporting once per applied snapshot the whole
+// view stuttered (x10: 12-38 m teleports, x60: up to 227 m). Each
+// frame moves a fraction 1-exp(-dt/tau) of the remaining gap, so the
+// train + label (both on the applied snapshot) glide on screen. A
+// huge gap (train switch, first follow) snaps; under 0.5 m there is
+// nothing to move, so no render churn. The centre is read from the
+// map every frame, so a drag or pinch the user just made is the
+// starting point — the ease never fights their gesture.
+function shEaseFollowTo(tgt){
+  if(!map || !tgt) return;
+  var nowMs = 0;
+  try{ nowMs = performance.now(); }catch(e){}
+  var dt = 0.016;
+  if(shCamLastMs > 0 && nowMs > shCamLastMs){ dt = (nowMs - shCamLastMs)/1000; if(dt > 0.25) dt = 0.25; }
+  if(nowMs > 0) shCamLastMs = nowMs;
+  var cur = null;
+  try{ cur = map.getCenter(); }catch(e){}
+  if(!cur){ try{ map.jumpTo({center:tgt}); }catch(e){} return; }
+  var dx = tgt[0]-cur.lng, dy = tgt[1]-cur.lat;
+  var kx = 111320*Math.cos(cur.lat*Math.PI/180);
+  var distM = Math.sqrt(dx*kx*dx*kx + dy*111320*dy*111320);
+  if(distM > SH_FOLLOW_SNAP_M){ try{ map.jumpTo({center:tgt}); }catch(e){} return; }
+  if(distM < 0.5) return;
+  var k = 1 - Math.exp(-dt*1000/SH_FOLLOW_TAU_MS);
+  try{ map.jumpTo({center:[cur.lng + dx*k, cur.lat + dy*k]}); }catch(e){}
+}
 function shUpdateFollow(){
   if(!followTr) return;
   // Never fight an active drag: while the user is dragging, the map
@@ -22188,6 +22253,8 @@ function shUpdateFollow(){
   // itself does not release the follow — the pan distance is measured
   // when the drag ends (see shCheckFollowDrag).
   try{ if(map && map.dragPan && map.dragPan.isActive()) return; }catch(e){}
+  try{ if(map && map.touchZoomRotate && map.touchZoomRotate.isActive()) return; }catch(e){}
+  try{ if(map && map.touchPitch && map.touchPitch.isActive()) return; }catch(e){}
   shCheckFollowDrag();
   if(!followTr) return;
   // Centre on the followed train's APPLIED snapshot (the anchor the
@@ -22210,12 +22277,12 @@ function shUpdateFollow(){
   if(frec && frec.pushLngLat){
     var staleSnap = false;
     try{ staleSnap = shAppliedAt > 0 && performance.now() - shAppliedAt > 3000 && !shCarInFlight; }catch(e){}
-    if(!staleSnap){ if(map){ try{ map.jumpTo({center:frec.pushLngLat}); }catch(e){} } return; }
+    if(!staleSnap){ shEaseFollowTo(frec.pushLngLat); return; }
   }
   var st = posNow(followTr);
   if(!st){ setFollow(null); return; }
   var cPt = shAnchorPt(st);
-  if(map){ try{ map.jumpTo({center:[cPt.lng, cPt.lat]}); }catch(e){} }
+  shEaseFollowTo([cPt.lng, cPt.lat]);
 }
 
 // ---------- Train timetable sheet (the usual one) ----------
@@ -22678,6 +22745,7 @@ function shSnapLiveToNow(){
     if(t < M.lo && t+86400 <= M.hi) t += 86400;
     T = Math.min(Math.max(t, M.lo), M.hi);
     if(typeof syncMctl==='function') syncMctl();
+    shWriteFoldTime();
     return true;
   }catch(e){ return false; }
 }
@@ -22731,6 +22799,20 @@ function shSyncFromApp(){
 // only cleared when the pushed time is NOT (about) the current real
 // time on today's date — the old unconditional live=false undid a
 // リアルタイム tap within one frame while the shadow view was playing.
+// The folded strip's time (round 10): the app's 1s live tick only
+// runs while the schematic map (#mn) is visible, and shPushTimeToApp
+// is the shadow view's only per-second writer — it used to write #tin
+// only, so the folded strip froze at the time the bar was folded (or
+// the view was opened) while the trains kept running. Write the same
+// second into #mfoldTime here; called from the push (every second
+// while playing/live), from the fold toggle (folding shows the current
+// time at once) and from the live snap on reopen.
+function shWriteFoldTime(){
+  try{
+    var mft = document.getElementById('mfoldTime');
+    if(mft && typeof fmt === 'function' && typeof T === 'number') mft.textContent = fmt(T, true);
+  }catch(e){}
+}
 var shLastPushSec = -1;
 function shPushTimeToApp(sec){
   try{
@@ -22750,6 +22832,7 @@ function shPushTimeToApp(sec){
     if(!stayLive && typeof live!=='undefined'){ live = false; if(typeof syncMctl==='function') syncMctl(); }
     var ti = document.getElementById('tin');
     if(ti && document.activeElement !== ti && typeof fmt === 'function') ti.value = fmt(T, true);
+    shWriteFoldTime();
   }catch(e){}
 }
 // Keep the shadow view below the app header (its height varies by
@@ -22853,6 +22936,7 @@ function shInitBottomBar(){
         try{ localStorage.setItem('fkBottomFolded', folded ? '1' : '0'); }catch(e){}
         try{ shFitBottom(); }catch(e){}
         try{ shFitAttrib(); }catch(e){}
+        try{ shWriteFoldTime(); }catch(e){}
       };
       mf.addEventListener('click', function(){ applyFold(!mc.classList.contains('folded')); });
       var folded = false;
