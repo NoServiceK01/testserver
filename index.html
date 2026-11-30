@@ -222,7 +222,7 @@ h1{letter-spacing:.05em}
    表示されるようになる — 従来は背景透明・枠なしで、スイッチのノブだけが
    浮いて見えていた)。 */
 .seg.pill{flex:none;display:inline-flex;background:var(--band);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
-.seg.pill button{flex:1;min-width:0;border:0;border-radius:999px;min-height:32px;padding:0 12px;background:transparent;color:var(--ink);font-size:13px;font-weight:700;box-shadow:none}
+.seg.pill button{flex:1;min-width:0;border:0;border-radius:999px;min-height:32px;padding:0 12px;background:transparent;color:var(--ink);font-size:13px;font-weight:700;box-shadow:none;white-space:nowrap} /* round 16: ラベルが折り返さない (flex:1 の等分で3文字ラベルが幅不足になり「ライト」が折り返して欠けたため) */
 .seg.pill button.on,.seg.pill button.active{background:var(--acc);color:var(--accf);border-color:var(--acc)}
 .seg.pill .seg-lab{display:inline-flex;align-items:center;flex:none;font-size:13px;font-weight:700;color:var(--mute);padding:0 2px 0 8px}
 .hbar .seg.pill{background:var(--band);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
@@ -247,7 +247,7 @@ h1{letter-spacing:.05em}
 #dbar #dprev,#dbar #dnext{border:0;background:transparent;box-shadow:none}
 #sv #sprev,#sv #snext{border:0;background:transparent;box-shadow:none}
 .hbar [data-hs]{border:0;background:transparent;box-shadow:none;font-size:20px}
-#dbar #pmap{border:0;background:transparent;box-shadow:none}
+#dbar #pmap{border:1px solid var(--line);background:var(--bg);box-shadow:none} /* round 16: 通過時刻表の地図マークだけ枠を戻す (編成表の履歴マークは対象外で触らない) */
 #mctl #mfold{border:0;background:transparent;box-shadow:none}
 /* その他のツールバーのボタンもピル型に (見た目だけ、44pxは維持)。 */
 #dbar select,#dbar input{border-radius:999px}
@@ -2939,7 +2939,7 @@ document.addEventListener('keydown',e=>{if(!menuOpen)return;if(e.key==='Escape')
   if(e.key==='Tab'){const f=[...$('#menu').querySelectorAll('button,input')];if(!f.length)return;const i=f.indexOf(document.activeElement);
     if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}});
 // ---- 在線位置の操作(右下): 列番/行先、リアルタイム、日付と時刻 ----
-function syncMctl(){const r=$('#rtb');if(!r)return;r.setAttribute('aria-checked',String(live));const m=labelMode==='dest'?'行先':'列番';document.querySelectorAll('#labelSegBar [data-label]').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-label')===labelMode)});document.querySelectorAll('#lmb2seg [data-label]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-label')===labelMode)})}
+function syncMctl(){const r=$('#rtb');if(!r)return;r.setAttribute('aria-checked',String(live));const m=labelMode==='dest'?'行先':'列番';document.querySelectorAll('#labelSegBar [data-label]').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-label')===labelMode)});document.querySelectorAll('#lmb2seg [data-label]').forEach(function(b){var on=b.getAttribute('data-label')===labelMode;b.classList.toggle('on',on);b.classList.toggle('active',on)})} // round 16: #lmb2seg の .on と .active を一緒に動かす (syncLabelSeg も .active を触るため、片方だけだと両方が選択表示になる)
 $('#rtb').onclick=()=>{if(live){live=false;syncMctl()}else goLive()};
 function toggleLabel(){labelMode=labelMode==='no'?'dest':'no';showNo=labelMode==='no';showDest=!showNo;try{localStorage.setItem('sMode',labelMode)}catch(e){}lastHtml=null;syncMctl();if(view==='map')draw();refresh()}
 function setLabelMode(m){if(labelMode!==m)toggleLabel()}
@@ -22350,7 +22350,7 @@ function fillBubble(tr){
   var db = document.createElement('button');
   db.type = 'button'; db.className = 'btn primary';
   db.textContent = '詳細';
-  db.addEventListener('click', function(){ var t2 = selTrain; closeTrainPop(); if(t2) shOpenTrainSheet(t2); });
+  db.addEventListener('click', function(){ var t2 = selTrain; if(t2) shOpenTrainSheet(t2); }); // round 16: 吹き出し(詳細)は閉じない — 時刻表(列車シート/#ttSheet)を開いても詳細が残る。以前は closeTrainPop() で消していた。
   acts.appendChild(db);
   box.appendChild(acts);
   trainPop.setDOMContent(box);
@@ -22404,7 +22404,12 @@ function shOpenTrainSheet(tr){
 // all views in sync.
 function syncLabelSeg(){
   if(typeof labelMode==='undefined') return;
-  document.querySelectorAll('#labelSeg [data-label], #labelSegBar [data-label], #lmb2seg [data-label]').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-label')===labelMode); });
+  document.querySelectorAll('#labelSeg [data-label], #labelSegBar [data-label], #lmb2seg [data-label]').forEach(function(b){ var on=b.getAttribute('data-label')===labelMode; b.classList.toggle('active', on); });
+  // Round 16: #lmb2seg is also driven by syncMctl's .on class, and the
+  // two classes drifted apart (toggleLabel calls only syncMctl, so .on
+  // moved on tap while .active stayed on the old button and both
+  // buttons looked selected). Keep .on in step here too.
+  document.querySelectorAll('#lmb2seg [data-label]').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-label')===labelMode); });
 }
 function shSetLabelMode(m){
   if(typeof labelMode==='undefined') return;
@@ -23057,6 +23062,7 @@ function showMap(mode){
     show('#shplay', false);
     shUpdateBtn();
     show('#mn', true);
+    try{ shFitBottom(); }catch(e){} // round 16: pin the bar with the real nav height when returning to the schematic live view
     goLive();
   }
   try{ if(typeof saveLast==='function') saveLast(); }catch(e){}
@@ -23320,7 +23326,7 @@ document.addEventListener('DOMContentLoaded', function(){
   if(back) back.addEventListener('click', function(){ showMap(mapMode==='shadow' ? 'schem' : 'shadow'); });
   var tin = document.getElementById('tin');
   if(tin) tin.addEventListener('change', function(){ if(shActive) shSyncFromApp(); });
-  window.addEventListener('resize', function(){ if(typeof view!=='undefined' && view==='map'){ shFitTop(); if(shActive){ shFitAttrib(); shFitBottom(); } } });
+  window.addEventListener('resize', function(){ if(typeof view!=='undefined' && view==='map'){ shFitTop(); shFitBottom(); if(shActive){ shFitAttrib(); } } }); // round 16: 下部バーは路線図ビューでも再固定する (以前は影ビュー限定で、在線位置ではスクロール時にバーが上に動いた)
   // Phones (round 11): the URL bar showing/hiding while scrolling
   // changes the VISUAL viewport without a window resize, and a
   // position:fixed bottom bar rides the layout viewport, so the bar
@@ -23335,7 +23341,11 @@ document.addEventListener('DOMContentLoaded', function(){
           var h = window.visualViewport.height;
           if(h === shLastVvH) return;
           shLastVvH = h;
-          if(typeof view!=='undefined' && view==='map'){ shFitTop(); if(shActive){ shFitAttrib(); shFitBottom(); } }
+          // Round 16: re-pin the bottom bar in BOTH map modes. It used
+          // to run shFitBottom only while the shadow view was active, so
+          // in the schematic live view the bar rode the layout viewport
+          // and slid up when the URL bar hid on scroll.
+          if(typeof view!=='undefined' && view==='map'){ shFitTop(); shFitBottom(); if(shActive){ shFitAttrib(); } }
         }catch(e){}
       };
       window.visualViewport.addEventListener('resize', shRepin);
