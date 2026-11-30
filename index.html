@@ -85,29 +85,30 @@ header .seg button{color:var(--ink)}
 #ov{padding-bottom:90px}
 /* ---- 運用表はカード型（1運用＝1枚。クリックで運用の流れを開く）。試作 layout-proto.html と同じ形 ---- */
 #rt .gh{padding:14px 0 4px}
-#rt .opcard{background:var(--panel);border:1px solid var(--rule);border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.08),0 4px 14px rgba(0,0,0,.06);margin-bottom:8px;overflow:hidden}
-#rt .opcard .op-sum{display:block;width:100%;padding:8px 12px 7px;border:0;border-radius:0;background:var(--panel);color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-height:44px}
+#rt .opcard{background:var(--panel);border:1px solid var(--rule);border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.08),0 4px 14px rgba(0,0,0,.06);margin-bottom:6px;overflow:hidden}
+#rt .opcard .op-sum{display:block;width:100%;padding:6px 10px 5px;border:0;border-radius:0;background:var(--panel);color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-height:44px}
 #rt .opcard .op-sum:active{transform:none}
 #rt .opcard .op-sum:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
-#rt .opcard .row1{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-#rt .opcard .op-badge{font-size:13px;font-weight:800;color:#fff;background:var(--bc,#FF8040);border-radius:6px;padding:3px 7px;white-space:nowrap}
-#rt .opcard .cars-big{font-size:13px}
-#rt .opcard .cars-big b{font-size:20px;font-weight:800}
-#rt .opcard .ofm{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--mute)}
-#rt .opcard .ofm-circle{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--mute);color:var(--mute);font-size:11px;font-weight:700}
-#rt .opcard .ofm b{font-size:18px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
-#rt .opcard .ofm .ofm-prev{font-size:10px;color:var(--mute);text-decoration:line-through}
-#rt .opcard .fm-face{flex:0 0 auto;width:24px;height:34px;object-fit:contain}
+#rt .opcard .row1{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#rt .opcard .op-badge{font-size:12px;font-weight:800;color:#fff;background:var(--bc,#FF8040);border-radius:6px;padding:2px 6px;white-space:nowrap}
+#rt .opcard .cars-big{font-size:12px}
+#rt .opcard .cars-big b{font-size:18px;font-weight:800}
+#rt .opcard .ofm{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--mute)}
+#rt .opcard .ofm-circle{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--mute);color:var(--mute);font-size:10px;font-weight:700}
+#rt .opcard .ofm b{font-size:16px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+#rt .opcard .ofm .ofm-prev{font-size:9px;color:var(--mute);text-decoration:line-through}
+#rt .opcard .fm-face{flex:0 0 auto;width:20px;height:28px;object-fit:contain}
+.fm-rep{font-size:10px;font-weight:700;color:var(--acc);border:1px solid var(--acc);border-radius:4px;padding:1px 4px;white-space:nowrap}
 #rt .opcard .fm-face.gh0{opacity:.4}
-#rt .opcard .row2{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:5px}
-#rt .opcard .op-num{font-size:13px;white-space:nowrap}
-#rt .opcard .op-num b{font-size:30px;font-weight:800;line-height:1}
-#rt .opcard .depot{font-size:11px;line-height:1.4;color:var(--mute)}
+#rt .opcard .row2{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px}
+#rt .opcard .op-num{font-size:12px;white-space:nowrap}
+#rt .opcard .op-num b{font-size:26px;font-weight:800;line-height:1}
+#rt .opcard .depot{font-size:10px;line-height:1.35;color:var(--mute)}
 #rt .opcard .depot b{color:var(--ink);font-weight:700}
 #rt .opcard .depot .tm{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-#rt .opcard .leg-num{display:inline-block;font-size:12px;font-weight:700;border-radius:5px;padding:2px 6px;white-space:nowrap;vertical-align:1px}
-#rt .opcard .leg-tx{font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap}
-#rt .opcard .mag{margin-left:auto;flex:0 0 auto;width:22px;height:22px;color:var(--mute);display:inline-flex;align-items:center;justify-content:center}
+#rt .opcard .leg-num{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:2px 5px;white-space:nowrap;vertical-align:1px}
+#rt .opcard .leg-tx{font-size:11px;font-weight:700;color:var(--ink);white-space:nowrap}
+#rt .opcard .mag{margin-left:auto;flex:0 0 auto;width:20px;height:20px;color:var(--mute);display:inline-flex;align-items:center;justify-content:center}
 .fm{min-width:1.8em;text-align:center;font-size:18px;font-weight:700;color:var(--acc);font-variant-numeric:tabular-nums}
 .fm.none{color:var(--line);font-weight:400}
 .un{display:inline-block;background:var(--hd);color:#fff;border-radius:99px;padding:0 8px;font-size:13px;font-weight:700}
@@ -680,7 +681,7 @@ body.sh-open #svc{z-index:6}
 <div id="auth" class="wrap" style="padding:84px 20px;text-align:center"><h1 style="font-size:28px;color:var(--hd);margin:0">フクチカナビ</h1><p class="mute" style="margin:12px 0 26px">XまたはGoogleのアカウントでログインすると、運用や列車の位置を見られます</p><button id="xlogin" type="button" class="xb" style="margin:0 auto;min-width:250px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>Xでログイン</button><button id="glogin" type="button" class="gb2" style="margin:10px auto 0;min-width:250px"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Googleでログイン</button><div id="aerr" class="mute" role="alert" style="margin-top:14px"></div></div>
 <div id="dbar" class="hide"><button id="dprev" aria-label="前の日">‹</button><input id="dsel" type="date" aria-label="日付"><button id="dnext" aria-label="次の日">›</button><button id="dtoday">今日</button><button id="pmap" class="ib hide" aria-label="地図から選ぶ" title="地図から選ぶ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg></button><select id="ddia" class="hide" aria-label="ダイヤ"></select><span id="dinfo"></span></div>
 <div id="drop" class="hide"><h2>路線を選んでください</h2><div id="lines" class="tiles"></div><div id="lmsg" class="mute" style="margin-top:12px"></div></div>
-<section id="rs" class="hide"><div class="bar"><span id="rmsg" class="mute">運用のカードをタップで運用の流れ、列車をタップで時刻</span><div class="seg pill" id="lmb2seg" role="group" aria-label="列車の表示" style="margin-left:auto"><button type="button" data-label="no" class="on">列番</button><button type="button" data-label="dest">行先</button></div></div><div class="bar" style="padding-top:0"><input id="rq" type="search" placeholder="列車番号・運用・編成で検索" aria-label="運用を検索" style="flex:1;min-width:0"></div><div id="rt"></div></section>
+<section id="rs" class="hide"><div class="bar"><span id="rmsg" class="mute">運用のカードをタップで運用の流れ、列車をタップで時刻</span></div><div class="bar" style="padding-top:0"><input id="rq" type="search" placeholder="列車番号・運用・編成で検索" aria-label="運用を検索" style="flex:1;min-width:0"></div><div id="rt"></div></section>
 <section id="tv" class="hide"><div class="bar" style="padding-bottom:0"><div class="seg" id="ttmode" style="width:230px"><button data-tt="st" class="on">駅時刻表</button><button data-tt="pt">通過時刻表</button></div></div>
 <section id="sv" class="hide"><div class="bar"><button id="sprev" aria-label="前の駅" style="font-size:20px;min-width:44px">‹</button><select id="sstn" aria-label="駅" style="flex:1;min-width:0"></select><button id="snext" aria-label="次の駅" style="font-size:20px;min-width:44px">›</button></div>
 <div class="bar" style="padding-top:0"><div class="seg" id="sdirs" style="width:150px"><button data-sd="0" class="on">下り</button><button data-sd="1">上り</button></div><span id="smeta" class="mute"></span></div><div id="shb" class="bar" style="padding:5px 14px"></div>
@@ -1175,7 +1176,7 @@ function opRow(x){const f=x.trains[0],l=x.trains[x.trains.length-1],fo=fmOf(x.ke
   const legs=x.trains.length?`<span class="depot">出庫：<b>${esc(S(f.route[f.fs].s))}</b> <span class="tm">${fmt(f.route[f.fs].d)}</span> ${legNum(f)}${legText(f)}<br>入庫：<b>${esc(S(l.route[l.ls].s))}</b> <span class="tm">${fmt(l.route[l.ls].a)}</span> ${legNum(l)}${legText(l)}</span>`:`<span class="depot">列車なし</span>`;
   return `<article class="opcard"${gc?` style="border-left:5px solid ${gc}"`:''}>
     <button type="button" class="op-sum" data-opi="${x.i}" data-opkey="${esc(x.key)}">
-      <span class="row1"><span class="op-badge" style="--bc:${opd.col}">${esc(opd.label)}</span><span class="cars-big"><b>${opCars(x)}</b> 両編成</span><span class="ofm"><span class="ofm-circle">編</span><b>${fo?esc(fo.f):'—'}</b>${fo&&fo.prev?`<span class="ofm-prev">${esc(fo.prev)}</span>`:''} 編成</span><img class="fm-face${fo?'':' gh0'}" src="${esc(fmIconUrl(fo&&fo.f))}" width="24" height="34" alt=""></span>
+      <span class="row1"><span class="op-badge" style="--bc:${opd.col}">${esc(opd.label)}</span><span class="cars-big"><b>${opCars(x)}</b> 両編成</span><span class="ofm"><span class="ofm-circle">編</span><b>${fo?esc(fo.f):'—'}</b>${fo&&fo.prev?`<span class="ofm-prev">${esc(fo.prev)}</span>`:''} 編成</span><img class="fm-face${fo?'':' gh0'}" src="${esc(fmIconUrl(fo&&fo.f))}" width="20" height="28" alt="">${fo&&fo.prev?`<span class="fm-rep" title="差替あり（前：${esc(fo.prev)}）">差替</span>`:''}</span>
       <span class="row2"><span class="op-num"><b>${esc(x.name)}</b>${x.name.indexOf('運用')===0?'':' 運用'}</span>${legs}<span class="mag" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M15.8 15.8L20.5 20.5"/></svg></span></span>
     </button>
   </article>`}
@@ -1194,14 +1195,16 @@ $('#rq').addEventListener('input',e=>{rosterQ=e.target.value;renderRoster()});
 function renderOp(){
   const o=(cur.ops||[])[curOp];if(!o){showView('roster');return}
   const f=o.trains[0],l=o.trains[o.trains.length-1],fo=fmOf(o.key),ro=selDate!==svcDate(); // 編成の投稿は今日の分だけ
-  $('#ov').innerHTML=`<div class="wrap" style="padding:10px 14px"><div class="row" style="margin:0"><button id="bk">運用一覧へ</button><span class="un" style="font-size:18px">${esc(o.name)}</span>${fo?fmHtml(fo,22):'<span class="fm none" style="font-size:16px">編成未投稿</span>'}${ro?'':'<button data-oppost="1" class="pri" style="margin-left:auto">編成を投稿</button>'}</div>
+  $('#ov').innerHTML=`<div class="wrap" style="padding:10px 14px"><div class="row" style="margin:0"><button id="bk">運用一覧へ</button><span class="un" style="font-size:18px">${esc(o.name)}</span>${fo?fmHtml(fo,22)+(fo.prev?`<span class="fm-rep" title="差替あり（前：${esc(fo.prev)}）">差替</span>`:''):'<span class="fm none" style="font-size:16px">編成未投稿</span>'}${ro?'':'<button data-oppost="1" class="pri" style="margin-left:auto">編成を投稿</button>'}</div>
   <div class="mute" style="margin:8px 0">${o.group?esc(o.group)+'、':''}${o.trains.length?`${S(f.route[f.fs].s)} 出庫、${S(l.route[l.ls].s)} 入庫、${o.trains.length}本`:'列車がまだ入っていません。管理者画面から列車を追加できます'}${fo&&fo.remark?'。'+esc(fo.remark):''}${fo?'。投稿 '+esc(nameOf(fo.by)):''}</div>
   ${o.warn.length?`<div class="wnote">${o.warn.map(esc).join('<br>')}</div>`:''}
-  ${o.trains.length?`<table><tr><th>発</th><th>列車</th><th>着</th><th>備考</th></tr>${o.trains.map(t=>{const a=t.route[t.fs],b=t.route[t.ls],c=ccol(t),ty=M.types[t.ty]||{ini:''};
-    return `<tr data-t="${t.id}" style="cursor:pointer"${t.id===opHi?' class="now"':''}><td><b>${fmt(a.d)}</b></td><td><span class="ic" style="background:${c};color:${ink(c)}">${esc(ty.ini)}</span> ${esc(t.name)} ${S(a.s)} → ${S(b.s)}</td><td>${fmt(b.a)}</td><td class="mute">${esc(t.bikou)}</td></tr>`}).join('')}</table>`:''}</div>`;
+  ${o.trains.length?`<table><tr><th>種別</th><th>列車</th><th>発 → 着</th><th>備考</th></tr>${o.trains.map(t=>{const a=t.route[t.fs],b=t.route[t.ls],c=ccol(t),ty=M.types[t.ty]||{ab:''};
+    return `<tr data-t="${t.id}" style="cursor:pointer"${t.id===opHi?' class="now"':''}><td><span class="ab" style="background:${c};color:${ink(c)}">${esc(ty.ab)}</span></td><td><b>${esc(t.name||'回送')}</b></td><td>${esc(S(a.s))} <b>${fmt(a.d)}</b> → ${esc(S(b.s))} <b>${fmt(b.a)}</b></td><td class="mute">${esc(t.bikou)}</td></tr>`}).join('')}</table>`:''}</div>`;
 }
 function scrollOpHi(){const r=opHi!=null&&document.querySelector('#ov tr.now');if(r&&r.scrollIntoView)r.scrollIntoView({block:'center'})} // 光っている列車の行までスクロールする
+let rosterScroll=0; // 運用表に戻るときのスクロール位置（別の画面から戻ったときに復元する）
 function showView(v,i){
+  if(view==='roster')rosterScroll=window.scrollY||document.documentElement.scrollTop||0;
   if(v==='tt'&&(i==='st'||i==='pt'))ttMode=i; // 時刻表は、駅時刻表/通過時刻表のどちらで開くかを指定できる
   for(const el of VIEWS)show(el,false);show('#gm',false);sh=null;selIds=new Set();show('#bnav',true);view=v;if(v!=='map'&&typeof shActive!=='undefined'){shActive=false;var _st=document.getElementById('shtop');if(_st)_st.style.display='none';}
   applyDate();placeDbar(v);show('#svc',v!=='adm');renderSvc();setHH();
@@ -1211,7 +1214,7 @@ function showView(v,i){
   else if(v==='dg'){show('#dg',true);renderDg();scrollTo(0,0)}
   else if(v==='fv'){show('#fv',true);show('#fadm',isAdmin);renderFv()}
   else if(v==='adm'){show('#adm',true);renderAdm();scrollTo(0,0)}
-  else{show('#rs',true);renderRoster()}
+  else{show('#rs',true);renderRoster();scrollTo(0,rosterScroll)}
   $('#nr').classList.toggle('on',v==='roster'||v==='op');$('#nm').classList.toggle('on',v==='map');$('#nt').classList.toggle('on',v==='tt');$('#nd').classList.toggle('on',v==='dg');$('#nf').classList.toggle('on',v==='fv');
   saveLast();
 }
@@ -1561,7 +1564,7 @@ function applyDate(){ // 選んだ日付の種類(平日・土曜・休日)に�
   const r=M.free?{i:+$('#ddia').value||0,exact:true}:diaFor(dayType(selDate));
   if(r.i!==M.cur)useDia(r.i);
   const nm=M.dias[M.cur].name;
-  $('#dinfo').textContent=M.free?selDate:dayName(selDate)+'  '+nm+(r.exact?'':'(該当するダイヤがないため代わりに表示)');
+  $('#dinfo').textContent=M.free?selDate:nm+(r.exact?'':'(該当するダイヤがないため代わりに表示)');
   $('#mdia').textContent=(nm.slice(-3)==='ダイヤ'?nm:nm+'ダイヤ');var mdb=$('#mdateBtn');if(mdb){var _yd=ymd(selDate);mdb.textContent=_yd[1]+'/'+_yd[2]+'（'+'日月火水木金土'[dow(selDate)]+'）';}
 }
 const shiftDate=n=>{const [y,m,d]=ymd(selDate);return new Date(Date.UTC(y,m-1,d+n)).toISOString().slice(0,10)};
@@ -2970,11 +2973,11 @@ document.addEventListener('keydown',e=>{if(!menuOpen)return;if(e.key==='Escape')
   if(e.key==='Tab'){const f=[...$('#menu').querySelectorAll('button,input')];if(!f.length)return;const i=f.indexOf(document.activeElement);
     if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}});
 // ---- 在線位置の操作(右下): 列番/行先、リアルタイム、日付と時刻 ----
-function syncMctl(){const r=$('#rtb');if(!r)return;r.setAttribute('aria-checked',String(live));const m=labelMode==='dest'?'行先':'列番';document.querySelectorAll('#labelSegBar [data-label]').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-label')===labelMode)});document.querySelectorAll('#lmb2seg [data-label]').forEach(function(b){var on=b.getAttribute('data-label')===labelMode;b.classList.toggle('on',on);b.classList.toggle('active',on)})} // round 16: #lmb2seg の .on と .active を一緒に動かす (syncLabelSeg も .active を触るため、片方だけだと両方が選択表示になる)
+function syncMctl(){const r=$('#rtb');if(!r)return;r.setAttribute('aria-checked',String(live));const m=labelMode==='dest'?'行先':'列番';document.querySelectorAll('#labelSegBar [data-label]').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-label')===labelMode)})}
 $('#rtb').onclick=()=>{if(live){live=false;syncMctl()}else goLive()};
 function toggleLabel(){labelMode=labelMode==='no'?'dest':'no';showNo=labelMode==='no';showDest=!showNo;try{localStorage.setItem('sMode',labelMode)}catch(e){}lastHtml=null;syncMctl();if(view==='map')draw();refresh()}
 function setLabelMode(m){if(labelMode!==m)toggleLabel()}
-document.querySelectorAll('#lmb2seg [data-label]').forEach(function(b){b.onclick=function(){setLabelMode(b.getAttribute('data-label'))}});
+
 // ---- 運用一覧・駅時刻表の日付バーは、ページの一番上に埋め込む ----
 function placeDbar(v){const h=v==='roster'?$('#rs'):v==='tt'?$(ttMode==='st'?'#sv':'#pv'):v==='dg'?$('#dg'):null;if(h){h.prepend($('#dbar'));show('#dbar',true)}else show('#dbar',false);show('#pmap',v==='tt'&&ttMode==='pt')} // 地図アイコンは通過時刻表のときだけ、日付のよこに出る
 
@@ -22480,12 +22483,7 @@ function shOpenTrainSheet(tr){
 // all views in sync.
 function syncLabelSeg(){
   if(typeof labelMode==='undefined') return;
-  document.querySelectorAll('#labelSeg [data-label], #labelSegBar [data-label], #lmb2seg [data-label]').forEach(function(b){ var on=b.getAttribute('data-label')===labelMode; b.classList.toggle('active', on); });
-  // Round 16: #lmb2seg is also driven by syncMctl's .on class, and the
-  // two classes drifted apart (toggleLabel calls only syncMctl, so .on
-  // moved on tap while .active stayed on the old button and both
-  // buttons looked selected). Keep .on in step here too.
-  document.querySelectorAll('#lmb2seg [data-label]').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-label')===labelMode); });
+  document.querySelectorAll('#labelSeg [data-label], #labelSegBar [data-label]').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-label')===labelMode); });
 }
 function shSetLabelMode(m){
   if(typeof labelMode==='undefined') return;
