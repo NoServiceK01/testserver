@@ -106,8 +106,8 @@ header .seg button{color:var(--ink)}
 #rt .opcard .depot{font-size:10px;line-height:1.35;color:var(--mute)}
 #rt .opcard .depot b{color:var(--ink);font-weight:700}
 #rt .opcard .depot .tm{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-#rt .opcard .leg-num{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:2px 5px;white-space:nowrap;vertical-align:1px}
-#rt .opcard .leg-tx{font-size:11px;font-weight:700;color:var(--ink);white-space:nowrap}
+#rt .opcard .leg-num{display:inline-block;font-size:10px;line-height:1;font-weight:700;border-radius:5px;padding:1px 5px;white-space:nowrap}
+#rt .opcard .leg-tx{font-size:10px;font-weight:700;color:var(--ink);white-space:nowrap}
 #rt .opcard .mag{margin-left:auto;flex:0 0 auto;width:20px;height:20px;color:var(--mute);display:inline-flex;align-items:center;justify-content:center}
 .fm{min-width:1.8em;text-align:center;font-size:18px;font-weight:700;color:var(--acc);font-variant-numeric:tabular-nums}
 .fm.none{color:var(--line);font-weight:400}
@@ -184,6 +184,14 @@ details{margin:8px 0}summary{cursor:pointer;font-weight:700;font-size:14px}
 .fr{padding:10px 0;border-bottom:1px solid var(--rule)}.fh{display:flex;align-items:center;gap:10px}
 .fno{font-size:20px;min-width:2.2em;color:var(--acc)}.fcs{overflow:auto;flex:1;min-width:0;padding:2px 0}
 .fn{margin-top:4px;font-size:12px;color:var(--mute);text-align:center}
+.fdiag{min-width:max-content}
+.fdir{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);padding:0 2px 3px}
+.fcars{display:flex;align-items:stretch}
+.fcar{flex:1 1 0;min-width:54px;border:1px solid var(--line);border-radius:6px;background:var(--panel);text-align:center;padding:5px 2px 6px;overflow:hidden}
+.fcty{display:block;font-size:12px;font-weight:700;line-height:1.2;min-height:15px}
+.fcno{display:block;font-size:14px;font-weight:700;line-height:1.3}
+.fcst{display:block;height:4px;margin:4px -2px -6px}
+.fclink{flex:none;align-self:center;width:10px;height:4px;background:var(--line)}
 .pfw{font-size:12px;min-height:1.4em}.pfw.ok{color:var(--acc);display:flex;align-items:center;gap:6px}.pfw.warn{color:#c98a00}
 .atabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;padding-bottom:2px}
 .atabs button{flex:none;padding:0 14px;min-height:44px;font-size:15px;font-weight:700}.atabs button.on{background:var(--acc);color:var(--accf);border-color:var(--acc)}
@@ -1618,29 +1626,23 @@ function fmReg(n){if(!n)return null;const k=nk(n),f=FM.get(k);if(f)return f;cons
 const fmIconUrl=n=>{const f=fmReg(n);return f&&f.icon?f.icon:PHU()};
 function normFm(f){const d=ICON_OK.test(f.icon||'')?f.icon:'';
   return{number:String(f.number),owner:String(f.owner||''),remark:String(f.remark||''),stripe:HEX.test(f.stripe||'')?f.stripe:'',iconData:d,icon:blobUrl(d),
-    cars:(Array.isArray(f.cars)?f.cars:[]).slice(0,30).map(c=>({no:String((c&&c.no)||'').slice(0,12),pan:!!(c&&c.pan),eq:!!(c&&c.eq)}))}}
+    cars:(Array.isArray(f.cars)?f.cars:[]).slice(0,30).map(c=>({no:String((c&&c.no)||'').slice(0,12),type:String((c&&c.type)||'').slice(0,8),pan:!!(c&&c.pan),eq:!!(c&&c.eq)}))}}
 async function loadFormations(file){
   FM=new Map();FMN=new Map();fmErr='';fmFor=null;
   const {data,error}=await sb.from('formations').select('*').eq('file',file);
   if(error){fmErr=error.message||'error';return}
   for(const f of data||[]){const e=normFm(f);FM.set(nk(f.number),e);const d=digKey(nk(f.number));if(d!=null){if(!FMN.has(d))FMN.set(d,[]);FMN.get(d).push(e)}}}
 async function loadAdmin(){try{const {data}=await sb.from('admins').select('user_id').maybeSingle();isAdmin=!!data}catch(e){isAdmin=false}}
-function carsSvg(f){ // 編成を横から見た絵。号車ごとの車号、パンタグラフ、床下機器、帯の色
+function fmDiagram(f){ // 編成図。1号車(Tc側・西唐津方面)を左に、形式を上段・車号を下段にした車両ボックスを連結する
   const cars=f.cars;if(!cars.length)return '';
-  const W=92,H=30,G=8,top=22,bot=14,st=HEX.test(f.stripe||'')?f.stripe:'#2f7fd0',w=cars.length*W+(cars.length-1)*G+8,h=top+H+bot;let o='';
-  cars.forEach((c,i)=>{const x=4+i*(W+G);
-    if(c.pan)for(const k of[.3,.7]){const cx=x+W*k;o+=`<path d="M${cx} ${top-13}l8 6l-8 6l-8-6zM${cx} ${top-1}V${top}" fill="none" stroke="#333" stroke-width="1.6" stroke-linejoin="round"/>`}
-    o+=`<rect x="${x}" y="${top}" width="${W}" height="${H}" rx="6" fill="#dcdcdc" stroke="#b5b5b5"/><rect x="${x}" y="${top+H-9}" width="${W}" height="4" fill="${st}"/><text x="${x+W/2}" y="${top+17}" text-anchor="middle" font-size="14" font-weight="700" fill="#111">${esc(c.no)}</text>`;
-    if(c.eq)o+=`<rect x="${x+14}" y="${top+H+3}" width="${W-28}" height="6" rx="3" fill="#111"/>`;
-    o+=`<circle cx="${x+16}" cy="${top+H+8}" r="3.5" fill="#444"/><circle cx="${x+W-16}" cy="${top+H+8}" r="3.5" fill="#444"/>`;
-    if(i<cars.length-1)o+=`<rect x="${x+W}" y="${top+H/2-2}" width="${G}" height="4" fill="#555"/>`});
-  return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${esc(f.number)}の編成(${cars.map(c=>esc(c.no)).join('、')})">${o}</svg>`}
+  const st=HEX.test(f.stripe||'')?f.stripe:'';
+  return `<div class="fdiag"><div class="fdir"><span>← 西唐津方面</span><span>福岡空港・貝塚方面 →</span></div><div class="fcars">${cars.map(c=>`<span class="fcar"><span class="fcty">${esc(c.type||'')}</span><span class="fcno">${esc(c.no)}</span>${st?`<i class="fcst" style="background:${st}"></i>`:''}</span>`).join('<span class="fclink" aria-hidden="true"></span>')}</div></div>`}
 const clockSvg='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4M12 8v4l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function renderFv(){
   const q=nk($('#fq').value),L=[...FM.values()].filter(f=>!q||nk(f.number).includes(q)||nk(f.owner).includes(q)||f.cars.some(c=>nk(c.no).includes(q))).sort((a,b)=>a.number.localeCompare(b.number,'ja',{numeric:true}));
   const today=new Map();for(const p of posts)if(!today.has(nk(p.formation)))today.set(nk(p.formation),p);
   $('#fl').innerHTML=L.length?L.map(f=>{const t=today.get(nk(f.number));
-    return `<div class="fr"><div class="fh"><b class="fno">${esc(f.number)}</b><button class="ib" data-fh="${esc(f.number)}" title="運用の履歴" aria-label="${esc(f.number)}の運用の履歴">${clockSvg}</button><img class="fi" src="${esc(f.icon||PHU())}" width="38" height="53" alt=""><div class="fcs">${carsSvg(f)}</div></div>
+    return `<div class="fr"><div class="fh"><img class="fi" src="${esc(f.icon||PHU())}" width="38" height="53" alt=""><b class="fno">${esc(f.number)} 編成</b><button class="ib" data-fh="${esc(f.number)}" title="運用の履歴" aria-label="${esc(f.number)}の運用の履歴">${clockSvg}</button></div><div class="fcs">${fmDiagram(f)}</div>
     <div class="fn">${f.owner?`所 ${esc(f.owner)}`:''}${f.owner&&(f.remark||t)?'  ':''}${esc(f.remark)}${t?`  ${selDate===svcDate()?'本日':esc(selDate)}: 運用 ${esc(t.unit)}`:''}</div></div>`}).join(''):`<div class="mute" style="padding:20px 0">${fmErr?'編成表を読み込めませんでした(データベースの準備(admin.sql)がまだかもしれません)':FM.size?'あてはまる編成がありません':'編成表がまだ登録されていません'+(isAdmin?'。「編成を管理」から登録できます':'')}</div>`;
 }
 $('#fq').addEventListener('input',renderFv);
@@ -2610,20 +2612,21 @@ function admFm(){
   return `${fmErr?`<div class="wnote">編成表のデータベースを読み込めませんでした(${esc(fmErr)})。supabase/admin.sql を実行したか確認してください</div>`:''}
   <div class="row" style="margin:6px 0"><button class="pri" data-a="fm-new">＋ 編成を追加</button></div>
   ${un.length?`<div class="wnote">投稿されているが、編成表に未登録: ${un.map(x=>`<button data-a="fm-new" data-n="${esc(x)}">${esc(x)}</button>`).join(' ')}</div>`:''}
-  ${L.map(f=>`<div class="fr"><div class="fh"><b class="fno">${esc(f.number)}</b><img class="fi" src="${esc(f.icon||PHU())}" width="30" height="42" alt=""><div class="fcs">${carsSvg(f)||'<span class="mute">車両が未登録です</span>'}</div></div><div class="fn">${f.owner?'所 '+esc(f.owner)+'  ':''}${esc(f.remark)}</div><div class="row" style="justify-content:center"><button data-a="fm-edit" data-n="${esc(f.number)}">編集</button><button data-a="fm-del" data-n="${esc(f.number)}">削除</button></div></div>`).join('')||'<div class="mute" style="padding:12px 0">編成がまだ登録されていません</div>'}`}
-function carRows(f){return f.cars.map((c,i)=>`<div class="orow"><span style="min-width:3.2em">${i+1}号車</span><input data-fc="${i}.no" value="${esc(c.no)}" placeholder="車号 例 1512" maxlength="12" style="width:7.5em" aria-label="${i+1}号車の車号"><label class="chip"><input type="checkbox" data-fc="${i}.pan"${c.pan?' checked':''}>パンタ</label><label class="chip"><input type="checkbox" data-fc="${i}.eq"${c.eq?' checked':''}>床下機器</label><span class="mvb"><button data-a="car-up" data-i="${i}" aria-label="上へ">↑</button><button data-a="car-down" data-i="${i}" aria-label="下へ">↓</button><button data-a="car-del" data-i="${i}" aria-label="削除">×</button></span></div>`).join('')}
+  ${L.map(f=>`<div class="fr"><div class="fh"><img class="fi" src="${esc(f.icon||PHU())}" width="30" height="42" alt=""><b class="fno">${esc(f.number)} 編成</b></div><div class="fcs">${fmDiagram(f)||'<span class="mute">車両が未登録です</span>'}</div><div class="fn">${f.owner?'所 '+esc(f.owner)+'  ':''}${esc(f.remark)}</div><div class="row" style="justify-content:center"><button data-a="fm-edit" data-n="${esc(f.number)}">編集</button><button data-a="fm-del" data-n="${esc(f.number)}">削除</button></div></div>`).join('')||'<div class="mute" style="padding:12px 0">編成がまだ登録されていません</div>'}`}
+function carRows(f){return f.cars.map((c,i)=>`<div class="orow"><span style="min-width:3.2em">${i+1}号車</span><input list="fmtypes" data-fc="${i}.type" value="${esc(c.type||'')}" placeholder="形式 例 Tc" maxlength="8" style="width:4.5em" aria-label="${i+1}号車の形式"><input data-fc="${i}.no" value="${esc(c.no)}" placeholder="車号 例 1512" maxlength="12" style="width:7.5em" aria-label="${i+1}号車の車号"><span class="mvb"><button data-a="car-up" data-i="${i}" aria-label="上へ">↑</button><button data-a="car-down" data-i="${i}" aria-label="下へ">↓</button><button data-a="car-del" data-i="${i}" aria-label="削除">×</button></span></div>`).join('')}
 function admFmForm(){const f=adm.fm;
   return `<div class="ac"><h3>${f.isNew?'編成を追加':esc(f.number)+' を編集'}</h3>
   <label class="fl">編成番号<input data-ff="number" value="${esc(f.number)}" maxlength="20" placeholder="例 06"${f.isNew?'':' readonly'}></label>
   <label class="fl">所属<input data-ff="owner" value="${esc(f.owner)}" maxlength="40" placeholder="例 福岡市交通局"></label>
   <label class="fl">編成に関する備考<input data-ff="remark" value="${esc(f.remark)}" maxlength="200" placeholder="例 弱冷房車"></label>
-  <div class="fl">帯の色(側面の絵)<span class="row" style="margin:0"><input type="color" data-ff="stripe" value="${hex6(f.stripe||'#2f7fd0')}" aria-label="帯の色"><button data-a="stripe-clear">既定に戻す</button></span></div>
+  <div class="fl">帯の色<span class="row" style="margin:0"><input type="color" data-ff="stripe" value="${hex6(f.stripe||'#2f7fd0')}" aria-label="帯の色"><button data-a="stripe-clear">既定に戻す</button></span></div>
   <div class="fl">アイコン(正面の絵)<span class="row" style="margin:0"><img id="fmicon" class="fi" src="${esc(f.icon||PHU())}" width="48" height="66" alt=""><input id="fmfile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" aria-label="アイコンの画像"><button data-a="ic-clear">削除</button></span><span class="mute">未設定のときは「編成不明」の絵が出ます。画像は自動で小さくして保存します</span></div>
+  <datalist id="fmtypes"><option value="Tc"><option value="M1"><option value="M'1"><option value="M2"><option value="M'2"><option value="T'c"></datalist>
   <h3>車両(1号車から順に)</h3><div id="fmcars">${carRows(f)}</div>
   <div class="row"><button data-a="car-add">＋ 車両を追加</button><span class="row" style="margin:0">両数から作る<input id="cgen" type="number" min="1" max="20" value="6" style="width:4.5em" aria-label="両数"><button data-a="car-gen">作成</button></span></div>
-  <div class="fl">プレビュー</div><div id="fmprev" class="fcs">${carsSvg(f)}</div>
+  <div class="fl">プレビュー</div><div id="fmprev" class="fcs">${fmDiagram(f)}</div>
   <div id="fmmsg" class="cwarn" role="status"></div><div class="row"><button class="pri" data-a="fm-save">保存</button><button data-a="fm-cancel">キャンセル</button></div></div>`}
-const fmPrev=()=>{const p=$('#fmprev');if(p)p.innerHTML=carsSvg(adm.fm)};
+const fmPrev=()=>{const p=$('#fmprev');if(p)p.innerHTML=fmDiagram(adm.fm)};
 function fileIcon(file){
   const m=$('#fmmsg');if(file.size>6e6){m.textContent='画像が大きすぎます(6MBまで)';return}
   const fr=new FileReader();fr.onload=()=>{const im=new Image();
@@ -2637,7 +2640,7 @@ async function fmSave(){
   const f=adm.fm,m=$('#fmmsg'),num=f.number.trim();
   if(!num){m.textContent='編成番号を入力してください';return}
   if(f.isNew&&fmReg(num)){m.textContent='同じ編成番号が、すでにあります。一覧の「編集」から直してください';return}
-  const cars=f.cars.map(c=>({no:c.no.trim(),pan:!!c.pan,eq:!!c.eq})).filter(c=>c.no);
+  const cars=f.cars.map(c=>({no:c.no.trim(),type:(c.type||'').trim(),pan:!!c.pan,eq:!!c.eq})).filter(c=>c.no);
   const row={file:lineFile,number:num,owner:f.owner.trim(),remark:f.remark.trim(),stripe:f.stripe||'',cars,icon:f.iconData||'',updated_at:new Date().toISOString()};
   m.textContent='保存中…';
   const {error}=await sb.from('formations').upsert(row);
@@ -2916,8 +2919,8 @@ $('#adm').addEventListener('click',async e=>{
       await loadFormations(lineFile);renderAdm();refresh();return}
     case 'stripe-clear':adm.fm.stripe='';renderAdm();return;
     case 'ic-clear':adm.fm.iconData='';adm.fm.icon='';renderAdm();return;
-    case 'car-add':if(adm.fm.cars.length<30){adm.fm.cars.push({no:'',pan:false,eq:false});renderAdm()}return;
-    case 'car-gen':{const n=Math.max(1,Math.min(20,+$('#cgen').value||0));while(adm.fm.cars.length<n)adm.fm.cars.push({no:'',pan:false,eq:false});adm.fm.cars.length=Math.max(n,0);renderAdm();return}
+    case 'car-add':if(adm.fm.cars.length<30){adm.fm.cars.push({no:'',type:''});renderAdm()}return;
+    case 'car-gen':{const n=Math.max(1,Math.min(20,+$('#cgen').value||0));const d6=['Tc',"M1","M'1",'M2',"M'2","T'c"];while(adm.fm.cars.length<n)adm.fm.cars.push({no:'',type:n===6?d6[adm.fm.cars.length]||'':''});adm.fm.cars.length=Math.max(n,0);if(n===6)adm.fm.cars.forEach((c,i)=>{if(!c.type)c.type=d6[i]});renderAdm();return}
     case 'car-del':adm.fm.cars.splice(i,1);renderAdm();return;
     case 'car-up':if(swap(adm.fm.cars,i,i-1))renderAdm();return;
     case 'car-down':if(swap(adm.fm.cars,i,i+1))renderAdm();return}
@@ -2932,7 +2935,7 @@ const admInput=e=>{if(!adm)return;const t=e.target;
   if(t.dataset.ty){tyChange(t);adm.dirty=true;renderMsg();return}
   if(t.dataset.s!=null){admSearch(t);return}
   if(t.dataset.ff){adm.fm[t.dataset.ff]=t.value;if(t.dataset.ff==='stripe')fmPrev();return}
-  if(t.dataset.fc){const [i,k]=t.dataset.fc.split('.'),c=adm.fm.cars[+i];c[k]=k==='no'?t.value:t.checked;fmPrev();return}
+  if(t.dataset.fc){const [i,k]=t.dataset.fc.split('.'),c=adm.fm.cars[+i];c[k]=(k==='no'||k==='type')?t.value:t.checked;fmPrev();return}
   if(t.id==='fmfile'&&t.files&&t.files[0])fileIcon(t.files[0])};
 $('#adm').addEventListener('input',admInput);$('#adm').addEventListener('change',admInput);
 
