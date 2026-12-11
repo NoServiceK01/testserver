@@ -52,8 +52,8 @@ svg{flex:none}
 .ib svg{width:20px;height:20px;display:block}
 #shp button{flex-direction:column;gap:2px;padding:6px 4px;min-height:64px;white-space:nowrap}
 #shp svg{width:26px;height:30px;display:block}
-.nm{font-size:17px;font-weight:700;fill:var(--ink)}
-.nm.sub{font-size:15px}
+.nm{font-size:15px;font-weight:700;fill:var(--ink)}
+.nm.sub{font-size:14px}
 .ln{margin-bottom:4px}
 .mute{color:var(--mute)}
 .hide{display:none!important}
@@ -63,6 +63,24 @@ svg{flex:none}
 #sheet{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--panel);border-top:1px solid var(--rule);border-radius:14px 14px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.2);max-height:80vh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom,0px)}
 #sh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:10px 14px;border-bottom:1px solid var(--rule)}
 #sb{overflow:auto;padding:4px 14px 16px}
+/* 在線位置の列車ポップアップ: タップで種別・列番・行先・編成・運用を出し、時刻表マークで列車シートへ */
+#trpop{position:fixed;z-index:9;background:var(--panel);color:var(--ink);border:1px solid var(--rule);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.22);padding:10px 12px;width:max-content;max-width:calc(100vw - 16px)}
+#trpop.hide{display:none}
+#trpop:after{content:"";position:absolute;left:calc(var(--cx,50%) - 6px);bottom:-6px;width:10px;height:10px;background:var(--panel);border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);transform:rotate(45deg)}
+#trpop.below:after{bottom:auto;top:-6px;border-right:0;border-bottom:0;border-left:1px solid var(--rule);border-top:1px solid var(--rule)}
+.tp-head{display:flex;align-items:center;gap:7px}
+.tp-type{font-size:12px;font-weight:700;border-radius:6px;padding:2px 7px;white-space:nowrap}
+.tp-no{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tp-dest{font-size:13px;font-weight:700;white-space:nowrap}
+#tpClose{margin-left:auto;border:0;background:transparent;box-shadow:none;min-height:32px;min-width:32px;padding:0;font-size:18px;line-height:1;color:var(--mute)}
+.tp-rows{margin-top:7px;display:grid;gap:4px;font-size:13px}
+.tp-rows>div{display:flex;align-items:center;gap:7px}
+.tp-k{color:var(--mute);font-weight:700;font-size:12px;min-width:2.2em}
+.tp-face{width:20px;height:28px;object-fit:contain;flex:none}
+.tp-face.gh0{opacity:.4}
+.tp-more{margin-top:6px;font-size:11px;color:var(--mute)}
+.tp-tt{margin-top:9px;width:100%;min-height:40px;background:var(--acc);color:var(--accf);border-color:var(--acc);font-weight:700;font-size:14px}
+.tp-tt svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 table{border-collapse:collapse;width:100%}
 td,th{padding:6px;border-bottom:1px solid var(--rule);text-align:left;font-variant-numeric:tabular-nums;vertical-align:top}
 th{font-weight:400;color:var(--mute);font-size:12px}
@@ -713,7 +731,7 @@ body.sh-open #svc{z-index:6}
 <div class="bar" id="pnotebar" style="padding-top:2px"><span id="pnote" class="mute"></span></div>
 <details class="pfilters"><summary>絞り込み（時刻・編成）</summary><div class="bar" style="padding:0 0 8px;flex-direction:column;align-items:stretch;gap:8px"><label class="mute" style="display:flex;align-items:center;gap:4px">時刻<input id="pftime" type="time" style="width:6.5em" aria-label="時刻(から)">〜<input id="pttime" type="time" style="width:6.5em" aria-label="時刻(まで)"></label><div id="pfmc" class="fmcks" aria-label="編成で絞り込む"></div><span id="pmeta" class="mute"></span></div></details>
 <div id="pbody" style="padding:0 14px 100px"></div></section></section>
-<section id="dg" class="hide"><div class="bar" style="padding-bottom:0"><div class="seg pill" role="group" aria-label="横の倍率"><span class="seg-lab">横</span><button id="dgminus" type="button" aria-label="横を縮小">－</button><button id="dgplus" type="button" aria-label="横を拡大">＋</button></div><div class="seg pill" role="group" aria-label="縦の倍率"><span class="seg-lab">縦</span><button id="dgminusv" type="button" aria-label="縦を縮小">－</button><button id="dgplusv" type="button" aria-label="縦を拡大">＋</button></div><button id="dgreset">100%</button><button id="dgnow">今</button><span class="dg-sw"><span>列車番号</span><button id="dgnum" type="button" class="tsw on" role="switch" aria-checked="true" aria-label="列車番号"><i></i></button></span><span class="dg-sw"><span>全画面</span><button id="dgfull" type="button" class="tsw" role="switch" aria-checked="false" aria-label="全画面"><i></i></button></span><span id="dgmeta" class="mute" style="margin-left:auto"></span></div>
+<section id="dg" class="hide"><div class="bar" style="padding-bottom:0"><div class="seg pill" role="group" aria-label="横の倍率"><span class="seg-lab">横</span><button id="dgminus" type="button" aria-label="横を縮小">－</button><button id="dgplus" type="button" aria-label="横を拡大">＋</button></div><div class="seg pill" role="group" aria-label="縦の倍率"><span class="seg-lab">縦</span><button id="dgminusv" type="button" aria-label="縦を縮小">－</button><button id="dgplusv" type="button" aria-label="縦を拡大">＋</button></div><button id="dgreset">100%</button><button id="dgnow">今</button><span class="dg-sw"><span>リアルタイム</span><button id="dgrt" type="button" class="tsw on" role="switch" aria-checked="true" aria-label="リアルタイム"><i></i></button></span><span class="dg-sw"><span>列車番号</span><button id="dgnum" type="button" class="tsw on" role="switch" aria-checked="true" aria-label="列車番号"><i></i></button></span><span class="dg-sw"><span>全画面</span><button id="dgfull" type="button" class="tsw" role="switch" aria-checked="false" aria-label="全画面"><i></i></button></span><span id="dgmeta" class="mute" style="margin-left:auto"></span></div>
 <div id="dgwrap"><div id="dgtop"><div id="dgcorner"></div><div id="dgthead"><div id="dgtheadIn"></div></div></div><div id="dgmid"><div id="dgside"><div id="dgsideIn"></div></div><div id="dgscroll"><div id="dgzoom"><svg id="dgsvg" role="img" aria-label="ダイヤグラム"></svg></div></div></div></div></section>
 <section id="fv" class="hide"><div class="bar"><input id="fq" type="search" placeholder="編成番号・形式・所属・車号で検索" aria-label="編成を検索" style="flex:1;min-width:0"><button id="fadm" class="hide">編成を管理</button></div><div id="fl" style="padding:0 14px 100px"></div></section>
 <div id="gm" class="hide"><div class="bar" style="padding-bottom:0"><button id="gmback">‹ 通過時刻表に戻る</button><b style="font-size:16px">地図から地点を選ぶ</b></div>
@@ -724,6 +742,7 @@ body.sh-open #svc{z-index:6}
 <section id="ov" class="hide"></section>
 <main class="hide" id="mn"><div class="wrap"><svg id="map" role="img" aria-label="路線図"><g id="base"></g><g id="stp" style="pointer-events:none"></g><g id="trains"></g></svg></div></main>
 <div id="sheet" class="hide"><div id="sh"></div><div id="sb"></div></div>
+<div id="trpop" class="hide" role="dialog" aria-label="列車の情報"></div>
 <div id="pop" class="hide" role="dialog" aria-modal="true" aria-labelledby="ptt"><div class="pc">
   <h3 id="ptt">編成を投稿</h3><div id="pw" class="mute"></div><div id="pwho" class="mute" style="font-size:12px"></div>
   <label class="fl">編成<input id="pf" type="text" maxlength="20" placeholder="例 06" autocomplete="off" list="fmlist"></label><datalist id="fmlist"></datalist><div id="pfw" class="pfw" role="status"></div>
@@ -764,6 +783,7 @@ body.sh-open #svc{z-index:6}
     <div class="subcontrols" style="border-top:1px dashed var(--border)">
       <label class="toggle"><input type="checkbox" id="chkTrains" checked> 列車を表示</label>
       <label class="toggle"><input type="checkbox" id="chkXray" checked> 3Dで地下の列車を見せる</label>
+      <label class="opacity">建物の透明度 <input type="range" id="bldgTranspRange" min="10" max="95" value="70" aria-label="建物の透明度"> <span id="bldgTranspVal">70%</span></label>
     </div>
     <div class="subcontrols" style="border-top:1px dashed var(--border)">
       <span>表示</span>
@@ -799,7 +819,7 @@ body.sh-open #svc{z-index:6}
 
 <script>
 const $=s=>document.querySelector(s);
-let LX=[170,330];const X=l=>LX[l]??LX[LX.length-1], Y=r=>60+r*176, BC=["#d98c00","#2f8fd0","#a14fb8"];
+let LX=[203,371];const X=l=>LX[l]??LX[LX.length-1], Y=r=>46+r*112, BC=["#d98c00","#2f8fd0","#a14fb8"];
 let M=null,T=0,live=true,selIds=new Set(),hidden=new Set(),hideTT=new Set(),cur=[],lastHtml='';
 
 function parseOud(t){const root={},stack=[root];for(const l of t.split('\n')){const c=stack[stack.length-1];if(l==='.'){if(stack.length>1)stack.pop();continue}const q=l.indexOf('=');if(q<0){if(l.endsWith('.')){const o={};(c[l.slice(0,-1)]??=[]).push(o);stack.push(o)}continue}c[l.slice(0,q)]=l.slice(q+1)}return root}
@@ -847,35 +867,35 @@ function setup(root,name){
     const types=(R.Ressyasyubetsu||[]).map(t=>({name:t.Syubetsumei,ini:[...(t.Ryakusyou||t.Syubetsumei||'?')][0],ab:t.Ryakusyou||[...(t.Syubetsumei||'?')][0],col:col(t.DiagramSenColor||t.JikokuhyouMojiColor)}));
   M={st,pos,conn,rows,maxLane,types,adj,cn,cut,dias:(R.Dia||[]).map(d=>({name:d.DiaName||'ダイヤ',d,trains:null})),name:name||R.Rosenmei||'',kiten:(()=>{const k=tm(R.KitenJikoku);return k>0?k:14400})()};
   // --- 駅名・停車種別の文字幅から各レーンの位置と全体の幅を決める(駅名と列車アイコンが重ならないように) ---
-  // 本線(レーン0)の文字は線の左側、分岐レーンの文字は線の右側。列車アイコンは線から26pxの位置で、
-  // 同じ駅に列車が重なって寄る場合は34pxさらに外側(合計で約78pxまで)に出る
+  // 本線(レーン0)の文字は線の左側、分岐レーンの文字は線の右側。列車アイコンは線から25pxの位置で、
+  // 同じ駅に列車が重なって寄る場合は36pxさらに外側(合計で約79pxまで)に出る
   M.dias.forEach(d=>{if(!d.trains)d.trains=build(d);d.stops=stopMap(d)});
   loadCfg(); // 路線ごとの詳細設定(<路線名>.config.json)
   const wl=[];
   st.forEach((e,i)=>{const p=pos[i];if(p.copy)return;let nc=0;for(const d of M.dias)nc=Math.max(nc,(d.stops.get(pk(i))||new Set()).size);
-    const fs=p.lane?15:17,nw=[...e.name].reduce((a,c)=>a+(c.charCodeAt(0)>255?1:.58)*fs,0);wl[p.lane]=Math.max(wl[p.lane]||0,nw,nc*19)});
-  LX=[12+(wl[0]||0)+6+96];LX[1]=LX[0]+190;
-  for(let l=2;l<=maxLane;l++)LX[l]=LX[l-1]+96+(wl[l-1]||0)+8+96;
-  const W=Math.ceil(Math.max(480,LX[Math.max(1,maxLane)]+82+(wl[Math.max(1,maxLane)]||0)+12));
+    const fs=p.lane?14:15,nw=[...e.name].reduce((a,c)=>a+(c.charCodeAt(0)>255?1:.58)*fs,0);wl[p.lane]=Math.max(wl[p.lane]||0,nw,nc*17)});
+  LX=[12+(wl[0]||0)+6+80];LX[1]=LX[0]+168;
+  for(let l=2;l<=maxLane;l++)LX[l]=LX[l-1]+80+(wl[l-1]||0)+8+80;
+  const W=Math.ceil(Math.max(480,LX[Math.max(1,maxLane)]+80+(wl[Math.max(1,maxLane)]||0)+12));
   // 路線図(静的部分)
   let h='';
-  for(let r=0;r<rows;r++)h+=`<rect x="0" y="${Y(r)-26}" width="${W}" height="52" fill="var(--band)"/>`;
+  for(let r=0;r<rows;r++)h+=`<rect x="0" y="${Y(r)-20}" width="${W}" height="40" fill="var(--band)"/>`;
   // 本線(レーン0)の線
   const l0=Object.values(node).filter(p=>p.lane===0).map(p=>p.row);
   if(l0.length){const ms=st.map((_,i)=>i).filter(i=>!pos[i].copy&&pos[i].lane===0).sort((a,b)=>pos[a].row-pos[b].row);
-    if(!M.cfg||!M.cfg.segments.length||ms.length<2)h+=`<line x1="${X(0)}" y1="${Y(Math.min(...l0))-40}" x2="${X(0)}" y2="${Y(Math.max(...l0))}" stroke="var(--lc)" stroke-width="9" stroke-linecap="round"/>`;
-    else for(let k=0;k<ms.length-1;k++)h+=`<line x1="${X(0)}" y1="${Y(pos[ms[k]].row)-(k?0:40)}" x2="${X(0)}" y2="${Y(pos[ms[k+1]].row)}" stroke="${edgeCol(ms[k],ms[k+1])||'var(--lc)'}" stroke-width="9" stroke-linecap="round"/>`}
+    if(!M.cfg||!M.cfg.segments.length||ms.length<2)h+=`<line x1="${X(0)}" y1="${Y(Math.min(...l0))-30}" x2="${X(0)}" y2="${Y(Math.max(...l0))}" stroke="var(--lc)" stroke-width="7" stroke-linecap="round"/>`;
+    else for(let k=0;k<ms.length-1;k++)h+=`<line x1="${X(0)}" y1="${Y(pos[ms[k]].row)-(k?0:30)}" x2="${X(0)}" y2="${Y(pos[ms[k+1]].row)}" stroke="${edgeCol(ms[k],ms[k+1])||'var(--lc)'}" stroke-width="7" stroke-linecap="round"/>`}
   // 分岐線は駅と駅の間でカーブを描いて本線から分かれる。分岐駅までの区間は、分岐先の線を本線の上(手前)に重ねて描く
-  for(const c of conn){const f=c.from,R=26,x0=X(f.lane),x1=X(c.lane),mx=(x0+x1)/2,sg=Math.sign(x1-x0)||1;let d,hy;
-    if(!c.up){const yA=Y(f.row)+56;hy=yA+R;d=`M${x0} ${Y(f.row)}V${yA}Q${x0} ${hy} ${x0+sg*R} ${hy}H${x1-sg*R}Q${x1} ${hy} ${x1} ${yA+2*R}V${Y(c.bot)}`}
-    else{const yJ=Y(f.row)-56;hy=yJ-R;d=`M${x1} ${Y(c.top)}V${yJ-2*R}Q${x1} ${hy} ${x1-sg*R} ${hy}H${x0+sg*R}Q${x0} ${hy} ${x0} ${yJ}V${Y(f.row)}`}
-    h+=`<path d="${d}" fill="none" stroke="${segCol(c.end)||'var(--lc)'}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`;
-    const nm=st[c.end].name+'方面',w=nm.length*14+28;
-    h+=`<rect x="${mx-w/2}" y="${hy-40}" width="${w}" height="28" rx="14" fill="var(--panel)" stroke="var(--line)"/><text x="${mx}" y="${hy-21}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">${esc(nm)}</text>`}
+  for(const c of conn){const f=c.from,R=20,x0=X(f.lane),x1=X(c.lane),mx=(x0+x1)/2,sg=Math.sign(x1-x0)||1;let d,hy;
+    if(!c.up){const yA=Y(f.row)+36;hy=yA+R;d=`M${x0} ${Y(f.row)}V${yA}Q${x0} ${hy} ${x0+sg*R} ${hy}H${x1-sg*R}Q${x1} ${hy} ${x1} ${yA+2*R}V${Y(c.bot)}`}
+    else{const yJ=Y(f.row)-36;hy=yJ-R;d=`M${x1} ${Y(c.top)}V${yJ-2*R}Q${x1} ${hy} ${x1-sg*R} ${hy}H${x0+sg*R}Q${x0} ${hy} ${x0} ${yJ}V${Y(f.row)}`}
+    h+=`<path d="${d}" fill="none" stroke="${segCol(c.end)||'var(--lc)'}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const nm=st[c.end].name+'方面',w=nm.length*13+24;
+    h+=`<rect x="${mx-w/2}" y="${hy-36}" width="${w}" height="24" rx="12" fill="var(--panel)" stroke="var(--line)"/><text x="${mx}" y="${hy-19.5}" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">${esc(nm)}</text>`}
   st.forEach((s,i)=>{const p=pos[i];if(p.copy)return;const x=X(p.lane),y=Y(p.row);
-    h+=`<g data-st="${i}" style="cursor:pointer"><rect x="${p.lane?x-16:0}" y="${y-26}" width="${p.lane?W-x+16:x+16}" height="52" fill="transparent"/><circle cx="${x}" cy="${y}" r="${s.major?9:7.5}" fill="var(--panel)" stroke="var(--stn)" stroke-width="5"/>`;
-    h+=p.lane===0?`<text class="nm" x="12" y="${y-2}">${esc(s.name)}</text></g>`:`<text class="nm sub" x="${x+82}" y="${y-2}">${esc(s.name)}</text></g>`});
-  const H=Y(rows)+10;$('#map').setAttribute('viewBox',`0 0 ${W} ${H}`);$('#map').style.maxWidth=W+'px';$('#map').style.minWidth=(maxLane>1||W>520)?W+'px':'';$('#base').innerHTML=h;
+    h+=`<g data-st="${i}" style="cursor:pointer"><rect x="${p.lane?x-16:0}" y="${y-22}" width="${p.lane?W-x+16:x+16}" height="44" fill="transparent"/><circle cx="${x}" cy="${y}" r="${s.major?8:6.5}" fill="var(--panel)" stroke="var(--stn)" stroke-width="4"/>`;
+    h+=p.lane===0?`<text class="nm" x="12" y="${y-2}">${esc(s.name)}</text></g>`:`<text class="nm sub" x="${x+80}" y="${y-2}">${esc(s.name)}</text></g>`});
+  const H=Y(rows)+10;$('#map').setAttribute('viewBox',`0 0 ${W} ${H}`);$('#map').style.maxWidth=W+'px';$('#map').style.minWidth=(maxLane>1||W>400)?W+'px':'';$('#base').innerHTML=h;
   // UI
   hidden.clear();hideTT.clear();selIds=new Set();cfgTypes();
   ptEdge=null;ptFrac=0.5;ptDir='all';ptFrom=null;ptTo=null;ptFms=null;ptFmsInit=false; // 通過時刻表の指定は、路線が変わったら最初から
@@ -977,6 +997,7 @@ function linkOps(out){
 
 
 function useDia(i,first){
+  closeTrPop(); // ダイヤ・日付が変わったら列車ポップアップは閉じる
   const d=M.dias[i];M.cur=i;if(!d.trains)d.trains=build(d);cur=d.trains;selIds=new Set();
   const lo=Math.floor(Math.min(...cur.map(t=>t.t0))/900)*900,hi=Math.ceil(Math.max(...cur.map(t=>t.t1))/900)*900;
   M.lo=isFinite(lo)?lo:0;M.hi=isFinite(hi)?hi:86400;
@@ -1005,7 +1026,12 @@ function where(tr,t){
   let t1=tr.t1; // 終着が地下鉄の駅なら、秒換算の到着まで走っている
   {const b=tr.route[tr.ls];if(b.s<=19&&sec){const sc=sec.times.get(pk(b.s));if(sc&&sc.a!=null)t1=sc.a}}
   if(t<tr.t0){ // 前の列車と駅でつながっているなら、前の列車が終着に着いてから出発まで、始発駅で次の列車として待機する(入出庫の連携は車庫に入るので表示しない)
-    const p=tr.pv;if(p&&p.nx===tr&&!(p.A.depot&&p.A.depot.code)&&t>p.t1){const x=tr.route[tr.si[0]];return{p:pp(x.s),at:x.s,tk:x.tk,k:0,sp:pp(x.s),stk:x.tk,ss:x.s,ta:p.t1,wait:true}}
+    const p=tr.pv;if(p&&p.nx===tr&&!(p.A.depot&&p.A.depot.code)){
+      // 前の列車の到着も秒換算で見る: 終着が地下鉄の駅なら秒換算の
+      // 到着まで走っているのに、ファイルの分だけで待機表示を始めると、
+      // まだ着いていない列車と待機中の次の列車が両方出て増殖して見えた
+      let pt1=p.t1;{const b=p.route[p.ls];if(b.s<=19){const scp=secFit(p);if(scp){const sc=scp.times.get(pk(b.s));if(sc&&sc.a!=null)pt1=sc.a}}}
+      if(t>pt1){const x=tr.route[tr.si[0]];return{p:pp(x.s),at:x.s,tk:x.tk,k:0,sp:pp(x.s),stk:x.tk,ss:x.s,ta:pt1,wait:true}}}
     return null}
   if(t>t1)return null;const R=tr.route,si=tr.si;
   for(let k=0;k<si.length;k++){const x=R[si[k]],e=eff(x),tt=x.s<=19?t:tMin;
@@ -1026,9 +1052,9 @@ const ink=c=>{if(c[0]!=='#')return'var(--panel)';const v=parseInt(c.slice(1),16)
 function stopMap(d){const m=new Map();for(const tr of d.trains)for(const j of tr.si){if(tr.route[j].ps)continue;const k=pk(tr.route[j].s);if(!m.has(k))m.set(k,new Set());m.get(k).add(tr.ty)}return m}
 const stops=()=>{const d=M.dias[M.cur];return d.stops||(d.stops=stopMap(d))};
 function drawStops(){let h='';const m=stops();
-  M.st.forEach((s,i)=>{const p=M.pos[i];if(p.copy)return;const x0=p.lane?X(p.lane)+82:12,y=Y(p.row)+5;
-    [...(m.get(pk(i))||[])].filter(t=>!hidden.has(t)).sort((a,b)=>a-b).forEach((t,k)=>{const ty=M.types[t]||{col:'var(--mute)',ini:'?'},x=x0+k*19;
-      h+=`<rect x="${x}" y="${y}" width="17" height="17" rx="4" fill="${ty.col}"/><text x="${x+8.5}" y="${y+13}" text-anchor="middle" font-size="11" font-weight="700" fill="${ink(ty.col)}">${ty.ini}</text>`})});
+  M.st.forEach((s,i)=>{const p=M.pos[i];if(p.copy)return;const x0=p.lane?X(p.lane)+80:12,y=Y(p.row)+3;
+    [...(m.get(pk(i))||[])].filter(t=>!hidden.has(t)).sort((a,b)=>a-b).forEach((t,k)=>{const ty=M.types[t]||{col:'var(--mute)',ini:'?'},x=x0+k*17;
+      h+=`<rect x="${x}" y="${y}" width="15" height="15" rx="4" fill="${ty.col}"/><text x="${x+7.5}" y="${y+11.5}" text-anchor="middle" font-size="11" font-weight="700" fill="${ink(ty.col)}">${ty.ini}</text>`})});
   $('#stp').innerHTML=h}
 const tcol=tr=>(M.types[tr.ty]||{col:'var(--mute)'}).col;
 const SHAPES=[['std','標準'],['pan','形A'],['rnd','形B']];
@@ -1040,20 +1066,15 @@ function shapeSvg(k,c,tc,ini){
   if(k==='rnd')return `<g transform="scale(.9)"><path d="M-6-15H6Q11-15 11-8V9Q11 14 7 14H-7Q-11 14-11 9V-8Q-11-15-6-15Z" fill="${c}"/><path d="M-6.5 14v3.5M6.5 14v3.5" stroke="${c}" stroke-width="3"/>${t(4.5)}</g>`;
   return `<rect x="-12" y="-13" width="24" height="26" rx="8" fill="${c}"/>${ini?`<text y="5.5" text-anchor="middle" font-size="15" font-weight="700" fill="${tc}">${ini}</text>`:''}`;
 }
-function icon(g){ // 在線位置の列車: 上に運用番号、画像(上りは上、下りは下に矢印)、色つきの札(列車番号か行先)、その下に編成
+function icon(g){ // 在線位置の列車: 矢印と編成(顔画像+編成番号)だけ。種別・列番・行先・運用はタップのポップアップで出す
   const tr=g.trs[0],cc=ccol(tr),up=g.side<0,sel=g.trs.some(t=>selIds.has(t.id)),n=g.trs.length;
-  const fo=tr.op?fmOf(tr.op.key):null,img=esc(fmIconUrl(fo&&fo.f));
-  const top=showOp&&tr.op?tr.op.name:'',fm=showFm&&fo?fo.f:'';
-  const pill=showDest?[...M.st[tr.route[tr.ls].s].name].slice(0,5).join(''):showNo?(tr.name||(M.types[tr.ty]||{}).ab||''):'';
-  const pw=t=>Math.max(26,[...t].reduce((s,ch)=>s+(ch.charCodeAt(0)>0xff?1:0.55),0)*9.5+12); // 全角は1文字分、半角は0.55文字分の幅で札の幅を決める(行先が札からはみ出さないように)
-  let o=`<rect x="-24" y="-46" width="48" height="110" fill="transparent"/>`;
-  if(sel)o+=`<rect x="-17" y="-22" width="34" height="44" rx="7" fill="none" stroke="${cc}" stroke-width="2.5"/>`;
+  const fo=tr.op?fmOf(tr.op.key):null,img=esc(fmIconUrl(fo&&fo.f)),fm=fo?fo.f:'';
+  let o=`<rect x="-20" y="-36" width="40" height="72" fill="transparent"/>`;
+  if(sel)o+=`<rect x="-18" y="-36" width="36" height="72" rx="8" fill="none" stroke="${cc}" stroke-width="2.5"/>`;
   o+=`<image href="${img}" x="-13" y="-18" width="26" height="36" preserveAspectRatio="xMidYMid meet"${fo?'':' opacity=".6"'}/>`;
   o+=`<path d="${up?'M0 -27L6.5 -20H-6.5Z':'M0 27L6.5 20H-6.5Z'}" fill="${cc}"/>`;
-  if(top){const w=pw(top);o+=`<rect x="${-w/2}" y="-45" width="${w}" height="14" rx="7" fill="var(--ink)"/><text y="-34.6" text-anchor="middle" font-size="10" font-weight="700" fill="var(--panel)">${esc(top)}</text>`}
-  if(pill){const w=pw(pill);o+=`<rect x="${-w/2}" y="30" width="${w}" height="14" rx="7" fill="${cc}"/><text y="40.2" text-anchor="middle" font-size="9.5" font-weight="700" fill="${ink(cc)}">${esc(pill)}</text>`}
-  if(fm){const y=pill?58:42,t=esc(fm);o+=`<text y="${y}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--bg)" stroke="var(--bg)" stroke-width="3.5" stroke-linejoin="round">${t}</text><text y="${y}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">${t}</text>`} // ふち取りの文字と、本体の文字を重ねる
-  if(n>1)o+=`<text x="22" y="-13" font-size="12" font-weight="700" fill="var(--ink)">+${n-1}</text>`;
+  if(fm){const y=up?31:-22,t=esc(fm);o+=`<text y="${y}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--bg)" stroke="var(--bg)" stroke-width="3.5" stroke-linejoin="round">${t}</text><text y="${y}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">${t}</text>`} // 編成番号は矢印と反対側(列車の後ろ側)。ふち取りの文字と本体を重ねる
+  if(n>1)o+=`<text x="18" y="-13" font-size="12" font-weight="700" fill="var(--ink)">+${n-1}</text>`;
   return `<g data-ids="${g.trs.map(t=>t.id)}" transform="translate(${g.x} ${g.y})" style="cursor:pointer">${o}</g>`;
 }
 function draw(){syncMctl();
@@ -1067,20 +1088,21 @@ function draw(){syncMctl();
   // 並ぶ列車は、列車番号(なければ運用番号)の若い順に左から並べる。右側(下り)は線に近い方が左、左側(上り)は外側が左
   for(const [k,a] of slots){const ids=a.sort((p,q)=>numCmp(cur[p[1]],cur[q[1]])||p[0]-q[0]||p[1]-q[1]).map(z=>z[1]);order.set(k,k.endsWith('_-1')?ids.reverse():ids)}
   for(const {tr,w,side} of items){
-    const lst=w.sp?order.get(w.sp.x+'_'+w.sp.y+'_'+side):null,ox=lst?28+40*lst.indexOf(tr.id):28,x=w.p.x+side*ox,y=w.p.y;
+    const lst=w.sp?order.get(w.sp.x+'_'+w.sp.y+'_'+side):null,ox=lst?25+36*lst.indexOf(tr.id):25,x=w.p.x+side*ox,y=w.p.y;
     if(w.at!=null){const k=x+'_'+y;if(!stopped.has(k))stopped.set(k,{trs:[],x,y,side});stopped.get(k).trs.push(tr)}
     else moving.push({tr,x,y,side})}
   const groups=[...stopped.values()];
   moving.sort((a,b)=>a.x-b.x||a.y-b.y);
   let hd=null;
-  for(const m of moving){if(hd&&hd.x===m.x&&m.y-hd.y<40)hd.trs.push(m.tr);else{hd={x:m.x,y:m.y,side:m.side,trs:[m.tr]};groups.push(hd)}}
+  for(const m of moving){if(hd&&hd.x===m.x&&m.y-hd.y<26)hd.trs.push(m.tr);else{hd={x:m.x,y:m.y,side:m.side,trs:[m.tr]};groups.push(hd)}}
   const html=groups.map(icon).join('');if(html!==lastHtml){$('#trains').innerHTML=html;lastHtml=html}
   const ti=$('#tin');if(document.activeElement!==ti)ti.value=fmt(T, true);
-  info();
+  info();syncTrPop();
 }
 const esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pk=i=>M.pos[i].lane+'_'+M.pos[i].row,S=i=>esc(M.st[i].name);
 let sh=null,ttDir=0;
+let trPop=null; // 在線位置の列車ポップアップ {ids:[...],html}(先頭が表示中の列車)
 const statusOf=tr=>{const w=where(tr,T);return w?(w.wait?`${M.st[w.at].name} で待機中(${fmt(tr.t0)}発)`:w.at!=null?`${M.st[w.at].name} に停車中`:`${M.st[w.from].name} → ${M.st[w.next].name} 走行中`):(T<tr.t0?'運転前':'運転終了')};
 function openSheet(o){sh=o;$('#sheet').classList.remove('hide');renderSheet()}
 function closeSheet(){sh=null;selIds=new Set();$('#sheet').classList.add('hide');draw()}
@@ -1090,7 +1112,7 @@ function renderSheet(){
     <h3>1. このアプリについて</h3><p>フクチカナビは、福岡市地下鉄空港線・箱崎線とJR筑肥線の時刻表をもとに、運用一覧・在線位置・駅時刻表・通過時刻表・編成表を見られるアプリです。個人が時刻表データをもとに作ったもので、福岡市交通局やJR九州の公式アプリではありません。</p>
     <h3>2. アカウント連携</h3><p>XまたはGoogleのアカウントでログインして使います。ログインにはSupabaseの認証を使い、パスワードはこのアプリでは扱いません。ログインすると、編成の投稿やアカウント名の変更ができます。アカウント名は、編成を投稿したときに投稿者としてほかの利用者にも表示されます。本名やメールアドレスなど、個人が特定できる情報は入れないでください。空にして保存すると、初期の名前に戻ります。ログアウトは、いつでもメニューからできます。</p>
     <h3>3. 個人情報について</h3><p>ログインに使うアカウントの情報（メールアドレスなど）や、編成の投稿の内容は、このアプリの運営のために使い、第三者に提供することはありません。ただし、法令に基づく開示請求を受けた場合など、法律で認められる場合は、この限りではありません。</p>
-    <h3>4. 使い方</h3><p>運用一覧ではその日の運用と列車を見られ、列車のマスをタップすると時刻、運用の行をタップするとその運用の列車一覧が見られます。在線位置では、時刻表から計算した列車の位置を路線図に表示します。列車をタップすると時刻と編成の投稿が見られます。駅時刻表では駅の時刻、通過時刻表では線路上の地点の時刻が見られます。編成表では編成を検索できます。編成の投稿は、今日の運用に入っている列車だけが対象です。</p>
+    <h3>4. 使い方</h3><p>運用一覧ではその日の運用と列車を見られ、列車のマスをタップすると時刻、運用の行をタップするとその運用の列車一覧が見られます。在線位置では、時刻表から計算した列車の位置を路線図に表示します。列車をタップすると種別・列車番号・行先・編成・運用が表示され、時刻表マークを押すと時刻と編成の投稿が見られます。駅時刻表では駅の時刻、通過時刻表では線路上の地点の時刻が見られます。編成表では編成を検索できます。編成の投稿は、今日の運用に入っている列車だけが対象です。</p>
     <h3>5. 投稿について</h3><p>編成の投稿は、ほかの利用者にも表示されます。投稿した本人と管理者が取り消すことができます。事実と異なる投稿や、ほかの利用者の迷惑になる投稿は、管理者が削除することがあります。</p>
     <h3>6. 時刻と位置について</h3><p>表示する時刻と列車の位置は、時刻表データから計算したものです。実際の運行とは異なる場合があります。秒単位で表示する時刻は、標準運転時分をもとに計算した予測であり、実際の時刻と異なる場合があります。遅れや運休には対応していません。乗車の際は、公式の時刻表や運行情報を確認してください。</p>
     <h3>7. 禁止事項</h3><p>ほかの利用者の迷惑になる行為、アカウントの不正利用、アプリの仕組みを壊す行為はやめてください。</p>
@@ -1161,11 +1183,61 @@ let pd=null;
 $('#map').addEventListener('pointerdown',e=>{pd={x:e.clientX,y:e.clientY}});
 $('#map').addEventListener('pointerup',e=>{if(!pd)return;const mv=Math.hypot(e.clientX-pd.x,e.clientY-pd.y);pd=null;if(mv>10)return;
   const t=document.elementFromPoint(e.clientX,e.clientY),g=t&&t.closest('[data-ids]');
-  if(g){const ids=g.dataset.ids.split(',').map(Number);selIds=new Set([ids[0]]);lastHtml=null;openSheet({type:'tr',ids,act:0});draw();return}
+  if(g){const ids=g.dataset.ids.split(',').map(Number);
+    if(trPop&&trPop.ids.join()===ids.join()){closeTrPop();selIds=new Set();lastHtml=null;draw();return} // 同じ列車をもう一度タップで閉じる
+    selIds=new Set([ids[0]]);lastHtml=null;openTrPop(ids);draw();return} // まずポップアップ(種別・列番・行先・編成・運用)。時刻表はマークから
   const q=t&&t.closest('[data-st]');if(q){selIds=new Set();lastHtml=null;stI=+q.dataset.st;showView('tt','st');draw();return} // 駅をタップすると、時刻表(駅時刻表)に飛ぶ
   const pick=pickPt(e);if(pick){ptEdge=pick.edge.key;ptFrac=pick.frac;showView('tt','pt')}}); // 駅と駅のあいだをタップすると、時刻表(通過時刻表)に飛ぶ
+// ---- 在線位置の列車ポップアップ ----
+// 列車をタップすると、まず種別・列番・行先・編成・運用を吹き出しで出す。
+// 時刻表マークを押すと、従来の列車時刻表シートが開く(重なった列車はシートのタブで切り替え)。
+// 閉じ方: 同じ列車の再タップ、外側タップ、×、スクロール、Esc、画面・ダイヤ・日付の切り替え、列車が消えたとき。
+function trPopHtml(ids){
+  const tr=cur[ids[0]];if(!tr)return'';
+  const ty=M.types[tr.ty]||{name:'',col:'var(--ink)'},cc=ccol(tr);
+  const fo=tr.op?fmOf(tr.op.key):null;
+  const op=tr.op?`<b>${esc(tr.op.name)}${tr.op.name.indexOf('運用')===0?'':' 運用'}</b>`:'<span class="mute">運用なし</span>';
+  return `<div class="tp-head"><span class="tp-type" style="background:${cc};color:${ink(cc)}">${esc(ty.name)}</span><b class="tp-no">${esc(tr.name||'回送')}</b><span class="tp-dest">${esc(M.st[tr.route[tr.ls].s].name)}行</span><button id="tpClose" type="button" aria-label="閉じる">×</button></div>`
+  +`<div class="tp-rows"><div><span class="tp-k">編成</span><img class="tp-face${fo?'':' gh0'}" src="${esc(fmIconUrl(fo&&fo.f))}" width="20" height="28" alt="">${fo?`<b>${esc(fo.f)} 編成</b>${fo.prev?`<span class="fm-rep" title="差替あり（前：${esc(fo.prev)}）">差替</span>`:''}`:'<span class="mute">不明</span>'}</div>`
+  +`<div><span class="tp-k">運用</span>${op}</div></div>`
+  +(ids.length>1?`<div class="tp-more">ほか ${ids.length-1} 本と重なっています。時刻表で切り替えられます</div>`:'')
+  +`<button id="tpTt" type="button" class="tp-tt" aria-label="列車の時刻表を開く"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>時刻表</button>`;
+}
+function openTrPop(ids){const el=$('#trpop');trPop={ids,html:trPopHtml(ids)};el.innerHTML=trPop.html;el.classList.remove('hide')} // 位置は draw() の syncTrPop が列車アイコンに合わせて決める
+function closeTrPop(){if(!trPop)return;trPop=null;const el=$('#trpop');if(el)el.classList.add('hide')}
+function placeTrPop(r){ // 列車アイコンの上に置き、画面内に収まるよう寄せる(上が狭ければ下に出す)
+  const el=$('#trpop'),w=el.offsetWidth,h=el.offsetHeight,vw=innerWidth,vh=innerHeight,cx=r.left+r.width/2;
+  const left=Math.max(8,Math.min(cx-w/2,vw-w-8));
+  let top=r.top-h-10,below=false;
+  if(top<8){top=r.bottom+10;below=true}
+  top=Math.max(8,Math.min(top,vh-h-8));
+  el.style.left=left+'px';el.style.top=top+'px';
+  el.classList.toggle('below',below);
+  el.style.setProperty('--cx',Math.max(18,Math.min(cx-left,w-18))+'px');
+}
+function syncTrPop(){ // draw() のたびに、ポップアップを列車に追従させる。列車が消えた・画面が変わったら閉じる
+  if(!trPop)return;
+  if(!M||$('#mn').classList.contains('hide')||!cur[trPop.ids[0]]){closeTrPop();selIds=new Set();return}
+  const g=[...document.querySelectorAll('#trains g[data-ids]')].find(x=>x.dataset.ids.split(',').includes(String(trPop.ids[0])));
+  if(!g){closeTrPop();selIds=new Set();return}
+  const html=trPopHtml(trPop.ids);
+  if(html!==trPop.html){trPop.html=html;$('#trpop').innerHTML=html} // 編成の投稿が変わったら反映する
+  placeTrPop(g.getBoundingClientRect());
+}
+$('#trpop').addEventListener('click',e=>{
+  if(e.target.closest('#tpClose')){closeTrPop();selIds=new Set();lastHtml=null;draw();return}
+  if(e.target.closest('#tpTt')&&trPop){const ids=trPop.ids;closeTrPop();selIds=new Set([ids[0]]);lastHtml=null;openSheet({type:'tr',ids,act:0});draw()}
+});
+document.addEventListener('pointerdown',e=>{ // ポップアップと列車以外のタップで閉じる(タップ自体はそのまま通す)
+  if(!trPop)return;
+  if(e.target.closest&&e.target.closest('#trpop,[data-ids]'))return;
+  closeTrPop();selIds=new Set();lastHtml=null;draw();
+},true);
+document.addEventListener('scroll',()=>{if(trPop){closeTrPop();selIds=new Set();lastHtml=null;draw()}},{capture:true,passive:true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&trPop){closeTrPop();selIds=new Set();lastHtml=null;draw()}});
+window.addEventListener('resize',()=>{if(trPop)syncTrPop()});
 let liveT1=-1; // リアルタイムで、最後に表示した「秒」
-setInterval(()=>{if(M&&live&&!$('#mn').classList.contains('hide')){const m=Math.floor(nowSvc().T);if(m!==liveT1){liveT1=m;T=(m>=M.lo&&m<=M.hi)?m:M.lo;draw()}}},1000); // 在線位置は1秒ごとに更新する(秒が変わったときだけ描き直す)
+setInterval(()=>{if(M&&live&&!$('#mn').classList.contains('hide')){const m=Math.floor(nowSvc().T);if(m!==liveT1){liveT1=m;T=(m>=M.lo&&m<=M.hi)?m:M.lo;draw()}}if(M&&dgLive&&!$('#dg').classList.contains('hide'))dgTickNow()},1000); // 在線位置は1秒ごとに更新する(秒が変わったときだけ描き直す)
 
 // ---- 運用一覧・運用の一覧・編成の投稿 ----
 const VIEWS=['#mctl','#mn','#shwrap','#rs','#tv','#sv','#pv','#dg','#fv','#adm','#ov','#bnav','#sheet','#dbar','#pop','#svc'];
@@ -1196,7 +1268,7 @@ function refresh(){
   if(postsDirty){postsDirty=false;lastHtml=null;if(!$('#mn').classList.contains('hide'))draw();if(!$('#sv').classList.contains('hide'))renderSt();if(sh&&sh.type==='st')renderSheet()}
 }
 const ccol=t=>{const c=tcol(t);return c==='var(--ink)'?'var(--car)':c}; // 種別の色が黒(未設定)のときは落ち着いたスレート色
-let showNo=true,showDest=false,showOp=true,showTerm=true,showFm=true; // 編成と運用番号は常に表示
+let showNo=true,showDest=false,showTerm=true; // 列番/行先の切替は走行ビューのラベル用(在線位置は矢印と編成だけ)
 try{showTerm=localStorage.getItem('sTerm')!=='0'}catch(e){}
 let labelMode='no';try{labelMode=localStorage.getItem('sMode')==='dest'?'dest':'no'}catch(e){}
 showNo=labelMode==='no';showDest=labelMode==='dest'; // 列車番号か行先のどちらか1つ
@@ -1257,6 +1329,7 @@ let rosterScroll=0; // 運用表に戻るときのスクロール位置（別の
 function showView(v,i){
   if(view==='roster')rosterScroll=window.scrollY||document.documentElement.scrollTop||0;
   if(v==='tt'&&(i==='st'||i==='pt'))ttMode=i; // 時刻表は、駅時刻表/通過時刻表のどちらで開くかを指定できる
+  closeTrPop(); // 画面を切り替えたら列車ポップアップは閉じる
   for(const el of VIEWS)show(el,false);show('#gm',false);sh=null;selIds=new Set();show('#bnav',true);view=v;if(v!=='map'&&typeof shActive!=='undefined'){shActive=false;var _st=document.getElementById('shtop');if(_st)_st.style.display='none';}
   applyDate();placeDbar(v);show('#svc',v!=='adm');renderSvc();setHH();
   if(v==='map'){show('#mctl',true);lastHtml=null;if(typeof showMap==='function')showMap(mapMode);else{show('#mn',true);goLive()}}
@@ -1281,7 +1354,7 @@ $('#ttmode').onclick=e=>{const b=e.target.closest('[data-tt]');if(b)showTt(b.dat
 // ---- ダイヤグラム(時刻×駅・番線の折れ線図)。OuDia のダイヤグラムと同じ見た目 ----
 // 横=時刻、縦=駅の番線。列車は種別の色の折れ線で、停車は番線の行での水平線、通過は前後の時刻で内挿する
 const DG_PX_MIN=2, DG_ROW_H=18; // 基準の縮尺: 1分=2px、駅間=18px(最短走行時間に比例して区間ごとに変わる)
-let dgKx=1, dgKy=1, dgSig='', dgOpened=false, dgNum=true;
+let dgKx=1, dgKy=1, dgSig='', dgOpened=false, dgNum=true, dgLive=true; // dgLive: ダイヤグラムの現在時刻の線をリアルタイムで動かすか(在線位置のリアルタイムと同じ扱い)
 const dgPxMin=()=>DG_PX_MIN*dgKx, dgRowH=()=>DG_ROW_H*dgKy; // 横(時間)と縦(駅間)の縮尺は別々に変えられる
 function dgX(t){return (t-M.lo)/60*dgPxMin()}
 function dgGaps(){ // 区間 i (駅 i と i+1 の間) の幅(px、dgKy=1 のとき)。区間ごとの最短走行時間に比例(10px/分)、12〜40pxに収める
@@ -1380,7 +1453,7 @@ function renderDg(){
   const sig=M.name+'|'+M.cur+'|'+dgKx+'|'+dgKy+'|'+[...hideTT].sort().join(',')+'|'+cur.length;
   const now=selDate===svcDate()?nowSvc().T:null,nowOn=now!=null&&now>=M.lo&&now<=M.hi;
   if(sig===dgSig){ // 変わっていなければ描き直さない(拡大・スクロールを保つ)。現在時刻の線だけ動かす
-    const nl=document.querySelector('#dgnow');
+    const nl=document.getElementById('dgNowLine');
     if(nowOn&&nl){const x=dgX(now);nl.setAttribute('x1',x);nl.setAttribute('x2',x);return}
     if(!nowOn&&!nl)return;
     // 現在時刻の線の有無が変わったときだけ描き直す
@@ -1392,7 +1465,7 @@ function renderDg(){
   for(let m=Math.ceil(M.lo/600)*600;m<=M.hi;m+=600){const hr=m%3600===0;
     g+=`<line x1="${dgX(m)}" y1="0" x2="${dgX(m)}" y2="${H}" stroke="var(--line)" stroke-width="${hr?1.5:0.6}" opacity="${hr?1:0.55}"/>`}
   rows.forEach((r,i)=>{const y=dgY(i);g+=`<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="var(--line)" stroke-width="0.8" opacity="0.6"/>`}); // 駅の行の罫線(駅の線の位置に引く)
-  if(nowOn)g+=`<line id="dgnow" x1="${dgX(now)}" y1="0" x2="${dgX(now)}" y2="${H}" stroke="#d32f2f" stroke-width="1.5"/>`;
+  if(nowOn)g+=`<line id="dgNowLine" x1="${dgX(now)}" y1="0" x2="${dgX(now)}" y2="${H}" stroke="#d32f2f" stroke-width="1.5"/>`;
   let trs='';
   const ptsById=new Map();
   for(const tr of cur){
@@ -1473,6 +1546,11 @@ $('#dgminusv').onclick=()=>dgSetZoom(dgKx,dgKy/1.4);
 $('#dgreset').onclick=()=>{dgKx=1;dgKy=1;renderDg();const sc=$('#dgscroll');sc.scrollLeft=0;sc.scrollTop=0;dgSyncHeads()};
 $('#dgnow').onclick=dgGoNow;
 $('#dgnum').onclick=e=>{dgNum=!dgNum;$('#dgwrap').classList.toggle('nonum',!dgNum);e.currentTarget.classList.toggle('on',dgNum);e.currentTarget.setAttribute('aria-checked',String(dgNum))};
+function dgTickNow(){ // リアルタイムモード：現在時刻の線だけ動かす(ダイヤグラム全体は描き直さない。renderDg の軽い経路を使う)
+  if(!dgLive)return;
+  renderDg()}
+function syncDgRt(){const b=$('#dgrt');if(!b)return;b.classList.toggle('on',dgLive);b.setAttribute('aria-checked',String(dgLive))}
+$('#dgrt').onclick=()=>{dgLive=!dgLive;syncDgRt();if(dgLive){dgTickNow();const now=selDate===svcDate()?nowSvc().T:null;if(now!=null&&now>=M.lo&&now<=M.hi)dgGoNow()}}; // ONにしたら線を今に合わせて「今」のあたりにスクロールする
 function dgToggleFull(){ // ダイヤグラムを全画面で表示する(もう一度押すと戻る)
   const el=$('#dg');if(!el)return;
   if(document.fullscreenElement){if(document.exitFullscreen)document.exitFullscreen()}
@@ -2652,7 +2730,7 @@ function admFix(d){ // 画面で扱いやすい形にそろえる。運用の設
     b.formationGroups.push(...arr(dv.formationGroups).map(grp));
     b.order.push(...(Array.isArray(dv.order)?dv.order:[]).map(String))}
   return o}
-function admInit(){adm={tab:'fm',fm:null,msg:'',dirty:false,scope:M.dias[M.cur].name,draft:admFix(M.cfgRaw||{})}}
+function admInit(){adm={tab:'fm',fm:null,msg:'',dirty:false,scope:'common',draft:admFix(M.cfgRaw||{})}} // 初期スコープは共通(全ダイヤ)。ダイヤ名だと共通のグループが見えず「読み込まれていない」ように見えるため
 // 運用の設定の対象スコープ。'common'=全ダイヤ共通、それ以外はダイヤ名
 function scopeData(draft,scope){ // そのスコープの運用設定 {operations, groups, formationGroups, order}(参照を返す)
   if(!scope||scope==='common')return draft;
@@ -2660,7 +2738,7 @@ function scopeData(draft,scope){ // そのスコープの運用設定 {operation
   return draft.dias[scope]}
 const scopeName=()=>!adm.scope||adm.scope==='common'?'全ダイヤ共通':adm.scope+'ダイヤ';
 
-function admOpen(tab){if(!isAdmin||!M)return;if(!adm)admInit();if(adm.scope!=='common'&&!M.dias.some(d=>d.name===adm.scope))adm.scope=M.dias[M.cur].name;if(tab)adm.tab=tab;showView('adm')}
+function admOpen(tab){if(!isAdmin||!M)return;if(!adm)admInit();if(adm.scope!=='common'&&!M.dias.some(d=>d.name===adm.scope))adm.scope='common';if(tab)adm.tab=tab;showView('adm')}
 function stNames(){const seen=new Set(),cnt=new Map(),out=[];M.st.forEach((s,i)=>{const u=M.cn(i);if(seen.has(u))return;seen.add(u);const k=(cnt.get(s.name)||0)+1;cnt.set(s.name,k);out.push(k>1?s.name+'#'+k:s.name)});return out}
 function stName(i){ // 駅番号から、その駅の表示名。stNames() は重複を除いた一覧なので、駅番号で引くと1駅ずれる(中洲川端の重複が原因)。同じ名前の駅が別々にあれば「名前#2」のように区別する
   const name=M.st[i].name;let k=0;const seen=new Set();
@@ -3158,7 +3236,7 @@ $('#sheet').addEventListener('click',e=>{if(sh&&sh.type==='st')ttHourAct(e,rende
 const SVC={normal:{t:'平常運転',c:'#1f9d55',fg:'#ffffff'},delay:{t:'ダイヤ乱れ',c:'#e8a317',fg:'#1a1a1a'},suspended:{t:'運転見合わせ',c:'#d64545',fg:'#ffffff'}};
 const NOTICE_FRESH=12*3600e3; // 12時間たった運行情報は、「投稿なし」として扱う
 let notices=[],infDraft={s:'normal',note:''};
-const agoText=t=>{const m=Math.floor((Date.now()-new Date(t))/60000);return m<1?'たった今':m<60?m+'分前':m<1440?Math.floor(m/60)+'時間前':new Date(t).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Tokyo'})};
+const postTime=t=>{const d=new Date(t),o={timeZone:'Asia/Tokyo'};return d.toLocaleDateString('ja-JP',o)===new Date().toLocaleDateString('ja-JP',o)?d.toLocaleString('ja-JP',{...o,hour:'2-digit',minute:'2-digit'}):d.toLocaleString('ja-JP',{...o,month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}; // 運行情報の投稿時刻を絶対表示(当日は「時:分」、それ以外は「月/日 時:分」)
 const setHH=()=>{const h=$('#hd');if(h&&h.offsetHeight)document.documentElement.style.setProperty('--hh',h.offsetHeight+'px')};
 addEventListener('resize',setHH);
 async function loadNotices(){
@@ -3167,10 +3245,10 @@ async function loadNotices(){
   notices=error?[]:data;await refreshNames(notices.map(n=>n.user_id));renderSvc();
   if(sh&&sh.type==='inf'&&!(document.activeElement&&document.activeElement.id==='inote'))renderInf()}
 function renderSvc(){const e=$('#svc');if(!e)return;const n=notices[0],k=n&&Date.now()-new Date(n.created_at)<NOTICE_FRESH?SVC[n.status]:null;
-  e.innerHTML=`<button id="svcb" class="svb" style="background:${k?k.c:'var(--band)'};color:${k?k.fg:'var(--ink)'}" aria-label="運行情報を開く"><b>運行情報</b><span class="svt">${k?esc(k.t):'投稿なし'}</span><span class="svn">${k?esc(n.note):'タップして投稿できます'}</span><span class="sva">${k?esc(agoText(n.created_at)):''}</span></button>`}
+  e.innerHTML=`<button id="svcb" class="svb" style="background:${k?k.c:'var(--band)'};color:${k?k.fg:'var(--ink)'}" aria-label="運行情報を開く"><b>運行情報</b><span class="svt">${k?esc(k.t):'投稿なし'}</span><span class="svn">${k?esc(n.note):'タップして投稿できます'}</span><span class="sva">${k?esc(postTime(n.created_at)):''}</span></button>`}
 function renderInf(){
   $('#sh').innerHTML=`<div><b style="font-size:17px">運行情報</b><div class="mute">${esc(lineFile.replace(/\.oud2?$/i,''))}</div></div><button id="cls" aria-label="閉じる">×</button>`;
-  const rows=notices.map(n=>{const k=SVC[n.status]||SVC.normal;return `<div class="po"><span class="sbd" style="background:${k.c};color:${k.fg}">${esc(k.t)}</span><span style="flex:1;min-width:0">${esc(n.note)}<div class="io">${esc(agoText(n.created_at))}  投稿: ${esc(nameOf(n.user_id))}</div></span>${n.user_id===me||isAdmin?`<button data-idel="${esc(n.id)}">取消</button>`:''}</div>`}).join('');
+  const rows=notices.map(n=>{const k=SVC[n.status]||SVC.normal;return `<div class="po"><span class="sbd" style="background:${k.c};color:${k.fg}">${esc(k.t)}</span><span style="flex:1;min-width:0">${esc(n.note)}<div class="io">${esc(postTime(n.created_at))}  投稿: ${esc(nameOf(n.user_id))}</div></span>${n.user_id===me||isAdmin?`<button data-idel="${esc(n.id)}">取消</button>`:''}</div>`}).join('');
   $('#sb').innerHTML=`<div class="svo" role="radiogroup" aria-label="運行情報の種類">${Object.entries(SVC).map(([k,v])=>`<label class="svr${infDraft.s===k?' on':''}"><input type="radio" name="infs" value="${k}"${infDraft.s===k?' checked':''}><span class="sbd" style="background:${v.c};color:${v.fg}">${v.t}</span></label>`).join('')}</div>
   <label class="fl" style="margin-top:8px">備考(任意)<input id="inote" type="text" maxlength="200" value="${esc(infDraft.note)}" placeholder="例 ○○駅で信号のトラブルのため、遅れが出ています" autocomplete="off"></label>
   <div class="row" style="margin:8px 0"><button id="ipost" class="pri">運行情報を投稿</button></div><div id="imsg" class="cwarn" role="status"></div>
@@ -22078,6 +22156,19 @@ function shOrderTrainExt(){
     trainExtOrdered = true;
   }catch(e){}
 }
+// Round 20: building transparency slider (see the round-20
+// note above the round-14 block). bldgTransp is the slider
+// value in transparency %; bldgOpacity() is the fill-extrusion
+// opacity it maps to while x-ray is on in 3D. Default 70% =
+// opacity 0.30, the old fixed value, so the default look is
+// unchanged. The value persists in localStorage (shBldgTr).
+var bldgTransp = 70;
+try{ var _bt = parseInt(localStorage.getItem('shBldgTr'), 10); if(!isNaN(_bt)) bldgTransp = Math.min(95, Math.max(10, _bt)); }catch(e){}
+function bldgOpacity(){ return Math.min(0.95, Math.max(0.05, (100 - bldgTransp)/100)); }
+function syncBldgTranspDisabled(){
+  var btr = (typeof $sh==='function') ? $sh('bldgTranspRange') : null;
+  if(btr) btr.disabled = !xrayOn;
+}
 var xrayOn = true;
 var lastXrayKey = '';
 function syncXray(){
@@ -22098,7 +22189,10 @@ function syncXray(){
     // The round-14 car-before-building order is what makes the
     // transparency work: a 0.30 building in front blends over the
     // car, a building behind still fails the depth test.
-    if(layersReady && map.getLayer('bldg-3d')) map.setPaintProperty('bldg-3d','fill-extrusion-opacity', on ? 0.30 : 0.92);
+    // Round 20: the x-ray-on opacity comes from the building
+    // transparency slider (bldgOpacity), default 0.30 = the old
+    // fixed value; x-ray off stays 0.92.
+    if(layersReady && map.getLayer('bldg-3d')) map.setPaintProperty('bldg-3d','fill-extrusion-opacity', on ? bldgOpacity() : 0.92);
     if(map.getLayer('train-cars-xray')) map.setLayoutProperty('train-cars-xray','visibility', on ? 'visible' : 'none');
   }catch(e){}
 }
@@ -23187,7 +23281,25 @@ document.addEventListener('DOMContentLoaded', function(){
   var ct = $sh('chkTrains');
   if(ct) ct.addEventListener('change', function(){ trainsVisible = ct.checked; updateTrains(); });
   var cx = $sh('chkXray');
-  if(cx) cx.addEventListener('change', function(){ xrayOn = cx.checked; lastXrayKey = ''; syncXray(); });
+  if(cx) cx.addEventListener('change', function(){ xrayOn = cx.checked; lastXrayKey = ''; syncXray(); syncBldgTranspDisabled(); });
+  // Round 20: building transparency slider — the transparency used
+  // while x-ray is on in 3D (default 70% = opacity 0.30). Applies
+  // at once via syncXray (the cache key is reset, like the x-ray
+  // switch does) and persists in localStorage (shBldgTr).
+  var btr = $sh('bldgTranspRange');
+  if(btr){
+    btr.value = String(bldgTransp);
+    var btv = $sh('bldgTranspVal'); if(btv) btv.textContent = bldgTransp + '%';
+    syncBldgTranspDisabled();
+    btr.addEventListener('input', function(){
+      bldgTransp = parseInt(btr.value, 10);
+      if(isNaN(bldgTransp)) bldgTransp = 70;
+      try{ localStorage.setItem('shBldgTr', String(bldgTransp)); }catch(e){}
+      if(btv) btv.textContent = bldgTransp + '%';
+      lastXrayKey = '';
+      syncXray();
+    });
+  }
   document.querySelectorAll('#labelSeg [data-label]').forEach(function(b){
     b.addEventListener('click', function(){ shSetLabelMode(b.getAttribute('data-label')); });
   });
