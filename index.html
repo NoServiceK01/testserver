@@ -867,8 +867,9 @@ function setup(root,name){
     const types=(R.Ressyasyubetsu||[]).map(t=>({name:t.Syubetsumei,ini:[...(t.Ryakusyou||t.Syubetsumei||'?')][0],ab:t.Ryakusyou||[...(t.Syubetsumei||'?')][0],col:col(t.DiagramSenColor||t.JikokuhyouMojiColor)}));
   M={st,pos,conn,rows,maxLane,types,adj,cn,cut,dias:(R.Dia||[]).map(d=>({name:d.DiaName||'ダイヤ',d,trains:null})),name:name||R.Rosenmei||'',kiten:(()=>{const k=tm(R.KitenJikoku);return k>0?k:14400})()};
   // --- 駅名・停車種別の文字幅から各レーンの位置と全体の幅を決める(駅名と列車アイコンが重ならないように) ---
-  // 本線(レーン0)の文字は線の左側、分岐レーンの文字は線の右側。列車アイコンは線から25pxの位置で、
-  // 同じ駅に列車が重なって寄る場合は36pxさらに外側(合計で約79pxまで)に出る
+  // 本線(レーン0)の文字は線の左側、分岐レーンの文字は線の右側。列車アイコンは線から22pxの位置で、
+  // 同じ駅に列車が重なって寄る場合は32pxさらに外側まで(3本目以降は2本目に重ねて「+n」表示)。
+  // アイコンの外側の縁は線から78px以内に収まり、確保した80pxの中で駅名と重ならない
   M.dias.forEach(d=>{if(!d.trains)d.trains=build(d);d.stops=stopMap(d)});
   loadCfg(); // 路線ごとの詳細設定(<路線名>.config.json)
   const wl=[];
@@ -879,7 +880,7 @@ function setup(root,name){
   const W=Math.ceil(Math.max(480,LX[Math.max(1,maxLane)]+80+(wl[Math.max(1,maxLane)]||0)+12));
   // 路線図(静的部分)
   let h='';
-  for(let r=0;r<rows;r++)h+=`<rect x="0" y="${Y(r)-20}" width="${W}" height="40" fill="var(--band)"/>`;
+  for(let r=0;r<rows;r++)h+=`<rect x="0" y="${Y(r)-30}" width="${W}" height="60" fill="var(--band)"/>`;
   // 本線(レーン0)の線
   const l0=Object.values(node).filter(p=>p.lane===0).map(p=>p.row);
   if(l0.length){const ms=st.map((_,i)=>i).filter(i=>!pos[i].copy&&pos[i].lane===0).sort((a,b)=>pos[a].row-pos[b].row);
@@ -891,9 +892,9 @@ function setup(root,name){
     else{const yJ=Y(f.row)-36;hy=yJ-R;d=`M${x1} ${Y(c.top)}V${yJ-2*R}Q${x1} ${hy} ${x1-sg*R} ${hy}H${x0+sg*R}Q${x0} ${hy} ${x0} ${yJ}V${Y(f.row)}`}
     h+=`<path d="${d}" fill="none" stroke="${segCol(c.end)||'var(--lc)'}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`;
     const nm=st[c.end].name+'方面',w=nm.length*13+24;
-    h+=`<rect x="${mx-w/2}" y="${hy-36}" width="${w}" height="24" rx="12" fill="var(--panel)" stroke="var(--line)"/><text x="${mx}" y="${hy-19.5}" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">${esc(nm)}</text>`}
+    h+=`<rect x="${mx-w/2}" y="${hy-12}" width="${w}" height="24" rx="12" fill="var(--panel)" stroke="var(--line)"/><text x="${mx}" y="${hy+4.5}" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">${esc(nm)}</text>`}
   st.forEach((s,i)=>{const p=pos[i];if(p.copy)return;const x=X(p.lane),y=Y(p.row);
-    h+=`<g data-st="${i}" style="cursor:pointer"><rect x="${p.lane?x-16:0}" y="${y-22}" width="${p.lane?W-x+16:x+16}" height="44" fill="transparent"/><circle cx="${x}" cy="${y}" r="${s.major?8:6.5}" fill="var(--panel)" stroke="var(--stn)" stroke-width="4"/>`;
+    h+=`<g data-st="${i}" style="cursor:pointer"><rect x="${p.lane?x-16:0}" y="${y-30}" width="${p.lane?W-x+16:x+16}" height="60" fill="transparent"/><circle cx="${x}" cy="${y}" r="${s.major?8:6.5}" fill="var(--panel)" stroke="var(--stn)" stroke-width="4"/>`;
     h+=p.lane===0?`<text class="nm" x="12" y="${y-2}">${esc(s.name)}</text></g>`:`<text class="nm sub" x="${x+80}" y="${y-2}">${esc(s.name)}</text></g>`});
   const H=Y(rows)+10;$('#map').setAttribute('viewBox',`0 0 ${W} ${H}`);$('#map').style.maxWidth=W+'px';$('#map').style.minWidth=(maxLane>1||W>400)?W+'px':'';$('#base').innerHTML=h;
   // UI
@@ -1066,15 +1067,15 @@ function shapeSvg(k,c,tc,ini){
   if(k==='rnd')return `<g transform="scale(.9)"><path d="M-6-15H6Q11-15 11-8V9Q11 14 7 14H-7Q-11 14-11 9V-8Q-11-15-6-15Z" fill="${c}"/><path d="M-6.5 14v3.5M6.5 14v3.5" stroke="${c}" stroke-width="3"/>${t(4.5)}</g>`;
   return `<rect x="-12" y="-13" width="24" height="26" rx="8" fill="${c}"/>${ini?`<text y="5.5" text-anchor="middle" font-size="15" font-weight="700" fill="${tc}">${ini}</text>`:''}`;
 }
-function icon(g){ // 在線位置の列車: 矢印と編成(顔画像+編成番号)だけ。種別・列番・行先・運用はタップのポップアップで出す
+function icon(g){ // 在線位置の列車: 矢印と編成(顔画像+編成番号)だけ。見た目は駅帯(高さ60、±30)の内側に収まる寸法。種別・列番・行先・運用はタップのポップアップで出す
   const tr=g.trs[0],cc=ccol(tr),up=g.side<0,sel=g.trs.some(t=>selIds.has(t.id)),n=g.trs.length;
   const fo=tr.op?fmOf(tr.op.key):null,img=esc(fmIconUrl(fo&&fo.f)),fm=fo?fo.f:'';
-  let o=`<rect x="-20" y="-36" width="40" height="72" fill="transparent"/>`;
-  if(sel)o+=`<rect x="-18" y="-36" width="36" height="72" rx="8" fill="none" stroke="${cc}" stroke-width="2.5"/>`;
-  o+=`<image href="${img}" x="-13" y="-18" width="26" height="36" preserveAspectRatio="xMidYMid meet"${fo?'':' opacity=".6"'}/>`;
-  o+=`<path d="${up?'M0 -27L6.5 -20H-6.5Z':'M0 27L6.5 20H-6.5Z'}" fill="${cc}"/>`;
-  if(fm){const y=up?31:-22,t=esc(fm);o+=`<text y="${y}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--bg)" stroke="var(--bg)" stroke-width="3.5" stroke-linejoin="round">${t}</text><text y="${y}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">${t}</text>`} // 編成番号は矢印と反対側(列車の後ろ側)。ふち取りの文字と本体を重ねる
-  if(n>1)o+=`<text x="18" y="-13" font-size="12" font-weight="700" fill="var(--ink)">+${n-1}</text>`;
+  let o=`<rect x="-16" y="-32" width="32" height="64" fill="transparent"/>`;
+  if(sel)o+=`<rect x="-16" y="-28" width="32" height="56" rx="7" fill="none" stroke="${cc}" stroke-width="2.5"/>`;
+  o+=`<image href="${img}" x="-11" y="-15" width="22" height="30" preserveAspectRatio="xMidYMid meet"${fo?'':' opacity=".6"'}/>`;
+  o+=`<path d="${up?'M0 -23L6 -16H-6Z':'M0 23L6 16H-6Z'}" fill="${cc}"/>`;
+  if(fm){const y=up?26:-19,t=esc(fm);o+=`<text y="${y}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--bg)" stroke="var(--bg)" stroke-width="3.5" stroke-linejoin="round">${t}</text><text y="${y}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ink)">${t}</text>`} // 編成番号は矢印と反対側(列車の後ろ側)。ふち取りの文字と本体を重ねる
+  if(n>1)o+=`<text x="${up?-11:11}" y="-20"${up?' text-anchor="end"':''} font-size="10.5" font-weight="700" fill="var(--ink)">+${n-1}</text>`; // 重なり表示は外側(駅名と反対側)に出す
   return `<g data-ids="${g.trs.map(t=>t.id)}" transform="translate(${g.x} ${g.y})" style="cursor:pointer">${o}</g>`;
 }
 function draw(){syncMctl();
@@ -1088,13 +1089,17 @@ function draw(){syncMctl();
   // 並ぶ列車は、列車番号(なければ運用番号)の若い順に左から並べる。右側(下り)は線に近い方が左、左側(上り)は外側が左
   for(const [k,a] of slots){const ids=a.sort((p,q)=>numCmp(cur[p[1]],cur[q[1]])||p[0]-q[0]||p[1]-q[1]).map(z=>z[1]);order.set(k,k.endsWith('_-1')?ids.reverse():ids)}
   for(const {tr,w,side} of items){
-    const lst=w.sp?order.get(w.sp.x+'_'+w.sp.y+'_'+side):null,ox=lst?25+36*lst.indexOf(tr.id):25,x=w.p.x+side*ox,y=w.p.y;
+    // 同じ駅・同じ向きに並ぶ列車は2本まで横に並べ、3本目以降は2本目に重ねる(駅名側へはみ出さないため)
+    const lst=w.sp?order.get(w.sp.x+'_'+w.sp.y+'_'+side):null,ox=lst?22+32*Math.min(1,lst.indexOf(tr.id)):22,x=w.p.x+side*ox,y=w.p.y;
     if(w.at!=null){const k=x+'_'+y;if(!stopped.has(k))stopped.set(k,{trs:[],x,y,side});stopped.get(k).trs.push(tr)}
     else moving.push({tr,x,y,side})}
-  const groups=[...stopped.values()];
+  const stoppedGroups=[...stopped.values()],groups=[...stoppedGroups];
   moving.sort((a,b)=>a.x-b.x||a.y-b.y);
   let hd=null;
-  for(const m of moving){if(hd&&hd.x===m.x&&m.y-hd.y<26)hd.trs.push(m.tr);else{hd={x:m.x,y:m.y,side:m.side,trs:[m.tr]};groups.push(hd)}}
+  for(const m of moving){
+    const sg=stoppedGroups.find(g=>g.x===m.x&&Math.abs(g.y-m.y)<26); // 上限で寄せた出発直後の列車は停車中の列車と重ねる(同じ位置に2つのアイコンを出さない)
+    if(sg){sg.trs.push(m.tr);continue}
+    if(hd&&hd.x===m.x&&m.y-hd.y<26)hd.trs.push(m.tr);else{hd={x:m.x,y:m.y,side:m.side,trs:[m.tr]};groups.push(hd)}}
   const html=groups.map(icon).join('');if(html!==lastHtml){$('#trains').innerHTML=html;lastHtml=html}
   const ti=$('#tin');if(document.activeElement!==ti)ti.value=fmt(T, true);
   info();syncTrPop();
