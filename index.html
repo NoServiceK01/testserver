@@ -1064,15 +1064,17 @@ function shapeSvg(k,c,tc,ini){
   if(k==='rnd')return `<g transform="scale(.9)"><path d="M-6-15H6Q11-15 11-8V9Q11 14 7 14H-7Q-11 14-11 9V-8Q-11-15-6-15Z" fill="${c}"/><path d="M-6.5 14v3.5M6.5 14v3.5" stroke="${c}" stroke-width="3"/>${t(4.5)}</g>`;
   return `<rect x="-12" y="-13" width="24" height="26" rx="8" fill="${c}"/>${ini?`<text y="5.5" text-anchor="middle" font-size="15" font-weight="700" fill="${tc}">${ini}</text>`:''}`;
 }
-function icon(g){ // 在線位置の列車: 矢印と編成(顔画像+編成番号)だけ。見た目は駅帯(高さ57、±28.5)の内側に収まる寸法。種別・列番・行先・運用はタップのポップアップで出す
+function icon(g){ // 在線位置の列車: 矢印と編成の顔画像+列番/行先(列番/行先トグルで切替)。見た目は駅帯(高さ57、±28.5)の内側に収まる寸法。種別・運用・編成番号はタップのポップアップで出す
   const tr=g.trs[0],cc=ccol(tr),up=g.side<0,sel=g.trs.some(t=>selIds.has(t.id)),n=g.trs.length;
-  const fo=tr.op?fmOf(tr.op.key):null,img=esc(fmIconUrl(fo&&fo.f)),fm=fo?fo.f:'';
+  const fo=tr.op?fmOf(tr.op.key):null,img=esc(fmIconUrl(fo&&fo.f));
   let o=`<rect x="-16" y="-32" width="32" height="64" fill="transparent"/>`;
   if(sel)o+=`<rect x="-16" y="-28" width="32" height="56" rx="7" fill="none" stroke="${cc}" stroke-width="2.5"/>`;
   o+=`<image href="${img}" x="-11" y="-15" width="22" height="30" preserveAspectRatio="xMidYMid meet"${fo?'':' opacity=".6"'}/>`;
   o+=`<path d="${up?'M0 -23L6 -16H-6Z':'M0 23L6 16H-6Z'}" fill="${cc}"/>`;
-  if(fm){const y=up?26:-19,t=esc(fm);o+=`<text y="${y}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--bg)" stroke="var(--bg)" stroke-width="3.5" stroke-linejoin="round">${t}</text><text y="${y}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ink)">${t}</text>`} // 編成番号は矢印と反対側(列車の後ろ側)。ふち取りの文字と本体を重ねる
-  if(n>1)o+=`<text x="${up?-11:11}" y="-20"${up?' text-anchor="end"':''} font-size="10.5" font-weight="700" fill="var(--ink)">+${n-1}</text>`; // 重なり表示は外側(駅名と反対側)に出す
+  const lb=showDest?[...M.st[tr.route[tr.ls].s].name].slice(0,5).join(''):(tr.name||'回送'); // 行先は終着駅名(先頭5文字まで)、列番は番号なしなら回送
+  const em=[...lb].reduce((a,c)=>a+(c.charCodeAt(0)>255?1:.58),0),fs=Math.min(10.5,Math.floor(320/em)/10),y=up?26:-19,t=esc(lb);
+  o+=`<text y="${y}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="var(--bg)" stroke="var(--bg)" stroke-width="3.5" stroke-linejoin="round">${t}</text><text y="${y}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="var(--ink)">${t}</text>`; // 列番/行先は矢印と反対側(列車の後ろ側)。文字幅32px以内に収めて隣のアイコンと重ならないようにし、ふち取りの文字と本体を重ねる
+  if(n>1){const px=up?-11:11,py=up?-20:24,pa=up?' text-anchor="end"':'';o+=`<text x="${px}" y="${py}"${pa} font-size="10.5" font-weight="700" fill="var(--bg)" stroke="var(--bg)" stroke-width="3.5" stroke-linejoin="round">+${n-1}</text><text x="${px}" y="${py}"${pa} font-size="10.5" font-weight="700" fill="var(--ink)">+${n-1}</text>`} // 重なり表示は外側(駅名と反対側)・矢印側に出す(列番/行先の文字と重ならないため。下りは顔の下、上りは顔の上)
   return `<g data-ids="${g.trs.map(t=>t.id)}" transform="translate(${g.x} ${g.y})" style="cursor:pointer">${o}</g>`;
 }
 function draw(){syncMctl();
@@ -1090,13 +1092,15 @@ function draw(){syncMctl();
     const lst=w.sp?order.get(w.sp.x+'_'+w.sp.y+'_'+side):null,ox=lst?22+32*Math.min(1,lst.indexOf(tr.id)):22,x=w.p.x+side*ox,y=w.p.y;
     if(w.at!=null){const k=x+'_'+y;if(!stopped.has(k))stopped.set(k,{trs:[],x,y,side});stopped.get(k).trs.push(tr)}
     else moving.push({tr,x,y,side})}
-  const stoppedGroups=[...stopped.values()],groups=[...stoppedGroups];
+  const stoppedGroups=[...stopped.values()],movingGroups=[];
   moving.sort((a,b)=>a.x-b.x||a.y-b.y);
   let hd=null;
   for(const m of moving){
     const sg=stoppedGroups.find(g=>g.x===m.x&&Math.abs(g.y-m.y)<26); // 上限で寄せた出発直後の列車は停車中の列車と重ねる(同じ位置に2つのアイコンを出さない)
     if(sg){sg.trs.push(m.tr);continue}
-    if(hd&&hd.x===m.x&&m.y-hd.y<26)hd.trs.push(m.tr);else{hd={x:m.x,y:m.y,side:m.side,trs:[m.tr]};groups.push(hd)}}
+    if(hd&&hd.x===m.x&&m.y-hd.y<26)hd.trs.push(m.tr);else{hd={x:m.x,y:m.y,side:m.side,trs:[m.tr]};movingGroups.push(hd)}}
+  movingGroups.sort((a,b)=>a.side-b.side||a.y*a.side-b.y*b.side); // 列番/行先の文字が隣の顔画像に隠れない描画順(下りは下の列車、上りは上の列車を後に描く)
+  const groups=[...movingGroups,...stoppedGroups]; // 停車中の列車は最後に描く(近づく列車の顔画像で文字が隠れない)
   const html=groups.map(icon).join('');if(html!==lastHtml){$('#trains').innerHTML=html;lastHtml=html}
   const ti=$('#tin');if(document.activeElement!==ti)ti.value=fmt(T, true);
   info();syncTrPop();
@@ -1269,7 +1273,7 @@ function refresh(){
   if(postsDirty){postsDirty=false;lastHtml=null;if(!$('#mn').classList.contains('hide'))draw();if(!$('#sv').classList.contains('hide'))renderSt();if(sh&&sh.type==='st')renderSheet()}
 }
 const ccol=t=>{const c=tcol(t);return c==='var(--ink)'?'var(--car)':c}; // 種別の色が黒(未設定)のときは落ち着いたスレート色
-let showNo=true,showDest=false,showTerm=true; // 列番/行先の切替は走行ビューのラベル用(在線位置は矢印と編成だけ)
+let showNo=true,showDest=false,showTerm=true; // 列番/行先の切替は在線位置のアイコン文字と走行ビューのラベルで共通
 try{showTerm=localStorage.getItem('sTerm')!=='0'}catch(e){}
 let labelMode='no';try{labelMode=localStorage.getItem('sMode')==='dest'?'dest':'no'}catch(e){}
 showNo=labelMode==='no';showDest=labelMode==='dest'; // 列車番号か行先のどちらか1つ
