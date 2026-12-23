@@ -812,19 +812,28 @@ header h1{margin:0;font-size:19px;letter-spacing:.03em}.mb{min-width:44px;paddin
     background: rgba(20,22,27,.75); color: #eee; font-size: 14px;
     cursor: pointer; }
 
-/* 発車標タブ（2026-12-23統合） */
-#hb{background:#22262b;color:#eee;padding-bottom:90px;min-height:60vh}
-#hb .hbbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 16px 10px}
-#hb .hbbar select{font-size:16px;padding:6px 8px;border-radius:6px;border:1px solid #555;background:#33383f;color:#eee;min-width:0;max-width:100%}
-#hbClock{font-variant-numeric:tabular-nums;font-size:15px;color:#ffb74d}
-#hbDia{font-size:13px;color:#aaa}
-#hb .hbnote{padding:2px 16px 20px;font-size:12px;color:#999;line-height:1.7;max-width:1180px;margin:0 auto}
-#stpop{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:10;background:var(--panel);color:var(--ink);border:1px solid var(--rule);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.22);padding:14px 16px;width:max-content;max-width:calc(100vw - 32px);text-align:center}
+/* 発車標タブ（2026-12-23統合。背景・操作部は本体デザインに合わせる。
+   発車標本体＝筐体・LEDの見た目はプロトタイプのまま） */
+#hb{background:var(--bg);color:var(--ink);padding-bottom:90px;min-height:60vh}
+#hb .hbbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 14px}
+#hb .hbbar select{min-width:0;max-width:100%}
+#hbClock{font-variant-numeric:tabular-nums;font-size:16px;font-weight:700;color:var(--acc)}
+#hbDia{font-size:13px;color:var(--mute)}
+#hb .hbnote{padding:2px 16px 20px;font-size:12px;color:var(--mute);line-height:1.7;max-width:1180px;margin:0 auto}
+/* 下部ナビは6タブ。スマホ幅でも一列に収まるよう列数と文字・アイコンを調整 */
+#bnav{grid-template-columns:repeat(6,1fr)}
+#bnav button{font-size:min(11px,2.6vw);padding:0 1px;letter-spacing:-.02em}
+#bnav svg{width:min(24px,6.4vw);height:min(24px,6.4vw)}
+/* 駅タップの吹き出し（駅の丸からしっぽ付きで出る。列車ポップアップと同じ形） */
+#stpop{position:fixed;z-index:10;background:var(--panel);color:var(--ink);border:1px solid var(--rule);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.22);padding:14px 16px;width:max-content;max-width:calc(100vw - 16px);text-align:center}
 #stpop.hide{display:none}
+#stpop:after{content:"";position:absolute;left:calc(var(--cx,50%) - 6px);bottom:-6px;width:10px;height:10px;background:var(--panel);border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);transform:rotate(45deg)}
+#stpop.below:after{bottom:auto;top:-6px;border-right:0;border-bottom:0;border-left:1px solid var(--rule);border-top:1px solid var(--rule)}
 #stpop .sp-name{font-size:19px;font-weight:800}
 #stpop .sp-line{font-size:13px;color:var(--mute);margin:2px 0 10px}
 #stpop .sp-btns{display:flex;gap:8px}
-#stpop .sp-btns button{flex:1;min-height:44px;padding:8px 18px;border-radius:10px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);font-size:15px;font-weight:700;cursor:pointer}
+#stpop .sp-btns button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px;font-weight:700;cursor:pointer}
+#stpop .sp-btns svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #stpop .sp-close{position:absolute;right:6px;top:4px;border:0;background:none;color:var(--mute);font-size:18px;cursor:pointer;padding:6px}
 
 /* MapLibre GL JS 4.7.1 CSS — inlined so the page stays a single file */
@@ -1236,7 +1245,7 @@ body.sh-open #svc{z-index:6}
   <div id="pm" class="mute" role="status"></div>
   <div class="row" style="justify-content:flex-end"><button id="pcx">キャンセル</button><button id="pb" class="pri">投稿</button></div>
 </div></div>
-<nav id="bnav" class="hide" aria-label="表示の切り替え"><button id="nr" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>運用一覧</button><button id="nm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.6-6-10a6 6 0 1 1 12 0c0 4.4-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>在線位置</button><button id="nt"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>時刻表</button><button id="nh"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="11" rx="2"/><path d="M6.5 9h.01M10 9h.01M13.5 9h.01M17 9h.01M6.5 12.5h.01M10 12.5h.01M13.5 12.5h.01M17 12.5h.01M9 20h6"/></svg>発車標</button><button id="nd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21 8 5l5 12 8-14"/><path d="M3 8h18M3 15h18" opacity=".4"/></svg>ダイヤグラム</button><button id="nf"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="14" rx="3"/><path d="M9 21l1.5-4M15 21l-1.5-4M9 10h6M9.5 14h.01M14.5 14h.01"/></svg>編成表</button></nav>
+<nav id="bnav" class="hide" aria-label="表示の切り替え"><button id="nr" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>運用一覧</button><button id="nm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.6-6-10a6 6 0 1 1 12 0c0 4.4-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>在線位置</button><button id="nt"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>時刻表</button><button id="nh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v3M17 3v3"/><rect x="3" y="6" width="18" height="14" rx="3"/><rect x="5.5" y="8.5" width="3" height="3" rx="1"/><path d="M11 10h.01M13.5 10h.01"/><rect x="15.5" y="8.5" width="3" height="3" rx="1"/><rect x="5.5" y="13" width="4" height="2.6" rx="1.3" fill="#ff7a1a" stroke="none"/><path d="M11 14.3h7.5" stroke="#ff5252"/><rect x="5.5" y="16.4" width="4" height="2.6" rx="1.3" fill="#7ac74f" stroke="none"/><path d="M11 17.7h7.5" stroke="#ff5252"/></svg>発車標</button><button id="nd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21 8 5l5 12 8-14"/><path d="M3 8h18M3 15h18" opacity=".4"/></svg>ダイヤグラム</button><button id="nf"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="14" rx="3"/><path d="M9 21l1.5-4M15 21l-1.5-4M9 10h6M9.5 14h.01M14.5 14h.01"/></svg>編成表</button></nav>
 <div id="mctl" class="hide"><div class="mrow-top"><div id="mdia"></div><span class="rt-wrap"><span class="rt-label">リアルタイム</span><button id="rtb" type="button" role="switch" aria-checked="true" aria-label="リアルタイム"><i></i></button></span><input id="tin" type="time" step="1" aria-label="時刻"><button id="mfold" type="button" class="mfold-btn" aria-expanded="true" aria-label="下部バーをたたむ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div><div class="mdt"><div class="seg" role="group" aria-label="列車のラベル" id="labelSegBar"><button type="button" data-label="no" class="active">列番</button><button type="button" data-label="dest">行先</button></div><button id="mdateBtn" type="button" aria-label="日付を選ぶ"></button><input id="mdate" type="date" aria-label="日付"></div></div>
 <div id="shtop" class="hide">
   <button id="shback" class="gear-btn" type="button" title="在線位置（路線図）に戻る" aria-label="在線位置に戻る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></button>
@@ -1729,25 +1738,40 @@ $('#map').addEventListener('pointerup',e=>{if(!pd)return;const mv=Math.hypot(e.c
   if(g){const ids=g.dataset.ids.split(',').map(Number);
     if(trPop&&trPop.ids.join()===ids.join()){closeTrPop();selIds=new Set();lastHtml=null;draw();return} // 同じ列車をもう一度タップで閉じる
     selIds=new Set([ids[0]]);lastHtml=null;openTrPop(ids);draw();return} // まずポップアップ(種別・列番・行先・編成・運用)。時刻表はマークから
-  const q=t&&t.closest('[data-st]');if(q){selIds=new Set();lastHtml=null;openStPop(+q.dataset.st);draw();return}}); // 駅タップで駅詳細ポップアップ(時刻表/発車標へ)。駅と駅のあいだをタップしても何も起きない
+  const q=t&&t.closest('[data-st]');if(q){selIds=new Set();lastHtml=null;openStPop(+q.dataset.st,q);draw();return}}); // 駅タップで駅から吹き出し(時刻表/発車標へ)。駅と駅のあいだをタップしても何も起きない
 // ---- 在線位置の列車ポップアップ ----
 // 列車をタップすると、まず種別・列番・行先・編成・運用を吹き出しで出す。
 // 時刻表マークを押すと、従来の列車時刻表シートが開く(重なった列車はシートのタブで切り替え)。
 // 閉じ方: 同じ列車の再タップ、外側タップ、×、スクロール、Esc、画面・ダイヤ・日付の切り替え、列車が消えたとき。
 
-// ---- 駅詳細ポップアップ（在線位置の駅タップ） ----
-let stPop=null; // タップした駅index(M.st)
+// ---- 駅の吹き出し（在線位置の駅タップ。駅の丸からしっぽ付きで出る） ----
+let stPop=null,stPopAnchor=null; // タップした駅index(M.st)と、その駅の丸要素
 function hbPhysIdx(i){ // M.st index -> 物理駅index(発車標の駅番号。中洲川端は統合)
   const cn=M.st.map((e,j)=>e.core!=null?e.core:j),order=[];
   for(let j=0;j<M.st.length;j++)if(!order.includes(cn[j]))order.push(cn[j]);
   return order.indexOf(cn[i])}
-function openStPop(i){
+function placeStPop(){ // 駅の丸の上に出し、画面内に収まるよう寄せる(上が狭ければ下に出す)
+  if(stPop==null)return;
+  const el=$('#stpop'),w=el.offsetWidth,h=el.offsetHeight,vw=innerWidth,vh=innerHeight;
+  const r=stPopAnchor?stPopAnchor.getBoundingClientRect():null;
+  const cx=r?r.left+r.width/2:vw/2;
+  const left=Math.max(8,Math.min(cx-w/2,vw-w-8));
+  let top=r?r.top-h-12:vh-h-160,below=false;
+  if(r&&top<8){top=r.bottom+12;below=true}
+  top=Math.max(8,Math.min(top,vh-h-8));
+  el.style.left=left+'px';el.style.top=top+'px';
+  el.classList.toggle('below',below);
+  el.style.setProperty('--cx',Math.max(18,Math.min(cx-left,w-18))+'px')}
+function openStPop(i,anchorEl){
   stPop=i;closeTrPop();
+  stPopAnchor=anchorEl&&anchorEl.querySelector?(anchorEl.querySelector('circle')||anchorEl):anchorEl;
   const line=i<=6?'箱崎線':i<=19?'空港線':'筑肥線';
   const el=$('#stpop');
-  el.innerHTML=`<button class="sp-close" type="button" aria-label="閉じる">×</button><div class="sp-name">${esc(M.st[i].name)}駅</div><div class="sp-line">${line}</div><div class="sp-btns"><button type="button" data-sp="tt">時刻表</button><button type="button" data-sp="hb">発車標</button></div>`;
-  el.classList.remove('hide')}
-function closeStPop(){stPop=null;const el=$('#stpop');if(el)el.classList.add('hide')}
+  el.innerHTML=`<button class="sp-close" type="button" aria-label="閉じる">×</button><div class="sp-name">${esc(M.st[i].name)}駅</div><div class="sp-line">${line}</div><div class="sp-btns"><button type="button" data-sp="tt"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>時刻表</button><button type="button" data-sp="hb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v3M17 3v3"/><rect x="3" y="6" width="18" height="14" rx="3"/><rect x="5.5" y="8.5" width="3" height="3" rx="1"/><path d="M11 10h.01M13.5 10h.01"/><rect x="15.5" y="8.5" width="3" height="3" rx="1"/><rect x="5.5" y="13" width="4" height="2.6" rx="1.3" fill="#ff7a1a" stroke="none"/><path d="M11 14.3h7.5" stroke="#ff5252"/><rect x="5.5" y="16.4" width="4" height="2.6" rx="1.3" fill="#7ac74f" stroke="none"/><path d="M11 17.7h7.5" stroke="#ff5252"/></svg>発車標</button></div>`;
+  el.classList.remove('hide');placeStPop()}
+function closeStPop(){stPop=null;stPopAnchor=null;const el=$('#stpop');if(el)el.classList.add('hide')}
+document.addEventListener('scroll',()=>{if(stPop!=null)closeStPop()},{capture:true,passive:true});
+window.addEventListener('resize',()=>placeStPop());
 $('#stpop').addEventListener('click',e=>{
   if(e.target.closest('.sp-close')){closeStPop();return}
   const b=e.target.closest('[data-sp]');if(!b||stPop==null)return;
