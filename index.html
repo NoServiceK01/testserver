@@ -1214,7 +1214,7 @@ body.sh-open #svc{z-index:6}
 <section id="rs" class="hide"><div class="bar"><span id="rmsg" class="mute">運用のカードをタップで運用の流れ、列車をタップで時刻</span></div><div class="bar" style="padding-top:0"><input id="rq" type="search" placeholder="列車番号・運用・編成で検索" aria-label="運用を検索" style="flex:1;min-width:0"></div><div id="rt"></div></section>
 <section id="tv" class="hide"><div class="bar" style="padding-bottom:0"><div class="seg" id="ttmode" style="width:230px"><button data-tt="st" class="on">駅時刻表</button><button data-tt="pt">通過時刻表</button></div></div>
 <section id="sv" class="hide"><div class="bar"><button id="sprev" aria-label="前の駅" style="font-size:20px;min-width:44px">‹</button><select id="sstn" aria-label="駅" style="flex:1;min-width:0"></select><button id="snext" aria-label="次の駅" style="font-size:20px;min-width:44px">›</button></div>
-<div class="bar" style="padding-top:0"><div class="seg" id="sdirs" style="width:150px"><button data-sd="0" class="on">下り</button><button data-sd="1">上り</button></div><span id="smeta" class="mute"></span></div><div id="shb" class="bar" style="padding:5px 14px"></div>
+<div class="bar" style="padding-top:0"><div class="seg" id="sdirs" style="width:150px"><button data-sd="0" class="on">下り</button><button data-sd="1">上り</button></div><span id="smeta" class="mute"></span><label class="opt" style="margin-left:auto;padding:0;font-size:14px"><input type="checkbox" id="sterm">当駅止まりを表示</label></div><div id="shb" class="bar" style="padding:5px 14px"></div>
 <details class="pfilters"><summary>絞り込み（時刻・編成）</summary><div class="bar" style="padding:0 0 8px;flex-direction:column;align-items:stretch;gap:8px"><label class="mute" style="display:flex;align-items:center;gap:4px">時刻<input id="sftime" type="time" style="width:6.5em" aria-label="時刻(から)">〜<input id="sttime" type="time" style="width:6.5em" aria-label="時刻(まで)"></label><div id="sfmc" class="fmcks" aria-label="編成で絞り込む"></div></div></details>
 <div id="sbody"></div></section>
 <section id="pv" class="hide"><div class="bar" style="padding-bottom:0"><span id="pfrom" class="mute" style="white-space:nowrap"></span><input id="pslider" type="range" min="0" max="1000" value="500" step="10" aria-label="地点の位置" style="flex:1;min-width:0"><span id="pto" class="mute" style="white-space:nowrap"></span></div>
@@ -1630,6 +1630,7 @@ function renderSheet(){
     <h3>7. 発車標について</h3><p>行先などのドットは実物の発車標を調べた資料から抽出したものだけを使い、資料のない行先は回送表示に置き換えています（1行板のお礼文面だけ生成）。唐津・筑肥線の盤面構成など、資料で確認できていない部分は解釈で表示しています。</p>
     <h3>8. 禁止事項</h3><p>ほかの利用者の迷惑になる行為、アカウントの不正利用、アプリの仕組みを壊す行為はやめてください。</p>
     <h3>9. 免責</h3><p>このアプリの情報を使って生じた損害について、作者は責任を負いません。この規約は、必要に応じて変更することがあります。</p></div>`;return}
+  if(sh.type==='account'){renderAccount();return}
   if(sh.type==='cfg'){renderCfg();return}
   if(sh.type==='inf'){renderInf();return}
   if(sh.type==='fmh'){renderFmh();return}
@@ -2255,7 +2256,7 @@ function popShow(){
   pf.closest('label').firstChild.textContent=opno?'運番（80〜99）':'編成';
   $('#pc').closest('label').style.display=opno?'none':'';
   $('#pc').checked=false;$('#pr').value='';$('#pm').textContent='';$('#pb').disabled=false;
-  $('#pwho').textContent='投稿者: '+nameOf(me)+'(≡メニューの設定で変えられます)';
+  $('#pwho').textContent='投稿者: '+nameOf(me)+'(≡メニューの「アカウント」で変えられます)';
   $('#fmlist').innerHTML=[...FM.values()].sort((a,b)=>a.number.localeCompare(b.number,'ja',{numeric:true})).map(f=>`<option value="${esc(f.number)}" label="${esc(f.owner)}"></option>`).join('');pfCheck();
   show('#pop',true);$('#pf').focus()}
 function pfCheck(){ // 編成表にない編成を入力したときの注意
@@ -2635,7 +2636,7 @@ function renderSt(){
   if(!stFmsInit)stFms=new Set(allKeys); // ユーザーがまだ触っていないうちは、選べる編成が変わるたびに全部にチェックし直す
   else for(const k of [...stFms])if(!allKeys.includes(k))stFms.delete(k); // 絞って出なくなった編成は外す
   $('#sfmc').innerHTML=[...fms.entries()].sort((a,b)=>a[0].localeCompare(b[0],'ja',{numeric:true})).map(([k,n])=>{const key=k||'__none';return `<label class="fck"><input type="checkbox" data-fm="${esc(key)}"${stFms.has(key)?' checked':''}>${k?esc(k):'編成未投稿'} (${n}本)</label>`}).join('');
-  const r=stTable(pk(stI),stDir,ttHr,{from:stFrom,to:stTo,fms:stFms});ttHrs=r.hrs;$('#smeta').textContent=r.n+'本';$('#shb').innerHTML=hourBar();$('#sbody').innerHTML=r.html;saveLast();
+  const r=stTable(pk(stI),stDir,ttHr,{from:stFrom,to:stTo,fms:stFms});ttHrs=r.hrs;$('#smeta').textContent=r.n+'本';$('#sterm').checked=showTerm;$('#shb').innerHTML=hourBar();$('#sbody').innerHTML=r.html;saveLast();
 }
 function stRows(key,dir){ // 駅時刻表の行の素(方向で絞ったもの)
   let L=[];
@@ -3835,21 +3836,17 @@ const admInput=e=>{if(!adm)return;const t=e.target;
   if(t.id==='fmfile'&&t.files&&t.files[0])fileIcon(t.files[0])};
 $('#adm').addEventListener('input',admInput);$('#adm').addEventListener('change',admInput);
 
-// ---- ヘッダーのメニュー(アカウント・設定・管理者メニュー) ----
+// ---- ヘッダーのメニュー(アカウント・テーマ・アプリについて・管理者メニュー) ----
 let menuOpen=false;
 function setTheme(t){const r=document.documentElement;if(t==='auto')r.removeAttribute('data-theme');else r.dataset.theme=t;try{localStorage.setItem('thm',t)}catch(e){}}
 const themeNow=()=>{const t=document.documentElement.dataset.theme;return t==='dark'||t==='light'?t:'auto'};
 function whoAmI(){return{p:meUser?meUser.provider:''}}
 function renderMenu(){
-  const w=whoAmI(),t=themeNow();
+  const t=themeNow();
   $('#menu').innerHTML=`<div class="mrow" style="justify-content:space-between"><b style="font-size:18px">メニュー</b><button id="mclose" class="ib" aria-label="閉じる">×</button></div>
-  <h2>アカウント</h2><div class="mrow" style="flex-direction:column;align-items:flex-start;gap:2px"><div><b>${esc(nameOf(me))}</b>${isAdmin?' <span class="rp">管理者</span>':''}</div>${w.p?`<div class="mute" style="font-size:12px">${w.p==='google'?'Google':w.p==='x'||w.p==='twitter'?'X':esc(w.p)}でログイン中</div>`:''}<div class="mute" style="font-size:12px">ユーザーID: <code>${esc(meUser?meUser.id:'')}</code></div></div><button id="mlogout" class="mi">ログアウト</button>
-  <h2>設定</h2><div class="mute" style="font-size:12px;margin-bottom:4px">アカウント名(編成を投稿すると、投稿者として、ほかの利用者にも表示されます)</div>
-  <div class="row" style="margin:0"><input id="mname" type="text" maxlength="20" value="${esc(nameDraft!=null?nameDraft:NAMES.get(me)||'')}" placeholder="${esc(defName(me))}" aria-label="アカウント名" autocomplete="off" style="flex:1;min-width:0"><button id="msave" class="pri">保存</button></div>
-  <div id="mnmsg" class="mute" role="status" style="font-size:12px;min-height:1.4em;margin-bottom:10px">本名やメールアドレスなどは、入れないでください。空にして保存すると、初期の名前(${esc(defName(me))})に戻ります</div>
-  <div class="mute" style="font-size:12px;margin-bottom:4px">表示テーマ</div>
+  <h2>アカウント</h2><button id="maccount" class="mi"><span>アカウント情報・アカウント名</span><span class="mute" style="margin-left:auto;font-size:13px">${NAMES.get(me)?esc(nameOf(me)):'未設定'} ›</span></button>
+  <h2>テーマ</h2><div class="mute" style="font-size:12px;margin-bottom:4px">表示テーマ</div>
   <div class="seg pill" role="radiogroup" aria-label="表示テーマ">${[['auto','自動'],['light','ライト'],['dark','ダーク']].map(([k,l])=>`<button data-th="${k}" role="radio" aria-checked="${t===k}" class="${t===k?'on':''}">${l}</button>`).join('')}</div>
-  <label class="opt" style="margin-top:6px"><input type="checkbox" data-mo="term" ${showTerm?'checked':''}>駅時刻表に、当駅止まりの列車を表示する</label>
   <h2>アプリについて</h2><button class="mi" data-terms="1">利用規約</button><button class="mi" data-cal="1">日付ごとのダイヤを見る</button>
   ${isAdmin?`<h2>管理者メニュー</h2>${M?TABS.map(([k,l])=>`<button class="mi" data-adm="${k}">管理者画面: ${l}</button>`).join('')+'<button class="mi" data-adm="cfg">この路線の設定の確認</button>':'<div class="mute">路線を選ぶと使えます</div>'}`:''}`}
 function openMenu(){menuOpen=true;show('#menu',true);show('#mbg',true);$('#mbtn').setAttribute('aria-expanded','true');renderMenu();$('#mclose').focus()}
@@ -3857,16 +3854,13 @@ function closeMenu(){if(!menuOpen)return;menuOpen=false;show('#menu',false);show
 $('#mbtn').onclick=()=>menuOpen?closeMenu():openMenu();$('#mbg').onclick=closeMenu;
 $('#menu').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
   if(t.id==='mclose'){closeMenu();return}
-  if(t.id==='msave'){saveName();return}
-  if(t.id==='mlogout'){closeMenu();await sb.auth.signOut();return}
+  if(t.id==='maccount'){closeMenu();openSheet({type:'account'});return}
   if(t.dataset.terms){closeMenu();openSheet({type:'terms'});return}
   if(t.dataset.cal){closeMenu();openCal();return}
   if(t.dataset.th){setTheme(t.dataset.th);renderMenu();return}
   if(t.dataset.adm){closeMenu();if(t.dataset.adm==='cfg')openSheet({type:'cfg'});else admOpen(t.dataset.adm)}});
-$('#menu').addEventListener('input',e=>{if(e.target.id==='mname')nameDraft=e.target.value});
-$('#menu').addEventListener('change',e=>{const c=e.target.closest('[data-mo]');if(!c||c.dataset.mo!=='term')return;showTerm=c.checked;try{localStorage.setItem('sTerm',showTerm?'1':'0')}catch(err){}if(!$('#sv').classList.contains('hide'))renderSt()});
+$('#sv').addEventListener('change',e=>{if(e.target.id!=='sterm')return;showTerm=e.target.checked;try{localStorage.setItem('sTerm',showTerm?'1':'0')}catch(err){}if(M)renderSt()}); // 当駅止まり表示の切り替えは駅時刻表画面の中(設定値は従来の sTerm と共通、切り替えると即反映)
 document.addEventListener('keydown',e=>{if(!menuOpen)return;if(e.key==='Escape'){closeMenu();return}
-  if(e.key==='Enter'&&e.target.id==='mname'){e.preventDefault();saveName();return}
   if(e.key==='Tab'){const f=[...$('#menu').querySelectorAll('button,input')];if(!f.length)return;const i=f.indexOf(document.activeElement);
     if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}});
 // ---- 在線位置の操作(右下): 列番/行先、リアルタイム、日付と時刻 ----
@@ -3880,14 +3874,30 @@ function placeDbar(v){const h=v==='roster'?$('#rs'):v==='tt'?$(ttMode==='st'?'#s
 
 // ---- アカウント名(編成を投稿したとき、投稿者として表示される名前) ----
 const NAMES=new Map();let nameDraft=null;
+const provName=p=>p==='google'?'Google':p==='x'||p==='twitter'?'X':p==='email'?'メールアドレス':p||'';
+function renderAccount(){ // アカウント情報とアカウント名の設定(メニューの「アカウント」から。ユーザー名が未設定の人には、ログインのたびに prompt で開く)
+  const w=whoAmI(),prompt=!!(sh&&sh.prompt),set=!!NAMES.get(me);
+  $('#sh').innerHTML=`<div><b style="font-size:18px">${prompt?'ユーザー名を設定してください':'アカウント'}</b><div class="mute">${prompt?'編成を投稿したときに、投稿者として表示される名前です':'アカウント情報とアカウント名の設定'}</div></div><button id="cls" aria-label="閉じる">×</button>`;
+  $('#sb').innerHTML=`<div class="mrow" style="flex-direction:column;align-items:flex-start;gap:2px"><div><b>${esc(nameOf(me))}</b>${set?'':' <span class="rp">ユーザー名 未設定</span>'}${isAdmin?' <span class="rp">管理者</span>':''}</div>${w.p?`<div class="mute" style="font-size:12px">${esc(provName(w.p))}でログイン中</div>`:''}<div class="mute" style="font-size:12px">ユーザーID: <code>${esc(meUser?meUser.id:'')}</code></div></div>
+  <div class="mute" style="font-size:12px;margin:14px 0 4px">アカウント名(ユーザー名。編成を投稿すると、投稿者として、ほかの利用者にも表示されます)</div>
+  <div class="row" style="margin:0"><input id="mname" type="text" maxlength="20" value="${esc(nameDraft!=null?nameDraft:NAMES.get(me)||'')}" placeholder="${esc(defName(me))}" aria-label="アカウント名" autocomplete="off" style="flex:1;min-width:0"><button id="msave" class="pri">保存</button></div>
+  <div id="mnmsg" class="mute" role="status" style="font-size:12px;min-height:1.4em;margin-bottom:10px">本名やメールアドレスなどは、入れないでください。空にして保存すると、初期の名前(${esc(defName(me))})に戻ります${prompt?'。あとで設定することもできます(次にログインしたときにも、またお知らせします)':''}</div>
+  ${prompt?'<div class="row" style="margin:0 0 10px"><button id="mlater" class="mi" style="justify-content:center">あとで設定する</button></div>':''}
+  <button id="mlogout" class="mi">ログアウト</button>`}
+$('#sheet').addEventListener('click',async e=>{if(!sh||sh.type!=='account')return;const t=e.target.closest('button');if(!t)return;
+  if(t.id==='msave'){saveName();return}
+  if(t.id==='mlater'){closeSheet();return}
+  if(t.id==='mlogout'){closeSheet();await sb.auth.signOut();return}});
+$('#sheet').addEventListener('input',e=>{if(sh&&sh.type==='account'&&e.target.id==='mname')nameDraft=e.target.value});
+$('#sheet').addEventListener('keydown',e=>{if(sh&&sh.type==='account'&&e.key==='Enter'&&e.target.id==='mname'){e.preventDefault();saveName()}});
 const defName=id=>'ユーザー'+String(id||'').replace(/-/g,'').slice(0,4).toUpperCase(); // 名前を決めていない人の、初期の名前(XやGoogleの名前は使わない)
 const nameOf=id=>NAMES.get(id)||defName(id);
 const cleanName=x=>String(x==null?'':x).replace(/[\u0000-\u001f\u007f]/g,'').trim();
 async function refreshNames(ids){ // 投稿者の名前を、まとめて取得する
-  const L=[...new Set(ids)].filter(Boolean).slice(0,200);if(!L.length)return;
-  const {data,error}=await sb.from('profiles').select('user_id,name').in('user_id',L);if(error)return;
-  const got=new Set((data||[]).map(r=>r.user_id));for(const r of data||[])NAMES.set(r.user_id,r.name);for(const i of L)if(!got.has(i))NAMES.delete(i)}
-const loadProfile=async()=>{if(me)await refreshNames([me])};
+  const L=[...new Set(ids)].filter(Boolean).slice(0,200);if(!L.length)return true;
+  const {data,error}=await sb.from('profiles').select('user_id,name').in('user_id',L);if(error)return false;
+  const got=new Set((data||[]).map(r=>r.user_id));for(const r of data||[])NAMES.set(r.user_id,r.name);for(const i of L)if(!got.has(i))NAMES.delete(i);return true}
+const loadProfile=async()=>{if(!me)return;const ok=await refreshNames([me]);if(ok&&me&&!NAMES.get(me)&&!(sh&&sh.type==='account'))openSheet({type:'account',prompt:true})}; // ユーザー名が未設定の人には、ログインするたびに設定を促す(閉じて後回しできる)
 async function saveName(){
   const msg=$('#mnmsg'),v=cleanName($('#mname').value);
   if([...v].length>20){msg.textContent='20文字までです';return}
@@ -3895,7 +3905,7 @@ async function saveName(){
   const r=v?await sb.from('profiles').upsert({user_id:me,name:v,updated_at:new Date().toISOString()}):await sb.from('profiles').delete().eq('user_id',me);
   if(!$('#msave'))return;$('#msave').disabled=false;
   if(r.error){msg.textContent='保存できませんでした(データベースの準備(profiles.sql)が、まだかもしれません)';return}
-  if(v)NAMES.set(me,v);else NAMES.delete(me);nameDraft=null;renderMenu();$('#mnmsg').textContent=v?'保存しました':'初期の名前に戻しました';refresh()}
+  if(v)NAMES.set(me,v);else NAMES.delete(me);nameDraft=null;if(sh&&sh.type==='account'){if(v)sh.prompt=false;renderSheet();const m2=$('#mnmsg');if(m2)m2.textContent=v?'保存しました':'初期の名前に戻しました'}refresh()}
 
 // ---- 時刻表を1時間単位でも表示する(駅時刻表と、在線位置の駅の時刻表) ----
 const hrRange=()=>[Math.floor(M.lo/3600),Math.floor(M.hi/3600)];
@@ -3969,8 +3979,9 @@ function authMsg(code,desc){desc=desc||'';
 const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,flowType:'pkce'}});
 let meUser=null;
 function slimUser(u){ // アプリで使うのは、ユーザーIDとログインの種類だけ。名前・メールアドレス・電話番号・画像などは、ここで落として、アプリの中には持たない
-  if(!u)return null;const ids=(u.identities||[]).filter(i=>i.provider!=='email').slice().sort((a,b)=>String(b.last_sign_in_at||'').localeCompare(String(a.last_sign_in_at||'')));
-  return{id:u.id,provider:String((ids[0]||{}).provider||'')}}
+  if(!u)return null;const ids=(u.identities||[]).slice().sort((a,b)=>String(b.last_sign_in_at||'').localeCompare(String(a.last_sign_in_at||'')));
+  const pick=ids.find(i=>i.provider!=='email')||ids[0]; // メールアドレスだけのアカウントは email を出す
+  return{id:u.id,provider:String((pick||{}).provider||'')}}
 async function oauthLogin(provider){ // XまたはGoogleでログイン。追加の権限(scopes)は求めない(Supabaseの標準のままで、アプリからは何も足さない)
   const m=$('#aerr');if(m)m.textContent='';
   try{const {error}=await sb.auth.signInWithOAuth({provider,options:{redirectTo:location.origin+location.pathname}});
